@@ -41,7 +41,7 @@ local work can never touch the live database.
 | `EVAL_HOOKS_ENABLED` | `true` for the hidden tests |
 | `CONSOLE_PASSWORD` | A new random password for the desk. `node -e "console.log(require('crypto').randomBytes(15).toString('base64url'))"` |
 | `DEMO_ACCESS` | `true` lets visitors enter the console without a password. They can change only demo and simulated chats. Leave it out for real customers |
-| `GEMINI_API_KEY`, `GROQ_API_KEY` | Optional. Without them the agent runs on rules only |
+| `GEMINI_API_KEY`, `GROQ_API_KEY` | Optional. Without them the agent runs on rules only. With both, Groq answers when Gemini is slow or out of quota. After setting them, redeploy, write something unclear in a demo and look for "AI helped" in the timeline. `HTTP_401` or `HTTP_400` in the logs means a wrong key, often one pasted with quotes |
 | `OUTREACH_PER_TICK` | Optional, default 10. `0` stops the agent from opening new chats. The live app uses `2` |
 | `OUTREACH_TOTAL` | Optional, default 10. All chats the agent may ever open by itself. After that it stops for good, until you raise the number. The live app uses `10` |
 
@@ -90,6 +90,10 @@ npm run seed:demo -- https://YOUR-APP.vercel.app
 This plays 40 invented conversations through the live app against the sandbox, marked "simulated". It takes about 9 minutes, because it leaves room for
 other users in the TMS rate limit. It needs the same `CRON_SECRET` in your `.env`. You can stop it and run it again: finished chats are skipped. Add a
 name such as `batch-2` at the end for 40 more. Do not run it during a demo: it uses most of the shared TMS limit, and a booking can then wait 15 seconds.
+
+## Updating
+
+If an update adds a file to `src/db/migrations/`, run step 2 (`npm run db:migrate` against Neon) **before** you push. The new code needs the new tables.
 
 ## Check it afterwards
 

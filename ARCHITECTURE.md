@@ -249,6 +249,8 @@ keep-alive pings and no constant queries. The health check must not be called by
 
 ## Known limits
 
+- The AI reads about half of the messages the rules do not know ([docs/eval-results.md](docs/eval-results.md)). The free quotas are small; without them only the rules answer.
+- Speech in the browser call depends on the device. We tested the voice in English, the text fallback in Hindi, the keypad and typing, but not a microphone.
 - The shared console password does not prove who somebody is. The name in the timeline is what they typed at login.
 - Everybody shares 30 TMS requests a minute on our own account. A demo needs 3 to start, so many at once have to wait.
 - "Last read" shows how old the TMS status in the console is. We read again after a write or with the button, never by polling.
