@@ -7,7 +7,7 @@ nothing about Next.js. The route handlers in `app/api/` only check the request a
 
 ```mermaid
 flowchart LR
-  customer[Customer web chat<br/>next step] --> api
+  customer[Customer web chat<br/>/chat, /demo] --> api
   tests[Eval test hooks] --> api
   sched[GitHub Actions<br/>every 15 min, 08:00-21:00 IST] -->|POST + secret| tick
   vcron[Vercel cron<br/>once a day] -->|GET + secret| tick
@@ -26,14 +26,18 @@ flowchart LR
 
   client <--> tms
   wb & imp & client & api <--> pg[(Neon Postgres<br/>data, leases, rate-limit counts)]
-  console[Ops console<br/>later] --> api
+  console[Ops console<br/>/console] --> desk[Desk actions] --> wb
 ```
 
 ## Components
 
 | Part | Where | Job |
 |---|---|---|
-| Routes | `app/api/` | Health, tick, webhook, eval hooks |
+| Pages | `app/` | Start page, `/demo`, `/chat/[id]`, `/console`. They show data and call our API, nothing else |
+| Routes | `app/api/` | Health, tick, webhook, eval hooks, chat, demo, console |
+| Customer chat | `src/chat-api.ts` | What a customer may see and send |
+| Demo | `src/demo.ts` | Fresh sandbox shipments for judges and for the seed script |
+| Ops console | `src/console/` | Login, list, conversation, metrics, and what a person may do |
 | Agent | `src/agent/` | Understands a message, decides, answers. See below |
 | Write-back | `src/writeback/` | Gets each customer decision into the TMS exactly once |
 | TMS client | `src/tms/` | Typed calls, errors, retries for reads, shared rate limiter |
@@ -135,6 +139,62 @@ at most 10 chats per tick, 08:00 to 21:00 IST, for our own tenant only.
 
 Scores: [docs/eval-results.md](docs/eval-results.md).
 
+## The web chat
+
+- The conversation id is a random UUID, and it is the only key to a chat. `getChat()` picks each field that the customer may see, so
+  internal state, phone, address and account data cannot slip into the answer.
+- The browser gives every message its own id. A unique index stores it once, so a double click or a retry is never handled twice. If the first
+  try died half-way, the retry finishes it (`messages.handled`).
+- Quick-reply buttons come from the open question in the agent's state. A button sends normal text through the same rules. A test
+  checks that the agent understands every button in all four languages.
+- At most 20 messages a minute per conversation and 1,000 characters per message.
+
+## The ops console and human takeover
+
+```mermaid
+sequenceDiagram
+  participant P as Person at the desk
+  participant L as Conversation lease
+  participant A as Agent
+  participant W as performDecision()
+  A->>L: holds it while it answers
+  P->>L: "Take over" waits for the same lease
+  L-->>P: agent is finished
+  Note over P,A: human_takeover = on. The agent stores messages and stays silent
+  P->>L: reply, or book a slot
+  L->>W: same date, pincode and opt-out checks, same exactly-once path
+  W-->>P: confirmed. The customer is told in their language
+  P->>L: "Hand back to the agent"
+```
+
+- **One lease for both.** The agent's answer and every action of a person run under `conversation:<id>`. They can never answer at the same time.
+- **Taking over clears the open question.** A "yes" meant for the person can therefore never confirm what the agent asked before.
+- **STOP always counts,** also while a person has the chat. After it, replies and decisions are refused.
+- **A person has no shortcut.** Decisions go through `performDecision()`, and the timeline shows the name.
+- **Access:** one shared password and a signed, httpOnly cookie, checked on every page and in every API route. With `DEMO_ACCESS=true` anybody can
+  look around, but can change only demo and simulated chats. Otherwise a visitor could disturb a hidden test. **A real rollout would use the
+  company login (SSO)**, with a named account and a role for each agent, and would switch demo access off.
+
+### Metrics
+
+Every number counts conversations opened in the chosen period, from the chosen source. The SQL is in `src/console/metrics.ts`, and each number on
+screen shows its formula.
+
+| Metric | Formula |
+|---|---|
+| Contacted | Conversations with at least one message from the agent |
+| Replied | Contacted, with at least one customer message |
+| Resolved | Contacted, with a confirmed TMS write: re-attempt, address, prepaid or RTO |
+| Rescued % | Rescued / contacted. Rescued: a confirmed re-attempt, address fix or prepaid switch, and the shipment is not a return now |
+| RTO confirmed | Contacted, and the latest of all re-attempts and RTOs of the shipment (ours or in the TMS timeline) is an RTO |
+| Opted out, needs a person | Contacted, with a STOP on record; contacted, and waiting for a person now |
+| Time to resolve | Median of: first confirmed write minus our first message, and minus the failed attempt. Resolved only |
+| Cost per rescue | (AI tokens x list price x Rs 90 per dollar + contacted x Rs 0.80) / rescued shipments. The Rs 0.80 for messages is an **assumption** |
+
+Rescued is a **leading indicator**: the sandbox never reports whether a parcel was delivered.
+
+Each conversation has a source: pilot, demo, test hook or simulated. If the numbers mix sources, the console says how many of each.
+
 ## Staying free
 
 | Limit (checked 27 Dec 2026) | Our use |
@@ -145,11 +205,18 @@ Scores: [docs/eval-results.md](docs/eval-results.md).
 | Vercel Hobby: 300 s per function | The tick stops itself at 200 s |
 | Vercel Hobby: cron once a day | GitHub Actions does the rest, free for public repositories |
 
+The console and the chat ask for news every 5 and 3 seconds, but only while the tab is visible, and stop after 10 minutes without activity. An open
+console still keeps the database awake: 0.25 CU-hours for each hour of use. Four hours a day would add 30 CU-hours a month, which fits only
+beside the usual ticks, not beside the worst case. A 40-person desk needs a paid database.
+
 This only holds if the Neon compute is **fixed at 0.25 CU** (it can scale up by default), so there are no background loops, no
 keep-alive pings and no constant queries. The health check must not be called by an uptime monitor.
 
 ## Known limits
 
+- The shared console password does not prove who somebody is. The name in the timeline is what they typed at login.
+- Everybody shares 30 TMS requests a minute on our own account. A demo needs 3 to start, so many at once have to wait.
+- "Last read" shows how old the TMS status in the console is. We read again after a write or with the button, never by polling.
 - With no scheduler, no message and no console use, nothing runs. Between 21:00 and 08:00 only live messages are handled.
 - NDRs closed by someone else in the TMS stay "open" in our copy until we look them up again.
 - If a request is so slow that the TMS applies it after our timeout, our check and our re-send, only the TMS's own key

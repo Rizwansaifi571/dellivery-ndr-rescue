@@ -28,6 +28,11 @@ live walkthrough of this code, so prefer simple, readable code that is easy to e
 - New wording goes into `src/agent/words/`, never as a special case in code. First add a case to `test/agent-cases/`.
 - After changing a template run `npm test -- agent-rules -u`, which updates docs/messages.md.
 - Before a commit: `npm run typecheck`, `npm test`, `npm run build`, and after agent changes `npm run eval`. After TMS changes also `npm run smoke:tms`.
+- Anything that writes into a conversation runs under `conversationLease(id)`. What a person does goes through `src/console/actions.ts`.
+- Every console page calls `requireSession()`, and every console route `withSession()`. test/console.test.ts checks all of them.
+- `getChat()` lists what a customer may see. Never spread a database row into an answer.
+- Effects in React need braces: in new browsers `scrollTo()` returns a promise, which crashes React as a cleanup function.
+- Set `source` for every new conversation, so that demo and simulated chats never count as real ones.
 - PGlite has one connection, so it cannot prove locking. Check concurrency changes with `TEST_DATABASE_URL` on a real Postgres.
 
 Verified facts: [docs/tms-findings.md](docs/tms-findings.md), [docs/data-findings.md](docs/data-findings.md),

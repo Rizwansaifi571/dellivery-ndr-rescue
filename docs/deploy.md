@@ -21,7 +21,7 @@ In `.env` on your computer, set `DATABASE_URL` to that string (with `sslmode=ver
 npm run db:migrate
 ```
 
-It should print `applied 001_init.sql, 002_agent.sql`, or only the files that are new to that database. Run it again after every update that adds a file to `src/db/migrations/`,
+It should print `applied 001_init.sql, 002_agent.sql, 003_console.sql`, or only the files that are new to that database. Run it again after every update that adds a file to `src/db/migrations/`,
 **before** deploying. Clear `DATABASE_URL` right afterwards, so that
 local work can never touch the live database.
 
@@ -39,6 +39,8 @@ local work can never touch the live database.
 | `TMS_WEBHOOK_SECRET` | Run the same command again for a different value |
 | `TMS_API_KEY` | Your TMS sandbox key |
 | `EVAL_HOOKS_ENABLED` | `true` for the hidden tests |
+| `CONSOLE_PASSWORD` | A new random password for the desk. `node -e "console.log(require('crypto').randomBytes(15).toString('base64url'))"` |
+| `DEMO_ACCESS` | `true` lets visitors enter the console without a password. They can change only demo and simulated chats. Leave it out for real customers |
 | `GEMINI_API_KEY`, `GROQ_API_KEY` | Optional. Without them the agent runs on rules only |
 | `OUTREACH_PER_TICK` | Optional, default 10. `0` stops the agent from opening new chats. The live app uses `0` for now |
 
@@ -77,6 +79,16 @@ curl -X POST https://d2fx6o52qv8n2b.cloudfront.net/v1/webhooks \
   -H "Authorization: Bearer YOUR_TMS_KEY" -H "Content-Type: application/json" \
   -d '{"url":"https://YOUR-APP.vercel.app/api/webhooks/tms?secret=YOUR_WEBHOOK_SECRET"}'
 ```
+
+## 6. Example conversations (optional)
+
+```bash
+npm run seed:demo -- https://YOUR-APP.vercel.app
+```
+
+This plays 40 invented conversations through the live app against the sandbox, marked "simulated". It takes about 9 minutes, because it leaves room for
+other users in the TMS rate limit. It needs the same `CRON_SECRET` in your `.env`. You can stop it and run it again: finished chats are skipped. Add a
+name such as `batch-2` at the end for 40 more.
 
 ## Check it afterwards
 

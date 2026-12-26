@@ -5,8 +5,16 @@ Dellivery's TMS. Runs free on Vercel Hobby and Neon Postgres.
 
 **Live:** https://dellivery-ndr-rescue-pearl.vercel.app
 
-**Status:** the TMS client, safe write-back, NDR import, background job, conversation agent and eval hooks are done. The web chat
-and the ops console come next.
+| Page | What it is |
+|---|---|
+| [/demo](https://dellivery-ndr-rescue-pearl.vercel.app/demo) | Try it as a customer. The chat runs beside a live view of the shipment in the TMS |
+| [/console](https://dellivery-ndr-rescue-pearl.vercel.app/console) | The ops console. "Enter demo" needs no password |
+
+![Demo: the customer's chat beside the shipment in the TMS](docs/images/demo.png)
+![Ops console: conversations that need a person come first](docs/images/console.png)
+![One conversation: a person has taken over and booked a slot](docs/images/conversation.png)
+
+All data is sandbox data.
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): how it works and why
 - [docs/messages.md](docs/messages.md): every message the agent can send, in four languages
@@ -21,10 +29,10 @@ data in `.data/`.
 
 ```bash
 npm install
-cp .env.example .env          # then fill in APP_ENCRYPTION_KEY, CRON_SECRET and TMS_WEBHOOK_SECRET
+cp .env.example .env          # then fill in APP_ENCRYPTION_KEY, CRON_SECRET, TMS_WEBHOOK_SECRET and CONSOLE_PASSWORD
 node scripts/probe/00-key.mjs # creates a TMS sandbox key and adds it to .env
 npm run db:migrate
-npm run dev                   # http://localhost:3000/api/health
+npm run dev                   # http://localhost:3000
 ```
 
 Stop the dev server before running `db:migrate` again: PGlite allows one process at a time.
@@ -39,6 +47,7 @@ Stop the dev server before running `db:migrate` again: PGlite allows one process
 | `npm run db:migrate` | Applies new SQL migrations. Safe to repeat |
 | `npm run eval` | Plays the 300 samples and our own cases. Needs `data/raw/`, which is not in the repo. `-- own` needs no data |
 | `npm run smoke:agent -- URL` | Plays 10 chats over HTTP in four languages and checks the real sandbox |
+| `npm run seed:demo -- URL` | Plays 40 invented conversations through a running app, marked "simulated". Needs `CRON_SECRET` |
 | `npm run smoke:tms` | Runs every write against the real sandbox, about 22 requests |
 
 ## Try the agent
