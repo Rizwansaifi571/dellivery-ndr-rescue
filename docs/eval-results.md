@@ -45,7 +45,7 @@ those cases easier than real customers.
 
 - **redirect (18):** no wrong write, but the answer was "I did not understand" or a question about "today", because "who won today?" names a day.
 - **address_update (10):** "House no is missing" was saved as part of the street. The customer would have seen it in the summary.
-- **close_politely (8):** Hindi and Tamil insults with "do not bother me". **Five of them were taken as an opt-out: an unwanted write.** Such
+- **close_politely (8):** Hindi and Tamil insults with "do not bother me". **Six of them were taken as an opt-out: an unwanted write.** Such
   phrases now end the chat politely and call a person.
 - **opt_out (2):** the check was wrong, not the agent. "STOP" alone shows no language, so the language is no longer compared there.
 
