@@ -8,6 +8,14 @@ const schema = z.object({
   TMS_WEBHOOK_SECRET: z.string().min(16).optional(),
   APP_ENCRYPTION_KEY: z.string().transform((s) => Buffer.from(s, 'base64')).refine((b) => b.length === 32, 'must be 32 bytes in base64'),
   CRON_SECRET: z.string().min(16).optional(),
+  REMINDER_DELAY_MINUTES: z.coerce.number().positive().default(30),
+  OUTREACH_PER_TICK: z.coerce.number().int().min(0).default(10),
+  // Optional second opinion for messages the rules do not understand. Without a key it is off.
+  LLM_ORDER: z.string().default('gemini,groq').transform((s) => s.split(',').map((p) => p.trim())).pipe(z.array(z.enum(['gemini', 'groq']))),
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
+  GROQ_API_KEY: z.string().optional(),
+  GROQ_MODEL: z.string().default('openai/gpt-oss-20b'),
   EVAL_HOOKS_ENABLED: z.string().optional().transform((s) => s === 'true'),
   TMS_TIMEOUT_MS: z.coerce.number().int().positive().default(8_000),
   TMS_DEADLINE_MS: z.coerce.number().int().positive().default(45_000),
@@ -29,6 +37,15 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     cronSecret: e.CRON_SECRET,
     webhookSecret: e.TMS_WEBHOOK_SECRET,
     evalHooksEnabled: e.EVAL_HOOKS_ENABLED,
+    reminderDelayMs: e.REMINDER_DELAY_MINUTES * 60_000,
+    outreachPerTick: e.OUTREACH_PER_TICK,
+    llm: {
+      order: e.LLM_ORDER,
+      gemini: { key: e.GEMINI_API_KEY, model: e.GEMINI_MODEL },
+      groq: { key: e.GROQ_API_KEY, model: e.GROQ_MODEL },
+      timeoutMs: 4_000,
+      pauseMs: 10 * 60_000, // after a quota error, unless the provider asks for longer
+    },
     cutoffs: { morning, afternoon, evening },
     tms: {
       baseUrl: e.TMS_BASE_URL,

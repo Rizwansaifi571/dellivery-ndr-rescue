@@ -2,6 +2,7 @@
 const SAFE_FIELDS = new Set([
   'tenantId', 'awb', 'conversationId', 'writeSeq', 'action', 'status', 'code', 'route', 'method', 'httpStatus', 'ms',
   'attempt', 'attempts', 'waitMs', 'priority', 'page', 'count', 'settled', 'reminders', 'sweepFinished', 'reason', 'errorName',
+  'provider', 'model', 'ok', 'started',
 ]);
 
 export type LogFields = Record<string, unknown>;

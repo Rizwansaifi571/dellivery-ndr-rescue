@@ -48,7 +48,7 @@ export async function performDecision(
 
   if (decision.action === 'opt_out') {
     // Our own record comes first: STOP must hold even if the TMS is down.
-    await recordOptOut(ctx.db, tenant.id, awb);
+    await recordOptOut(ctx, tenant.id, awb);
   } else if (await isOptedOut(ctx.db, tenant.id, awb)) {
     await addEvent(ctx.db, { ...about, type: 'write_blocked', detail: { action: decision.action, reason: 'opted_out' } });
     return { status: 'blocked' };

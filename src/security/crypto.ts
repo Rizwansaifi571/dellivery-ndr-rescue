@@ -21,6 +21,12 @@ export function hashKey(apiKey: string, secret: Buffer): string {
   return createHmac('sha256', secret).update('tenant-lookup:' + apiKey).digest('hex');
 }
 
+/** Recognises the same phone number without storing it again. The last ten digits, so "+91" makes no difference. */
+export function hashPhone(phone: string | null | undefined, secret: Buffer): string | null {
+  const digits = (phone ?? '').replace(/\D/g, '').slice(-10);
+  return digits.length === 10 ? createHmac('sha256', secret).update('phone:' + digits).digest('hex') : null;
+}
+
 /** Compares secrets without leaking how much of them matched. An unset secret never matches. */
 export function secretMatches(given: string | null | undefined, expected: string | undefined): boolean {
   if (!given || !expected) return false;
