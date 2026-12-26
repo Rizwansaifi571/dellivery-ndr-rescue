@@ -9,7 +9,7 @@ nothing about Next.js. The route handlers in `app/api/` only check the request a
 flowchart LR
   customer[Customer web chat<br/>next step] --> api
   tests[Eval test hooks] --> api
-  sched[External scheduler<br/>every 15 min, 08:00-21:00 IST] -->|POST + secret| tick
+  sched[GitHub Actions<br/>every 15 min, 08:00-21:00 IST] -->|POST + secret| tick
   vcron[Vercel cron<br/>once a day] -->|GET + secret| tick
   tms[(Dellivery TMS)] -->|webhook, only a hint| hook
 
@@ -143,7 +143,7 @@ Scores: [docs/eval-results.md](docs/eval-results.md).
 | The same, worst case | Awake non-stop 08:00-21:00: 13 h × 0.25 × 30 = **97.5 CU-hours** |
 | Vercel Hobby: 360 GB-hours of memory a month | 1,590 ticks × 125 to 200 s × 2 GB = **110 to 177 GB-hours** |
 | Vercel Hobby: 300 s per function | The tick stops itself at 200 s |
-| Vercel Hobby: cron once a day | An external scheduler does the rest |
+| Vercel Hobby: cron once a day | GitHub Actions does the rest, free for public repositories |
 
 This only holds if the Neon compute is **fixed at 0.25 CU** (it can scale up by default), so there are no background loops, no
 keep-alive pings and no constant queries. The health check must not be called by an uptime monitor.

@@ -3,13 +3,15 @@
 An agent that contacts customers after a failed delivery, fixes the problem in chat, and writes the result back to
 Dellivery's TMS. Runs free on Vercel Hobby and Neon Postgres.
 
+**Live:** https://dellivery-ndr-rescue-pearl.vercel.app
+
 **Status:** the TMS client, safe write-back, NDR import, background job, conversation agent and eval hooks are done. The web chat
 and the ops console come next.
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): how it works and why
 - [docs/messages.md](docs/messages.md): every message the agent can send, in four languages
 - [docs/eval-results.md](docs/eval-results.md): how well it understands customers
-- [docs/deploy.md](docs/deploy.md): putting it online
+- [docs/deploy.md](docs/deploy.md): how it is deployed, and the measured response times
 - [docs/discovery.md](docs/discovery.md), [docs/tms-findings.md](docs/tms-findings.md), [docs/data-findings.md](docs/data-findings.md)
 
 ## Run it locally

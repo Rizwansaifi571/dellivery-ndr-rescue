@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const awb = z.string().regex(/^[A-Za-z0-9-]{4,40}$/);
-// We never saw a real delivery, so accept the likely shapes. Only the AWB is used, and only as a hint.
+// Real deliveries match one of these shapes. We do not log payloads, so we accept all three. Only the AWB is used, and only as a hint.
 const hint = z.union([
   z.looseObject({ awb }).transform((b) => b.awb),
   z.looseObject({ data: z.looseObject({ awb }) }).transform((b) => b.data.awb),

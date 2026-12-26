@@ -1,6 +1,9 @@
 # Deploy for free
 
-You need free accounts at GitHub, [Neon](https://neon.com), [Vercel](https://vercel.com) and [cron-job.org](https://cron-job.org).
+**Live app:** https://dellivery-ndr-rescue-pearl.vercel.app (health check: `/api/health`). Every push to `main` deploys it.
+
+You need free accounts at GitHub, [Neon](https://neon.com) and [Vercel](https://vercel.com). The steps below use the websites. Our own setup used the official
+command line tools instead (`gh`, `npx neonctl`, `npx vercel`), with the same settings.
 Never paste a secret into a commit, an issue or a chat.
 
 ## 1. Database (Neon)
@@ -12,14 +15,15 @@ Never paste a secret into a commit, an issue or a chat.
 
 ## 2. Create the tables
 
-In `.env` on your computer, set `DATABASE_URL` to that string, then run:
+In `.env` on your computer, set `DATABASE_URL` to that string (with `sslmode=verify-full` at the end), then run:
 
 ```bash
 npm run db:migrate
 ```
 
 It should print `applied 001_init.sql, 002_agent.sql`, or only the files that are new to that database. Run it again after every update that adds a file to `src/db/migrations/`,
-**before** deploying. Clear `DATABASE_URL` afterwards if you want to go back to the local database.
+**before** deploying. Clear `DATABASE_URL` right afterwards, so that
+local work can never touch the live database.
 
 ## 3. App (Vercel)
 
@@ -36,27 +40,33 @@ It should print `applied 001_init.sql, 002_agent.sql`, or only the files that ar
 | `TMS_API_KEY` | Your TMS sandbox key |
 | `EVAL_HOOKS_ENABLED` | `true` for the hidden tests |
 | `GEMINI_API_KEY`, `GROQ_API_KEY` | Optional. Without them the agent runs on rules only |
-| `OUTREACH_PER_TICK` | Optional, default 10. `0` stops the agent from opening new chats |
+| `OUTREACH_PER_TICK` | Optional, default 10. `0` stops the agent from opening new chats. The live app uses `0` for now |
 
 4. Deploy, then open `https://YOUR-APP.vercel.app/api/health`. It should show `{"ok":true}`. If it shows 503, check
    `DATABASE_URL` and step 2.
 
 Keep `APP_ENCRYPTION_KEY` for good. With a different one, stored TMS keys can no longer be read.
 
+**Login page:** Vercel protects preview deployments with a login. The production address above is public, which the tests need.
+
 **Region:** `vercel.json` runs the functions in Singapore (`sin1`), next to the database. If your Neon project is elsewhere, change
 `regions` to match and redeploy.
 
-## 4. Scheduler (cron-job.org)
+## 4. Scheduler (GitHub Actions)
 
 Vercel's free plan runs a cron only once a day (already set up in `vercel.json`, between 08:00 and 09:00 IST). For the rest,
-create a cron job:
+[.github/workflows/tick.yml](../.github/workflows/tick.yml) calls the background job every 15 minutes from 08:07 to 20:52 IST. It needs two
+values in the GitHub repository:
 
-- **URL:** `https://YOUR-APP.vercel.app/api/jobs/tick`
-- **Schedule:** custom, time zone **Asia/Kolkata**, hours 8 to 20, minutes 0, 15, 30 and 45. Add a second job for 21:00 if you want it.
-- **Advanced:** request method **POST**, and a header `Authorization` with the value `Bearer YOUR_CRON_SECRET`.
+```bash
+gh variable set APP_URL --body https://YOUR-APP.vercel.app
+gh secret set CRON_SECRET     # paste the value from .env when asked
+gh workflow run tick.yml      # or: Actions -> tick -> Run workflow
+```
 
-Use its test run. The answer should be `202` with `{"started":true}`. A quick second try gives `"already running"`, which is fine.
-`401` means the header is wrong.
+A green run shows `{"started":true}`. `"already running"` is fine too. A red run with `unauthorized` means the secret differs from the one in
+Vercel. GitHub may start runs late or skip one when it is busy; the next one continues the work. GitHub also switches the schedule off after
+60 days without a commit, with an email before that.
 
 ## 5. Webhook (optional)
 
@@ -74,3 +84,15 @@ curl -X POST https://d2fx6o52qv8n2b.cloudfront.net/v1/webhooks \
 - Vercel → Logs: a tick ends with `tick done`.
 - Neon → Tables: `ndrs` has rows after the first tick, about 2,000 after a full sweep.
 - Look at Neon's and Vercel's usage pages once a week. Do not point an uptime monitor at the app: it would keep the database awake.
+
+## Response times
+
+Measured on 27 Dec 2026 from a computer in India against the live app.
+
+| Eval hook | Warm, median of 5 | After 7 minutes without any request (app and database asleep), 1 run |
+|---|---|---|
+| Start a conversation (reads the TMS) | 0.28 s | 1.7 s |
+| Message, agent asks something | 0.16 s | 0.20 s |
+| Message with a TMS write | 0.30 s | 0.29 s |
+
+If the TMS is slow or loses a response, a message can take up to 90 seconds, because the answer is sent only after the write is settled.

@@ -162,9 +162,17 @@ The brief says the hidden TMS does lose responses to writes, so we must simulate
 ## Not tested
 
 - **429 and Retry-After:** we stayed under the limit on purpose.
-- **Webhook delivery, payload, retries and signature:** this needs a public URL.
+- **Webhook retries and signature.** We did not make a delivery fail on purpose, and we did not look at the headers.
 - **A lost response to a write**, and whether a key is stored when the write itself returns a 5xx. Neither occurred.
 - How long keys are remembered, and how two simultaneous writes behave.
 - What happens when the customer pays the link, or after a delivery. The sandbox showed no such event.
 
-The probe account still has the unroutable webhook URL `https://probe.invalid/hook` registered.
+## Webhook delivery (checked 27 Dec 2026 on the live app)
+
+- `POST /v1/webhooks` with our URL returned 200.
+- We created 6 sandbox NDRs in two batches of 3. **6 of 6 webhooks arrived**, each within about a second.
+- The query string of the URL is kept: all 6 carried our secret and were accepted with 202. Their body held the AWB in one of the shapes that
+  `src/ndr/webhook.ts` accepts; we did not record which one, because we never log payloads.
+- The app then read each NDR from the TMS and saved it, after 26 seconds in one batch and 42 in the other. That wait is ours: a full sweep
+  had just used up the 15 polling requests a minute, and webhook reads share that limit.
+- Six deliveries are too few to say how often webhooks get lost. Polling stays the safety net.
