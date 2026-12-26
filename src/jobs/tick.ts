@@ -4,6 +4,7 @@ import { errorFields } from '../logger';
 import { continueSweep } from '../ndr/import';
 import { getTenant, polledTenants } from '../tenants';
 import { settleAll } from '../writeback/service';
+import { runOutreach } from './outreach';
 import { runDueReminders } from './reminders';
 
 const LEASE = 'job:tick';
@@ -23,7 +24,8 @@ export async function runTick(ctx: Context, owner: string): Promise<void> {
       for (const tenant of await polledTenants(ctx)) finished = (await continueSweep(ctx, tenant, stopAt)) && finished;
       return finished;
     });
-    ctx.log.info('tick done', { settled, reminders, sweepFinished });
+    const started = await step(ctx, 'outreach', () => runOutreach(ctx, stopAt));
+    ctx.log.info('tick done', { settled, reminders, sweepFinished, started });
   } finally {
     await releaseLease(ctx.db, LEASE, owner);
   }

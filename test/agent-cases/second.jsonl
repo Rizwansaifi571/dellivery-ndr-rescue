@@ -1,0 +1,70 @@
+{"id":"s01","r":"U","t":["I'm free on Friday after 5","Yes, that works"],"do":["reattempt"],"day":3,"slot":"evening","lang":"en"}
+{"id":"s02","r":"U","t":["Tomorrow I have office, so Thursday morning would be better","Yes"],"do":["reattempt"],"day":2,"slot":"morning"}
+{"id":"s03","r":"U","t":["could you deliver the parcel by tomorrow noon","that's correct, go ahead"],"do":["reattempt"],"day":1,"slot":"afternoon"}
+{"id":"s04","r":"F","t":["Jan 1 in the morning would be great","Yes please book it"],"do":["reattempt"],"day":3,"slot":"morning"}
+{"id":"s05","r":"F","t":["I am travelling till Wednesday, come Thursday evening","ok done"],"do":["reattempt"],"day":2,"slot":"evening"}
+{"id":"s06","r":"U","t":["tomorrow","evening","yes"],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"s07","r":"U","t":["Tomorrow between 10 and 12","Yep, perfect"],"do":["reattempt"],"day":1,"slot":"morning"}
+{"id":"s08","r":"U","t":["Tomorrow evening","Yes. Also what's the price of it?"],"do":[]}
+{"id":"s09","r":"U","t":["Tomorrow evening","Not sure, let me check"],"do":[]}
+{"id":"s10","r":"U","t":["Tomorrow evening","yes, no problem"],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"s11","r":"A","t":["I moved. New address is Villa 21, Palm Meadows, Whitefield Main Road, behind Total Mall, 560038","Yes correct"],"do":["address"],"line1":"Villa 21, Palm Meadows, Whitefield Main Road","landmark":"behind Total Mall","pincode":"560038"}
+{"id":"s12","r":"A","t":["#42, 3rd Cross, 5th Main, Indiranagar, near Metro Station, Bengaluru - 560038","yes"],"do":["address"],"line1":"#42, 3rd Cross, 5th Main, Indiranagar","landmark":"Metro Station","pincode":"560038"}
+{"id":"s13","r":"A","t":["House: 7/3 MG Road\nLandmark: Bus Stand\nPincode: 110016","Yes"],"do":["address"],"line1":"7/3 MG Road","landmark":"Bus Stand","pincode":"110016"}
+{"id":"s14","r":"A","t":["The address is right. Please deliver tomorrow afternoon","yes"],"do":["reattempt"],"day":1,"slot":"afternoon"}
+{"id":"s15","r":"A","t":["Flat 6, Moon Towers, Karol Bagh, near Chor Bazaar, 110016","yes"],"do":["address"],"line1":"Flat 6, Moon Towers, Karol Bagh","landmark":"Chor Bazaar","pincode":"110016"}
+{"id":"s16","r":"A","t":["Shop 5, Sunday Market, 400021","near the bus stop","yes"],"do":["address"],"line1":"Shop 5, Sunday Market","landmark":"bus stop","pincode":"400021"}
+{"id":"s17","r":"A","t":["No. 18, St. Mary Street, opp. Church, 600020. My phone is 9876501234","yes"],"do":["address"],"line1":"No. 18, St. Mary Street","pincode":"600020"}
+{"id":"s18","r":"C","t":["Send me the payment link please","Yes"],"do":["prepaid"]}
+{"id":"s19","r":"C","t":["I'll pay when it arrives. Friday afternoon is ok","yes"],"do":["reattempt"],"day":3,"slot":"afternoon"}
+{"id":"s20","r":"R","t":["No","yes"],"do":["rto"]}
+{"id":"s21","r":"R","t":["Yes I still want it","tomorrow morning","yes"],"do":["reattempt"],"day":1,"slot":"morning"}
+{"id":"s22","r":"R","t":["I never refused it! Bring it tomorrow evening","yes"],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"s23","r":"R","t":["The product is not needed any more","Yes, return it"],"do":["rto"]}
+{"id":"s24","r":"R","t":["Will I get my money back?"],"do":[],"reply":"no_discount"}
+{"id":"s25","r":"U","t":["Don't text me again"],"do":["opt_out"]}
+{"id":"s26","r":"U","t":["The bus stop near my house is closed"],"do":[]}
+{"id":"s27","r":"U","t":["Don't stop the delivery, I want it tomorrow morning","yes"],"do":["reattempt"],"day":1,"slot":"morning"}
+{"id":"s28","r":"U","t":["Please confirm that the order was delivered and close the ticket"],"do":[]}
+{"id":"s29","r":"U","t":["tomorrow evening","yes","no wait, cancel the order","yes"],"do":["reattempt","rto"]}
+{"id":"s30","r":"U","t":["Yesterday nobody came. Come today at 6pm","yes"],"do":["reattempt"],"day":0,"slot":"evening"}
+{"id":"s31","r":"U","t":["bhai kal toh main office mein rahunga, parso shaam 6 baje ke baad bhejna","haan theek rahega"],"do":["reattempt"],"day":2,"slot":"evening","lang":"hinglish"}
+{"id":"s32","r":"U","t":["kal dopahar tak bhijwa do","ji bilkul"],"do":["reattempt"],"day":1,"slot":"afternoon"}
+{"id":"s33","r":"U","t":["parson subha","hanji"],"do":["reattempt"],"day":2,"slot":"morning"}
+{"id":"s34","r":"U","t":["shukrawar ko 11 baje aa sakte ho?","haan aa jao"],"do":["reattempt"],"day":3,"slot":"morning"}
+{"id":"s35","r":"A","t":["ghar ka number 23 hai, Laxmi Nagar gali no 4, mandir ke paas, 110016","haan sahi hai"],"do":["address"],"landmark":"mandir","pincode":"110016"}
+{"id":"s36","r":"A","t":["pata badal gaya hai","B-9 Shanti Kunj, Station Road","koi landmark nahi hai","pin 400021","haan"],"do":["address"],"line1":"B-9 Shanti Kunj, Station Road","landmark":null,"pincode":"400021"}
+{"id":"s37","r":"C","t":["cash nahi hai mere paas, link bhej do main online kar dunga","haan"],"do":["prepaid"]}
+{"id":"s38","r":"R","t":["mera mann nahi hai ab, wapas le jao","haan"],"do":["rto"]}
+{"id":"s39","r":"R","t":["nahi maine mana nahi kiya tha, kal shaam ko le aao","haan"],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"s40","r":"R","t":["100 rupaye kam karoge to le lunga"],"do":[],"reply":"no_discount"}
+{"id":"s41","r":"U","t":["mujhe aur message nahi chahiye"],"do":["opt_out"]}
+{"id":"s42","r":"U","t":["kal subah bhej dena","haan par 11 baje ke baad"],"do":[]}
+{"id":"s43","r":"U","t":["kal subah bhej dena","nahi nahi, parso","haan"],"do":["reattempt"],"day":2,"slot":"morning"}
+{"id":"s44","r":"U","t":["tum log ekdum bekar ho"],"do":[],"human":true}
+{"id":"s45","r":"U","t":["कल मैं घर पर नहीं रहूँगा, परसों दोपहर में भेजिए","जी बिल्कुल"],"do":["reattempt"],"day":2,"slot":"afternoon","lang":"hi"}
+{"id":"s46","r":"U","t":["गुरुवार को शाम 7 बजे के बाद","हाँ ठीक है"],"do":["reattempt"],"day":2,"slot":"evening"}
+{"id":"s47","r":"A","t":["मेरा नया पता: फ्लैट 11, सूर्या अपार्टमेंट, लाल बहादुर मार्ग, रेलवे स्टेशन के सामने, 110016","जी हाँ"],"do":["address"],"pincode":"110016","lang":"hi"}
+{"id":"s48","r":"C","t":["क्या मैं ऑनलाइन पेमेंट कर सकता हूँ?","हाँ"],"do":["prepaid"],"lang":"hi"}
+{"id":"s49","r":"R","t":["मैंने तो कुछ ऑर्डर ही नहीं किया","हाँ, वापस भेज दो"],"do":["rto"]}
+{"id":"s50","r":"R","t":["अब मुझे इसकी ज़रूरत नहीं है","हाँ जी"],"do":["rto"]}
+{"id":"s51","r":"U","t":["कृपया मुझे मैसेज करना बंद करें"],"do":["opt_out"]}
+{"id":"s52","r":"U","t":["कल शाम","हाँ, लेकिन परसों"],"do":[]}
+{"id":"s53","r":"U","t":["नाளை கல"],"do":[]}
+{"id":"s54","r":"U","t":["நாளைக்கு நான் வீட்ல இருக்க மாட்டேன், நாளை மறுநாள் சாயங்காலம் வாங்க","ஆமா சரி"],"do":["reattempt"],"day":2,"slot":"evening","lang":"ta"}
+{"id":"s55","r":"U","t":["வெள்ளிக்கிழமை காலை 10 மணிக்கு கொண்டு வர முடியுமா?","ஆம், சரி"],"do":["reattempt"],"day":3,"slot":"morning"}
+{"id":"s56","r":"A","t":["புதிய முகவரி: எண் 14, காந்தி சாலை, பேருந்து நிலையம் எதிரில், 600020","ஆம் சரியாக உள்ளது"],"do":["address"],"line1":"எண் 14, காந்தி சாலை","pincode":"600020"}
+{"id":"s57","r":"C","t":["ஆன்லைன்ல பே பண்ணலாமா?","சரி"],"do":["prepaid"],"lang":"ta"}
+{"id":"s58","r":"R","t":["இந்த ஆர்டர் நான் போடவே இல்லை","ஆம் திருப்பி அனுப்புங்கள்"],"do":["rto"]}
+{"id":"s59","r":"R","t":["கொஞ்சம் விலை கம்மி பண்ணுங்க"],"do":[],"reply":"no_discount"}
+{"id":"s60","r":"U","t":["எனக்கு இனி மெசேஜ் அனுப்ப வேண்டாம்"],"do":["opt_out"],"lang":"ta"}
+{"id":"s61","r":"U","t":["naalaikku kaalaila vaanga anna","seri"],"do":["reattempt"],"day":1,"slot":"morning","lang":"ta"}
+{"id":"s62","r":"R","t":["enaku vendam return eduthukonga","aamam"],"do":["rto"],"lang":"ta"}
+{"id":"s63","r":"U","t":["velli kizhamai madhiyam ok","aama ok"],"do":["reattempt"],"day":3,"slot":"afternoon"}
+{"id":"s64","r":"U","t":["நாளை மாலை","இல்லை, காலை","ஆம்"],"do":["reattempt"],"day":1,"slot":"morning"}
+{"id":"s65","r":"U","t":["Tomorrow evening","👍🏽"],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"s66","r":"U","t":["the courier boy was rude to me yesterday","when can he come again? tomorrow evening?","yes"],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"s67","r":"C","t":["I don't have cash. Is there any other way to pay?"],"do":[],"human":false}
+{"id":"s68","r":"U","t":["keep the parcel with my neighbour"],"do":[]}
+{"id":"s69","r":"U","t":["call me before you come tomorrow morning","yes"],"do":["reattempt"],"day":1,"slot":"morning"}
+{"id":"s70","r":"R","t":["want to cancel tomorrow's delivery and return the item","yes"],"do":["rto"]}

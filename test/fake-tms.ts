@@ -10,6 +10,8 @@ export type Fault =
   | 'slow'; // applied, but answers only after 300 ms
 
 interface FakeShipment {
+  brand: string;
+  item: string;
   reason_code: string;
   language: string | null;
   created: string;
@@ -38,11 +40,11 @@ export class FakeTms {
 
   constructor(private now: () => Date = () => new Date()) {}
 
-  add(awb: string, reason_code = 'CUSTOMER_NOT_REACHABLE'): string {
+  add(awb: string, reason_code = 'CUSTOMER_NOT_REACHABLE', more: { language?: string | null; brand?: string; city?: string } = {}): string {
     const at = this.now().toISOString();
     this.shipments.set(awb, {
-      reason_code, language: 'en', created: at, status: 'NDR', payment_mode: 'COD', payment_link: null, next_attempt: null,
-      address: { line1: FAKE_CUSTOMER.line1, landmark: null, city: 'Mumbai', pincode: '400013' },
+      reason_code, language: more.language === undefined ? 'en' : more.language, brand: more.brand ?? 'Test Brand', item: 'Kurta', created: at, status: 'NDR', payment_mode: 'COD', payment_link: null, next_attempt: null,
+      address: { line1: FAKE_CUSTOMER.line1, landmark: null, city: more.city ?? 'Mumbai', pincode: '400013' },
       opted_out: false, closed: false, timeline: [{ at, event: 'DELIVERY_FAILED', detail: reason_code }],
     });
     return awb;
@@ -153,10 +155,10 @@ export class FakeTms {
     const perPage = Math.min(Number(url.searchParams.get('per_page') ?? 50), 50);
     const page = Number(url.searchParams.get('page') ?? 1);
     const data = all.slice((page - 1) * perPage, page * perPage).map(([id, s]) => ({
-      ndr_id: `NDR-${id}`, awb: id, brand: 'Test Brand', reason_code: s.reason_code, courier_remark: 'Test remark', attempt_no: 1,
+      ndr_id: `NDR-${id}`, awb: id, brand: s.brand, reason_code: s.reason_code, courier_remark: 'Test remark', attempt_no: 1,
       attempted_at: s.created, payment_mode: s.payment_mode, cod_amount: 499,
       customer: { name: FAKE_CUSTOMER.name, phone: FAKE_CUSTOMER.phone, preferred_language: s.language },
-      address: s.address, items: [{ sku: 'SKU1', name: 'Kurta', qty: 1 }],
+      address: s.address, items: [{ sku: 'SKU1', name: s.item, qty: 1 }],
       ...(awb ? { status: s.closed ? 'closed' : 'open' } : {}), // the real TMS leaves status out of list pages
     }));
     return ok({ data, page, per_page: perPage, total: all.length, next_page: page * perPage < all.length ? page + 1 : null });

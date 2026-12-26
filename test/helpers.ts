@@ -44,6 +44,7 @@ export async function testDatabase(): Promise<{ open: () => Promise<Db>; close: 
 export function testConfig(): Config {
   const config = loadConfig({ APP_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'), TMS_BASE_URL: 'https://tms.test' });
   Object.assign(config.tms, { timeoutMs: 200, deadlineMs: 5_000, retryBaseMs: 5 });
+  config.outreachPerTick = 0; // tests that are about outreach turn it on
   return config;
 }
 

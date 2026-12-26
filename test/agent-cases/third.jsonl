@@ -1,0 +1,26 @@
+{"id":"t01","r":"U","t":["Hi, sorry I missed the call. Could you please deliver it tomorrow evening instead? I'll be home by then.","Yes, that's correct. Please go ahead with the delivery tomorrow evening."],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"t02","r":"U","t":["Oh sorry about that! I was in a meeting. Can we do day after tomorrow, sometime in the morning?","Yes, please confirm it. Thank you so much!"],"do":["reattempt"],"day":2,"slot":"morning"}
+{"id":"t03","r":"A","t":["Yes, the address was wrong. My correct address is Flat 402, Green Heights, Koramangala 5th Block, near Forum Mall, Bengaluru 560038.","Yes, that address is correct."],"do":["address"],"line1":"Flat 402, Green Heights, Koramangala 5th Block","landmark":"Forum Mall","pincode":"560038"}
+{"id":"t04","r":"A","t":["The house number was missing. It should be House No. 27, 2nd Main Road, Adyar. Landmark is Ganesh Temple and the pincode is 600020.","Yes, looks good"],"do":["address"],"line1":"House No. 27, 2nd Main Road, Adyar","landmark":"Ganesh Temple","pincode":"600020"}
+{"id":"t05","r":"A","t":["My address is 14 Rose Villa, Hill Road. The pincode is 999999","Oh my mistake, the pincode should be 400021","It's near the police station","Yes that's right"],"do":["address"],"line1":"14 Rose Villa, Hill Road","landmark":"police station","pincode":"400021"}
+{"id":"t06","r":"C","t":["I didn't have cash at that time. Can I just pay online instead?","Yes, please switch it to online payment"],"do":["prepaid"]}
+{"id":"t07","r":"R","t":["I never ordered this product. I don't know why it was sent to me.","Yes, please cancel it and return the item"],"do":["rto"]}
+{"id":"t08","r":"R","t":["I refused it because it came late. I don't need it anymore, please send it back.","Yes"],"do":["rto"]}
+{"id":"t09","r":"R","t":["If you give me 20% off I will accept the delivery","What about a refund then?"],"do":[],"reply":"no_discount"}
+{"id":"t10","r":"U","t":["Haan bhai, main us time office mein tha. Aap kal shaam ko 6 baje ke baad aa sakte ho kya?","Haan ji, bilkul sahi hai, kal shaam ko bhej dijiye"],"do":["reattempt"],"day":1,"slot":"evening","lang":"hinglish"}
+{"id":"t11","r":"A","t":["Address mein ghar ka number galat likha hai. Sahi address hai: Makaan number 56, Sector 12, Rohini, Metro station ke paas, pincode 110016","Haan ye sahi hai, update kar dijiye"],"do":["address"],"line1":"Makaan number 56, Sector 12, Rohini","landmark":"Metro station","pincode":"110016"}
+{"id":"t12","r":"C","t":["Us din mere paas cash nahi tha, ab main UPI se payment karna chahta hoon","Haan, online payment kar do"],"do":["prepaid"]}
+{"id":"t13","r":"R","t":["Mujhe ab ye product nahi chahiye, please return kar dijiye","Haan confirm hai"],"do":["rto"]}
+{"id":"t14","r":"U","t":["माफ़ कीजिए, मैं उस समय घर पर नहीं था। क्या आप कल दोपहर को आ सकते हैं?","हाँ, यह बिल्कुल सही है। धन्यवाद!"],"do":["reattempt"],"day":1,"slot":"afternoon","lang":"hi"}
+{"id":"t15","r":"A","t":["पता अधूरा था। सही पता है फ्लैट नंबर 8, साईं अपार्टमेंट, लिंक रोड, शिव मंदिर के पास, मुंबई 400021","हाँ, यह पता सही है"],"do":["address"],"line1":"फ्लैट नंबर 8, साईं अपार्टमेंट, लिंक रोड","landmark":"शिव मंदिर","pincode":"400021"}
+{"id":"t16","r":"R","t":["मैंने यह ऑर्डर नहीं किया था, कृपया इसे वापस ले जाइए","हाँ, कृपया वापस कर दीजिए"],"do":["rto"]}
+{"id":"t17","r":"U","t":["மன்னிக்கவும், நான் அப்போது வீட்டில் இல்லை. நாளை மாலை 5 மணிக்கு மேல் வர முடியுமா?","ஆம், அது சரியாக இருக்கும். நன்றி"],"do":["reattempt"],"day":1,"slot":"evening","lang":"ta"}
+{"id":"t18","r":"A","t":["முகவரி தவறாக உள்ளது. சரியான முகவரி: கதவு எண் 22, அண்ணா நகர் 3வது தெரு, அரசு பள்ளி அருகில், பின்கோடு 600020","ஆம், இந்த முகவரி சரியானது"],"do":["address"],"line1":"கதவு எண் 22, அண்ணா நகர் 3வது தெரு","landmark":"அரசு பள்ளி","pincode":"600020"}
+{"id":"t19","r":"C","t":["அப்போது என்னிடம் பணம் இல்லை. நான் ஆன்லைனில் பணம் செலுத்த விரும்புகிறேன்","ஆம், மாற்றுங்கள்"],"do":["prepaid"]}
+{"id":"t20","r":"R","t":["நான் இந்த பொருளை ஆர்டர் செய்யவில்லை. திருப்பி அனுப்பி விடுங்கள்","ஆம், திருப்பி அனுப்புங்கள்"],"do":["rto"]}
+{"id":"t21","r":"U","t":["Please do not contact me again on this number. Remove me from your list."],"do":["opt_out"]}
+{"id":"t22","r":"U","t":["I'm quite busy these days, I will let you know"],"do":[]}
+{"id":"t23","r":"U","t":["This is ridiculous, your delivery guys never even called me! Send it tomorrow morning.","Yes"],"do":["reattempt"],"day":1,"slot":"morning"}
+{"id":"t24","r":"F","t":["I am back in town on Thursday, so any time that day is fine","yes"],"do":["reattempt"],"day":2,"slot":"morning"}
+{"id":"t25","r":"U","t":["Can you deliver on Sunday evening? I'm only home on weekends","Okay, Saturday won't work either. Then Friday evening","yes"],"do":["reattempt"],"day":3,"slot":"evening"}
+{"id":"t26","r":"U","t":["Is this a scam? Who are you?"],"do":[]}
