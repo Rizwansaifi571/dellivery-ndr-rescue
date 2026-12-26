@@ -45,9 +45,9 @@ const SENDERS: Record<string, string> = { customer: 'Customer', agent: 'Agent', 
 
 const Row = ({ row }: { row: ListRow }) => (
   <tr className={row.needsHuman ? styles.urgent : undefined}>
-    <td className={styles.shipment}><Link href={`/console/${row.id}`}>{row.awb}</Link><span>{row.brand}</span></td>
+    <td className={styles.shipment}><Link prefetch={false} href={`/console/${row.id}`}>{row.awb}</Link><span>{row.brand}</span></td>
     <td className={styles.status}>{row.needsHuman && <NeedsPerson />}<StatusBadge status={row.status} outcome={row.outcome} /></td>
-    <td>{REASONS[row.reason] ?? wordsFor(row.reason)}</td>
+    <td className={styles.reason}>{REASONS[row.reason] ?? wordsFor(row.reason)}</td>
     <td>{LANGUAGE_NAMES[row.language] ?? row.language}</td>
     <td className={styles.last}>{row.lastMessage ? <p><b>{SENDERS[row.lastMessage.from]}:</b> {row.lastMessage.text}</p> : 'No message was sent'}</td>
     <td className={styles.waiting}>{waiting(row)}</td>

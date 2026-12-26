@@ -21,7 +21,7 @@ export function DemoScreen({ id }: { id: string }) {
           <button type="button" className="button" aria-pressed={tab === 'chat'} onClick={() => setTab('chat')}>Chat</button>
           <button type="button" className="button" aria-pressed={tab === 'behind'} onClick={() => setTab('behind')}>Behind the scenes</button>
         </div>
-        <Link href={`/console/${id}`} className={styles.console}>Open in the ops console <Icon name="next" /></Link>
+        <Link prefetch={false} href={`/console/${id}`} className={styles.console}>Open in the ops console <Icon name="next" /></Link>
       </nav>
       <div className={styles.chat} data-shown={tab === 'chat'}><Chat<DemoView> id={id} readUrl={`/api/demo/${id}`} onData={setDemo} /></div>
       <aside className={styles.panel} data-shown={tab === 'behind'} aria-label="Behind the scenes">

@@ -14,7 +14,7 @@ export function Filters({ values, brands, change }: Props) {
   const select = (name: string, label: string, all: string, options: Record<string, string>) => (
     <label className={styles.filter}>
       <span>{label}</span>
-      <select className="control" value={values[name] ?? ''} onChange={(e) => change({ [name]: e.target.value })}>
+      <select name={name} className="control" value={values[name] ?? ''} onChange={(e) => change({ [name]: e.target.value })}>
         <option value="">{all}</option>
         {Object.entries(options).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
       </select>
@@ -33,7 +33,7 @@ export function Filters({ values, brands, change }: Props) {
         {select('language', 'Language', 'Any language', LANGUAGE_NAMES)}
         <AwbSearch value={values.awb ?? ''} change={change} />
         <label className={styles.check}>
-          <input type="checkbox" checked={values.needs === '1'} onChange={(e) => change({ needs: e.target.checked ? '1' : '' })} /> Needs a person
+          <input name="needs" type="checkbox" checked={values.needs === '1'} onChange={(e) => change({ needs: e.target.checked ? '1' : '' })} /> Needs a person
         </label>
         {active > 0 && <button type="button" className={styles.clear} onClick={() => change(Object.fromEntries(Object.keys(values).map((n) => [n, ''])))}>Clear all</button>}
       </div>
@@ -53,7 +53,7 @@ function AwbSearch({ value, change }: { value: string; change: Props['change'] }
   return (
     <label className={styles.filter}>
       <span>AWB</span>
-      <input className="control" type="search" value={text} maxLength={40} placeholder="Search" onChange={(e) => setText(e.target.value)} />
+      <input name="awb" className="control" type="search" value={text} maxLength={40} placeholder="Search" onChange={(e) => setText(e.target.value)} />
     </label>
   );
 }

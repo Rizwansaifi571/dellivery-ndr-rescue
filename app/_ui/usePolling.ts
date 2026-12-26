@@ -5,9 +5,9 @@ const PAUSE_AFTER_MS = 10 * 60_000;
 
 /**
  * Runs `load` now and then every `everyMs`, but only while the tab is visible. After 10 minutes without any activity it
- * stops, so that a forgotten tab does not keep the free database awake.
+ * stops, so that a forgotten tab does not keep the free database awake. A new `key` loads again at once.
  */
-export function usePolling(load: () => Promise<void>, everyMs: number) {
+export function usePolling(load: () => Promise<void>, everyMs: number, key = '') {
   const [paused, setPaused] = useState(false);
   const latest = useRef(load);
   latest.current = load;
@@ -34,7 +34,7 @@ export function usePolling(load: () => Promise<void>, everyMs: number) {
       clearTimeout(timer);
       events.forEach((e) => window.removeEventListener(e, active, { capture: true }));
     };
-  }, [paused, everyMs]);
+  }, [paused, everyMs, key]);
 
   return { paused, resume: () => setPaused(false), refresh };
 }

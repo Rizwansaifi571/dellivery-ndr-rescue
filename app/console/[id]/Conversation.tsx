@@ -129,7 +129,7 @@ function Desk({ data, busy, click, act }: DeskProps) {
   return (
     <>
       <div className={styles.desk}>
-        <p><strong>You have this chat.</strong> The agent is silent.</p>
+        <p><strong>A person has this chat.</strong> The agent is silent.</p>
         <button type="button" className="button" disabled={busy} onClick={() => click({ type: 'hand_back' })}>Hand back to the agent</button>
         {handled}
       </div>
@@ -162,7 +162,10 @@ const SENDERS = { customer: 'Customer', agent: 'Agent', human: 'Desk' };
 
 function Messages({ messages }: { messages: Details['messages'] }) {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => box.current?.scrollTo({ top: box.current.scrollHeight }), [messages.length]);
+  useEffect(() => {
+    // In braces: newer browsers return a promise here, and React would take it for a cleanup function.
+    box.current?.scrollTo({ top: box.current.scrollHeight });
+  }, [messages.length]);
   return (
     <div ref={box} className={styles.messages} role="log" aria-label="Messages" tabIndex={0}>
       {!messages.length && <p className={styles.muted}>No message was sent, because the customer opted out earlier.</p>}

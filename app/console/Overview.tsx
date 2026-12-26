@@ -1,6 +1,6 @@
 'use client';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Overview as Data } from '@/src/console/queries';
 import { SOURCE_NAMES } from '@/src/console/labels';
 import { Paused } from '@/app/_ui/Paused';
@@ -21,7 +21,7 @@ export function Overview() {
   const current = useRef(query);
   current.current = query;
 
-  const { paused, resume, refresh } = usePolling(async () => {
+  const { paused, resume } = usePolling(async () => {
     try {
       const fresh = await request<Data>(`/api/console/overview?${query}`);
       if (current.current !== query) return; // the filters changed while we were waiting
@@ -31,8 +31,7 @@ export function Overview() {
       if (error instanceof RequestError && error.status === 401) return router.replace('/console/login');
       setProblem(errorText(error));
     }
-  }, 5_000);
-  useEffect(() => void refresh(), [query, refresh]);
+  }, 5_000, query);
 
   const change = (changes: Record<string, string>) => {
     if (paused) resume();

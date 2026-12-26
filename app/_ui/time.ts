@@ -4,7 +4,8 @@ export const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', 
 export const dayName = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: zone });
 
 export function duration(seconds: number): string {
-  if (seconds < 60) return `${Math.max(0, Math.round(seconds))} s`;
+  if (seconds < 1) return '< 1 s';
+  if (seconds < 60) return `${Math.round(seconds)} s`;
   if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
   if (seconds < 86_400) return `${(seconds / 3600).toFixed(1).replace('.0', '')} h`;
   return `${(seconds / 86_400).toFixed(1).replace('.0', '')} days`;

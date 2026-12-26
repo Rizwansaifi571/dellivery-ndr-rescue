@@ -144,7 +144,7 @@ export function Composer({ send, label, disabled = false }: { send: (text: strin
   return (
     <form className={styles.composer} onSubmit={submit}>
       <textarea
-        aria-label={label} placeholder={label} rows={1} maxLength={MAX_LENGTH} value={text} disabled={disabled}
+        name="message" aria-label={label} placeholder={label} rows={1} maxLength={MAX_LENGTH} value={text} disabled={disabled}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } }}
       />
