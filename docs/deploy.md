@@ -88,7 +88,7 @@ npm run seed:demo -- https://YOUR-APP.vercel.app
 
 This plays 40 invented conversations through the live app against the sandbox, marked "simulated". It takes about 9 minutes, because it leaves room for
 other users in the TMS rate limit. It needs the same `CRON_SECRET` in your `.env`. You can stop it and run it again: finished chats are skipped. Add a
-name such as `batch-2` at the end for 40 more.
+name such as `batch-2` at the end for 40 more. Do not run it during a demo: it uses most of the shared TMS limit, and a booking can then wait 15 seconds.
 
 ## Check it afterwards
 
