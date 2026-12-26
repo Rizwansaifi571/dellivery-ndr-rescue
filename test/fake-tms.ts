@@ -127,7 +127,7 @@ export class FakeTms {
       if (isSunday(body.date)) return 'SUNDAY';
       if (!['morning', 'afternoon', 'evening'].includes(body.slot)) return 'BAD_SLOT';
       Object.assign(s, { status: 'REATTEMPT_SCHEDULED', next_attempt: { date: body.date, slot: body.slot }, closed: true });
-      log('REATTEMPT_SCHEDULED', `${body.date} ${body.slot}`);
+      log('REATTEMPT_SCHEDULED', `${body.date} ${body.slot}${body.note ? `: ${body.note}` : ''}`);
     } else if (action === 'address') {
       if (!/^\d{6}$/.test(body.pincode ?? '')) return 'BAD_PINCODE';
       if (!this.serviceable.has(body.pincode)) return 'NOT_SERVICEABLE';

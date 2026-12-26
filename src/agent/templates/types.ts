@@ -6,7 +6,8 @@ export const TEMPLATE_KEYS = [
   'ask_line1', 'ask_landmark', 'ask_pincode', 'pincode_not_six', 'pincode_not_serviceable', 'confirm_address', 'confirm_address_no_landmark', 'ask_address_fix',
   'confirm_prepaid', 'confirm_rto',
   'done_reattempt', 'done_address', 'done_prepaid', 'done_rto', 'done_opt_out', 'saved', 'rejected',
-  'no_discount', 'offer_choices', 'redirect', 'clarify', 'info', 'welcome', 'abuse_close', 'wrong_person', 'handover',
+  'no_discount', 'offer_choices', 'redirect', 'clarify', 'info', 'welcome', 'abuse_close', 'wrong_person', 'handover', 'already_received',
+  'note_saved', 'note_sent', 'note_late',
 ] as const;
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
 export interface LanguagePack {

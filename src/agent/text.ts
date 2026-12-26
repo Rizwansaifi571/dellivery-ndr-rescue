@@ -8,6 +8,7 @@ const SPELLINGS: Record<string, string> = {
   wapas: 'vapas waapas vapis wapis', message: 'msg msgs messages mesage massage sms text texts msgss', karo: 'kro', kar: 'kr krr',
   tomorrow: 'tmrw tmr tomorow tommorow tommorrow tomoro 2moro tmrow', please: 'pls plz plss', you: 'u', cancel: 'cancle cancell',
   address: 'adress addres adres addr', pata: 'patta', galat: 'galt glt', dont: 'donot dnt', naalai: 'nalai naalaiku nalaiku naalaikku nalaikku naalaiki',
+  neighbour: 'neighbor nabour nebour', neighbours: 'neighbors', pehle: 'pahle pehele phle pahele', chhod: 'chod chhodh', padosi: 'padausi parosi padoshi',
   vendam: 'vendaam venda venam venaam vendaa', illai: 'illa ille', saayangalam: 'sayangalam sayandhiram saayandhiram sayanthiram saayankaalam sayangaalam',
   kaalai: 'kaalaila kalaila kaalaiyil kalaiyil', madhiyam: 'mathiyam madhyanam mathiyanam matiyam', maalai: 'malai maalaila maalaiyil',
   'नहीं': 'नही नहि नई', 'हां': 'हा', 'मैसेज': 'मेसेज मैसेजेस मेसेजेस संदेश मैसेजों', 'ऑर्डर': 'आर्डर ओर्डर', 'ठीक': 'ठिक',

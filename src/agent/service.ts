@@ -187,7 +187,7 @@ async function newsAboutOldWrite(ctx: Context, chat: Conversation, env: Env): Pr
   if (!decision) return null;
   const [write] = await ctx.db.query('select status, last_error from tms_writes where conversation_id = $1 and action = $2 order by seq desc limit 1', [chat.id, decision.action]);
   if (write?.status !== 'confirmed' && write?.status !== 'rejected') return null;
-  const result: WriteResult = write.status === 'confirmed' ? { status: 'confirmed', alreadyDone: true } : { status: 'rejected', code: write.last_error ?? 'UNKNOWN' };
+  const result: WriteResult = write.status === 'confirmed' ? { status: 'confirmed', alreadyDone: false } : { status: 'rejected', code: write.last_error ?? 'UNKNOWN' };
   const turn = afterWrite(decision, result, { ...chat.agent_state, unsettled: null }, env);
   return { ...turn, confirmed: result.status === 'confirmed' ? decision.action : null };
 }

@@ -18,6 +18,9 @@ export interface Words {
   info: string[];
   offTopic: string[];
   injection: string[];
+  received: string[]; // "the parcel is already here"
+  notReceived: string[]; // sounds like it, but is not: "not received", "I got your message", "if I get it"
+  note: string[]; // for the delivery person: "leave it with my neighbour"
   greeting: string[];
   thanks: string[];
   // Answers

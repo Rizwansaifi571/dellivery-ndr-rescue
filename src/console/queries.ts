@@ -184,13 +184,14 @@ const addressText = (a: Record<string, any> | null) =>
 /** What the agent has understood so far, for a person who joins the chat. */
 function collected(state: Conversation['agent_state'] | null): Details['collected'] {
   if (!state) return [];
-  const { day, slot, anytime, address, prepaid, returnIt, booked, pending } = state;
+  const { day, slot, anytime, address, prepaid, returnIt, booked, pending, note } = state;
   const found: [string, string | null | undefined | false][] = [
     ['Booked', booked && slotText(booked)],
     ['Wants', day && slot ? slotText({ date: day, slot }) : (day && slotText({ date: day, slot: 'time open' })) || slot || (anytime && 'Any time')],
     ['New address', address.active && [address.line1, address.landmark && `near ${address.landmark}`, address.city, address.pincode].filter(Boolean).join(', ')],
     ['Pincode problem', address.active && address.badPincode && address.problem && `${address.badPincode} ${address.problem === 'NOT_SERVICEABLE' ? 'is not served' : 'does not have 6 digits'}`],
     ['Payment', prepaid && 'Wants to pay online'],
+    ['Note for the courier', note],
     ['Return', returnIt && 'Wants to return it'],
     ['Waiting for a yes to', pending && describeDecision(pending)],
   ];

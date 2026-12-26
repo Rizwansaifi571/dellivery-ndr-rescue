@@ -16,6 +16,8 @@ const WHY_A_PERSON: Record<string, string> = {
   message_for_person: 'New message while a person has the chat',
   abuse_close: 'Customer is upset',
   wrong_person: 'Wrong person reached',
+  already_received: 'Customer says the parcel already arrived',
+  note_late: 'New delivery note after the booking. Please tell the courier',
   handover: 'Customer asked for a person, or was not understood',
   no_slots: 'No slot can be booked',
   rejected: 'The TMS refused the request',
@@ -37,8 +39,8 @@ function describeTms(type: string, { detail }: { detail?: string | null }): Word
   switch (type) {
     case 'DELIVERY_FAILED': return { text: 'Delivery attempt failed', detail: REASONS[detail ?? ''] ?? detail ?? null };
     case 'REATTEMPT_SCHEDULED': {
-      const [date, slot] = (detail ?? '').split(' ');
-      return { text: 'Re-attempt scheduled', detail: date && slot ? slotText({ date, slot }) : (detail ?? null) };
+      const [, date, slot, note] = /^(\S+) (\w+)(?:: (.*))?$/s.exec(detail ?? '') ?? [];
+      return { text: 'Re-attempt scheduled', detail: date && slot ? `${slotText({ date, slot })}${note ? `. Note: ${note}` : ''}` : (detail ?? null) };
     }
     case 'ADDRESS_UPDATED': return { text: 'Address updated', detail: detail ?? null };
     case 'PAYMENT_LINK_SENT': return { text: 'Payment link sent to the customer', detail: null };

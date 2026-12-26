@@ -158,6 +158,17 @@ describe('takeover', () => {
 });
 
 describe('decisions by a person', () => {
+  it('sends the note the customer gave the agent, and shows it', async () => {
+    const { id, awb } = await start();
+    await customer(id, 'please call 98765 01234 before coming');
+    await act(id, { type: 'take_over' });
+    expect(await act(id, book('2026-12-30'))).toEqual({ ok: true });
+    expect(w.tms.shipments.get(awb)!.timeline.at(-1)!.detail).toBe('2026-12-30 evening: please call before coming');
+    const details = JSON.stringify(await getDetails(ctx, ASHA, id, null));
+    expect(details).toContain('Note for the courier');
+    expect(details).toContain('Wed 30 Dec, evening. Note: please call before coming');
+  });
+
   it('books through the same path, tells the customer and names the person', async () => {
     const { id, awb } = await start('demo', w.tms.add(`DESK${++n}`, 'CUSTOMER_NOT_REACHABLE', { language: 'hi' }));
     await act(id, { type: 'take_over' });

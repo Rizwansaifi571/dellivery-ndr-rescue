@@ -1,5 +1,6 @@
 import { type AddressField, type AddressParts, findAddress } from './address';
 import { type Language, detectLanguage } from './language';
+import { takeNote } from './notes';
 import { clean, normalise, withoutBreaks } from './text';
 import { type When, findWhen } from './when';
 import { has, isOnly, pattern, without } from './words';
@@ -7,7 +8,7 @@ import { has, isOnly, pattern, without } from './words';
 /** Everything a message can ask for. A message can contain several. */
 export type Intent =
   | 'opt_out' | 'abuse' | 'wrong_person' | 'human' | 'discount' | 'prepaid' | 'not_prepaid' | 'return' | 'not_return' | 'cash' | 'anytime'
-  | 'address' | 'address_fine' | 'info' | 'off_topic' | 'injection' | 'greeting' | 'thanks' | 'change_it';
+  | 'address' | 'address_fine' | 'info' | 'off_topic' | 'injection' | 'greeting' | 'thanks' | 'change_it' | 'received' | 'not_received';
 
 /** What a message says, as plain data. Nothing here decides what happens next. */
 export interface Facts extends When {
@@ -16,11 +17,13 @@ export interface Facts extends When {
   answer: 'yes' | 'no' | null;
   isQuestion: boolean;
   address: AddressParts | null;
+  /** For the delivery person, in the customer's own words. */
+  note: string | null;
 }
 
 const HOUSE = /(?:^| )(?:house|flat|door|ghar|makaan|घर|मकान|फ्लैट|வீட்டு|கதவு) /;
 
-const NO_FACTS: Omit<Facts, 'language'> = { intents: [], answer: null, isQuestion: false, address: null, day: null, slot: null, notDay: null, notSlot: null };
+const NO_FACTS: Omit<Facts, 'language'> = { intents: [], answer: null, isQuestion: false, address: null, note: null, day: null, slot: null, notDay: null, notSlot: null };
 
 /** Reads one message. `asked` is the address part we just asked for; `today` is the date in India. */
 export function understand(message: string, state: { asked: AddressField | null; language: Language | null }, today: string): Facts {
@@ -31,9 +34,10 @@ export function understand(message: string, state: { asked: AddressField | null;
   if (isOptOut(flat)) return { ...NO_FACTS, language, intents: ['opt_out'] };
   if (has(flat, 'injection')) return { ...NO_FACTS, language, intents: ['injection'] };
 
-  const found = findAddress(message, state.asked);
+  const { note, rest: withoutNote } = takeNote(message);
+  const found = findAddress(withoutNote, state.asked);
   // "Near the bus stop" or "Chor Bazaar" must not trigger anything, so only the text around the address is read further.
-  const text = found ? normalise(found.rest) : whole;
+  const text = normalise(found ? found.rest : withoutNote);
   const words = withoutBreaks(text);
   const when = findWhen(text, today);
 
@@ -51,6 +55,8 @@ export function understand(message: string, state: { asked: AddressField | null;
   add('anytime', has(words, 'anytime'));
   add('address', has(words, 'addressWrong'));
   add('address_fine', has(words, 'addressFine'));
+  add('received', has(without(words, 'notReceived'), 'received') && !message.includes('?'));
+  add('not_received', has(words, 'notReceived'));
   add('info', has(words, 'info'));
   add('off_topic', has(words, 'offTopic'));
   add('greeting', has(words, 'greeting'));
@@ -59,7 +65,7 @@ export function understand(message: string, state: { asked: AddressField | null;
 
   return {
     language: found ? detectLanguage(withoutAddress(message, found.parts), state.language) : language,
-    intents, answer: findAnswer(text, message), isQuestion: /\?/.test(message), address: found?.parts ?? null, ...when,
+    intents, answer: findAnswer(text, message), isQuestion: /\?/.test(message), address: found?.parts ?? null, note, ...when,
   };
 }
 

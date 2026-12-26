@@ -12,4 +12,5 @@ Written before the rules, so the first score is honest. All data is invented. No
 | `line1`, `landmark`, `pincode` | the final address |
 | `reply` | a template that must be in the last answer. `"silent"` means no answer at all |
 | `human` | whether the conversation must be flagged for a person |
+| `note` | the delivery note the TMS got with the last booking. `null`: none |
 | `lang` | the language of the last answer |

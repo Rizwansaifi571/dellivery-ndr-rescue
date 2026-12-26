@@ -80,7 +80,7 @@ async function setTakeover(ctx: Context, chat: Conversation, on: boolean, by: st
   if (chat.human_takeover === on) return { ok: true };
   if (on && chat.closed_at) return refuse('closed');
   // The question that was open before a person joined must never be confirmed by a "yes" meant for that person.
-  const state: Partial<AgentState> = on ? { pending: null, asked: null } : { confused: 0, wrongPerson: false, closedPolitely: false };
+  const state: Partial<AgentState> = on ? { pending: null, asked: null } : { confused: 0, wrongPerson: false, closedPolitely: false, received: false };
   await ctx.db.tx(async (q) => {
     await q.query(
       `update conversations set human_takeover = $2, needs_human = $2, reminder_due_at = null, agent_state = agent_state || $3::jsonb, updated_at = $4 where id = $1`,
@@ -128,7 +128,7 @@ async function decide(ctx: Context, chat: Conversation, wish: DeskDecision, by: 
   if (wish.action === 'reattempt') {
     const check = checkSlot(wish, env.now, env.cutoffs);
     if (!check.ok) return refuse(check.problem, { suggestion: check.suggestion });
-    decision = wish;
+    decision = { ...wish, ...(chat.agent_state.note ? { note: chat.agent_state.note } : {}) };
   } else if (wish.action === 'address') {
     const problem = await pincodeProblem(ctx, tenant, wish.pincode);
     if (problem) return refuse(problem);

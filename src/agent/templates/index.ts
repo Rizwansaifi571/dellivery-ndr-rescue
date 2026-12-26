@@ -18,6 +18,7 @@ export interface Reply {
   line1?: string;
   landmark?: string;
   pincode?: string;
+  note?: string;
 }
 
 /** Fills a template. Customer text is inserted as it is and never read as a template. */
@@ -30,6 +31,7 @@ export function render(reply: Reply, language: Language, order: { brand: string;
     line1: reply.line1,
     landmark: reply.landmark,
     pincode: reply.pincode,
+    note: reply.note,
   };
   const text = pack.templates[reply.key].replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '');
   return text.charAt(0).toUpperCase() + text.slice(1);

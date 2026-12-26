@@ -309,3 +309,31 @@ Generated from `src/agent/templates/` with example values by `npm test -- agent-
 - **hinglish:** Main yeh chat hamari team ke ek vyakti ko de raha hoon. Woh yahin reply karenge.
 - **hi:** मैं यह चैट हमारी टीम के एक व्यक्ति को दे रहा हूँ। वे यहीं जवाब देंगे।
 - **ta:** இந்த உரையாடலை எங்கள் குழுவில் ஒருவரிடம் ஒப்படைக்கிறேன். அவர்கள் இங்கேயே பதில் அளிப்பார்கள்.
+
+## already_received
+
+- **en:** Thank you for telling me. A person from our team will check this. Until then we will not plan a new delivery.
+- **hinglish:** Batane ke liye dhanyavaad. Hamari team ka ek vyakti ise check karega. Tab tak hum nayi delivery plan nahi karenge.
+- **hi:** बताने के लिए धन्यवाद। हमारी टीम का एक व्यक्ति इसे जाँचेगा। तब तक हम नई डिलीवरी तय नहीं करेंगे।
+- **ta:** தெரிவித்ததற்கு நன்றி. எங்கள் குழுவில் ஒருவர் இதை சரிபார்ப்பார். அதுவரை புதிய டெலிவரி திட்டமிட மாட்டோம்.
+
+## note_saved
+
+- **en:** Noted for the delivery person: "".
+- **hinglish:** Delivery wale ke liye note kar liya: "".
+- **hi:** डिलीवरी वाले के लिए नोट कर लिया: ""।
+- **ta:** டெலிவரி செய்பவருக்காக குறித்துக்கொண்டேன்: "".
+
+## note_sent
+
+- **en:** Your note was sent with it: "".
+- **hinglish:** Aapka note bhi saath bhej diya: "".
+- **hi:** आपका नोट भी साथ भेज दिया: ""।
+- **ta:** உங்கள் குறிப்பும் சேர்த்து அனுப்பப்பட்டது: "".
+
+## note_late
+
+- **en:** Your delivery is already booked, so a person from our team will pass this on: "".
+- **hinglish:** Delivery pehle se book hai, isliye hamari team ka ek vyakti yeh aage bata dega: "".
+- **hi:** डिलीवरी पहले से बुक है, इसलिए हमारी टीम का एक व्यक्ति यह आगे बता देगा: ""।
+- **ta:** டெலிவரி ஏற்கனவே பதிவாகிவிட்டது, எனவே எங்கள் குழுவில் ஒருவர் இதை தெரிவிப்பார்: "".

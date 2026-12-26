@@ -3,7 +3,7 @@ import type { Shipment, Slot } from '../tms/types';
 
 /** One thing the customer has confirmed. */
 export type Decision =
-  | { action: 'reattempt'; date: string; slot: Slot }
+  | { action: 'reattempt'; date: string; slot: Slot; note?: string }
   | { action: 'address'; line1: string; landmark: string | null; pincode: string; city?: string }
   | { action: 'prepaid' }
   | { action: 'rto'; reason: string }
@@ -22,7 +22,7 @@ export const GROUPS: Record<Action, Action[]> = {
 /** The exact JSON sent to the TMS. */
 export function buildBody(decision: Decision): string {
   switch (decision.action) {
-    case 'reattempt': return JSON.stringify({ date: decision.date, slot: decision.slot });
+    case 'reattempt': return JSON.stringify({ date: decision.date, slot: decision.slot, ...(decision.note ? { note: tidy(decision.note) } : {}) });
     case 'address': return JSON.stringify({
       line1: tidy(decision.line1),
       // The TMS clears a landmark that is left out, which is right when the customer gave none.
@@ -55,7 +55,7 @@ export function hasLanded(shipment: Shipment, awb: string, action: Action, body:
   }
 }
 
-/** Would both writes leave the shipment in the same state? */
+/** Would both writes leave the shipment in the same state? A different note alone is no reason to book twice. */
 export function sameOutcome(a: { action: Action; body: string }, b: { action: Action; body: string }): boolean {
   if (a.action !== b.action) return false;
   if (a.action !== 'reattempt' && a.action !== 'address') return true;

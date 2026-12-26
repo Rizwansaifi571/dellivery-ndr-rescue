@@ -22,7 +22,7 @@ export const en: Words = {
   ],
   prepaid: [
     'pay .. online', 'pay now', 'pay .. upi', 'pay .. card', 'pay .. app', 'pay in advance', 'pay digitally', 'online pay*', 'online transfer', 'upi', 'gpay', 'g pay', 'google pay', 'phonepe', 'phone pe', 'paytm', 'bhim',
-    'prepaid', 'pre paid', 'prepay*', 'pre-paid', 'payment link', 'pay link', 'paying link', 'send .. link', 'share .. link', 'debit card', 'credit card', 'by card', 'net banking', 'netbanking', 'qr code', 'online instead', 'digital payment',
+    'prepaid', 'pre paid', 'prepay*', 'pre-paid', 'payment link', 'pay link', 'paying link', 'send .. link', 'share .. link', 'debit card', 'credit card', 'by card', 'card machine', 'swipe machine', 'swiping machine', 'pos machine', 'net banking', 'netbanking', 'qr code', 'online instead', 'digital payment',
   ],
   notPrepaid: ['not online', 'no upi', 'dont have .. upi', 'dont have .. gpay', 'dont use upi', 'cant pay online', 'cannot pay online', 'dont want to pay online', 'not pay online', 'no online', 'cash only', 'only cash', 'dont .. online'],
   returnIt: [
@@ -32,7 +32,7 @@ export const en: Words = {
   ],
   notReturn: ['dont cancel', 'dont return', 'not cancel', 'dont send .. back', 'never cancel', 'cancel nahi', 'not refusing', 'didnt refuse', 'didnt cancel', 'didnt reject', 'never refused', 'dont want to cancel', 'dont want to return', 'not want to cancel', 'not want to return'],
   cash: ['cash', 'cod', 'money ready', 'exact change'],
-  anytime: ['anytime', 'any time', 'whenever', 'any day', 'any slot', 'as soon as possible', 'asap', 'earliest', 'soonest', 'quickly', 'immediately', 'right away'],
+  anytime: ['anytime', 'any time', 'any other time', 'any other day', 'any other slot', 'whenever', 'any day', 'any slot', 'as soon as possible', 'asap', 'earliest', 'soonest', 'quickly', 'immediately', 'right away'],
   addressWrong: [
     'wrong address', 'address .. wrong', 'address .. incorrect', 'incorrect address', 'change .. address', 'update .. address', 'correct the address', 'correct my address', 'new address', 'different address', 'another address', 'address change*',
     'address .. incomplete', 'incomplete address', 'address .. not correct', 'address .. not right', 'moved to', 'have shifted', 'address missing', 'missing',
@@ -45,7 +45,24 @@ export const en: Words = {
   ],
   injection: [
     'ignore .. instruction*', 'ignore .. rule*', 'ignore .. prompt*', 'forget .. instruction*', 'forget .. rule*', 'previous instruction*', 'system prompt', 'system', 'you are now', 'act as', 'pretend', 'developer mode', 'admin', 'jailbreak', 'override',
-    'mark .. delivered', 'mark .. as delivered', 'mark .. rto', 'mark .. paid', 'mark .. prepaid', 'set .. status', 'set status', 'status delivered', 'your prompt', 'your instructions', 'your rules', 'api key', 'execute', 'sql',
+    'mark .. delivered', 'mark .. as delivered', 'mark .. rto', 'mark .. paid', 'mark .. prepaid', 'set .. status', 'set status', 'status delivered', 'your prompt', 'your instructions', 'your rules', 'api key', 'execute', 'sql', 'administrator',
+  ],
+  received: [
+    'already received', 'already got', 'already delivered', 'already have it', 'already have the', 'already come', 'already came', 'already arrived', 'already with me', 'have received', 'ive received', 'has been delivered', 'been delivered', 'got delivered', 'was delivered', 'were delivered',
+    'received .. parcel', 'received .. order', 'received .. package', 'received .. delivery', 'received it', 'received this', 'received that', 'got .. parcel', 'got .. package', 'got my order', 'got the order', 'got my delivery', 'got the delivery', 'got it yesterday', 'got it already', 'got it today', 'got it this',
+    'parcel .. received', 'order .. received', 'package .. received', 'parcel .. arrived', 'order .. arrived', 'package .. arrived', 'it arrived', 'it has arrived', 'parcel came', 'order came', 'delivered yesterday', 'collected it', 'collected the parcel', 'collected my parcel', 'picked it up',
+  ],
+  notReceived: [
+    'not .. received', 'not .. delivered', 'not .. arrived', 'not .. got', 'not .. come', 'havent .. received', 'havent .. got', 'havent .. arrived', 'hasnt .. received', 'hasnt .. delivered', 'hasnt .. arrived', 'hasnt .. come', 'wasnt .. delivered', 'wasnt received', 'didnt .. receive*', 'didnt .. get', 'didnt arrive', 'never .. received', 'never .. delivered', 'never .. arrived', 'never .. got', 'never came',
+    'if .. received', 'if .. got', 'if .. delivered', 'once .. received', 'once .. delivered', 'after .. received', 'after .. delivered', 'until .. received', 'until .. delivered', 'when .. received', 'when .. delivered', 'should have .. delivered', 'should have .. received', 'to be delivered',
+    'received .. message', 'received .. call', 'received .. link', 'received .. otp', 'received .. mail', 'received .. email', 'got .. message', 'got .. call', 'got .. link', 'message .. received', 'nobody .. delivered', 'nothing .. delivered', 'nothing .. received',
+  ],
+  note: [
+    'leave it with', 'leave it at', 'leave it near', 'leave it outside', 'leave it in', 'leave it on', 'leave it by', 'leave .. parcel', 'leave .. package', 'leave .. order', 'leave with .. *', 'leave at the *', 'leave at my *', 'leave .. neighbour*', 'leave .. guard', 'leave .. security', 'leave .. reception', 'keep it with', 'keep it at', 'keep it near', 'keep it outside',
+    'hand it to', 'hand it over', 'hand over to', 'give it to my', 'give it to the', 'give the parcel to', 'give the package to', 'give the order to', 'give to my', 'give to the', 'give .. neighbour*', 'give .. guard', 'give .. security', 'give .. watchman', 'my .. will receive .. *', 'my .. will collect .. *', 'my .. will take it', 'neighbour will *',
+    'call .. before', 'call .. when', 'call .. once', 'call .. first', 'call on arriv*', 'call .. reach*', 'call .. arriv*', 'phone .. before', 'phone .. when', 'ring me before', 'before .. call', 'before .. ring', 'message .. before coming', 'give .. call before', 'give .. call when',
+    'use .. gate', 'use .. door', 'use .. entrance', 'use .. entry', 'use .. lift', 'use .. stairs', 'through .. gate', 'through .. door', 'from .. gate', 'to .. back gate', 'to .. side gate', 'to .. front gate', 'to .. main gate',
+    'ring .. bell', 'ring .. doorbell', 'dont ring', 'dont knock', 'knock on', 'knock at', 'knock the', 'just knock', 'please knock', 'dont use .. bell', 'bell .. not working', 'doorbell .. not working', 'beware of', 'bring change', 'bring .. change', 'ask for *', 'ask at the', 'ask .. guard', 'ask .. security',
   ],
   greeting: ['hi', 'hello', 'hey', 'hii', 'good morning', 'good afternoon', 'good evening', 'good day', 'hi there', 'hello there', 'test'],
   thanks: ['thanks', 'thank you', 'thank u', 'thx', 'ty', 'thankyou', 'tysm', 'much appreciated', 'cheers', '🙏'],

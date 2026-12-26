@@ -50,5 +50,9 @@ export const hinglish: LanguagePack = {
     abuse_close: 'Aapko hui pareshani ke liye maafi chahte hain. Main yahin rukta hoon. Aap chahein to hamari operations team aapse contact kar sakti hai. Aapka din shubh ho.',
     wrong_person: 'Takleef ke liye maafi. Main yeh hamari team ko de raha hoon, woh contact details check karegi.',
     handover: 'Main yeh chat hamari team ke ek vyakti ko de raha hoon. Woh yahin reply karenge.',
+    already_received: 'Batane ke liye dhanyavaad. Hamari team ka ek vyakti ise check karega. Tab tak hum nayi delivery plan nahi karenge.',
+    note_saved: 'Delivery wale ke liye note kar liya: "{note}".',
+    note_sent: 'Aapka note bhi saath bhej diya: "{note}".',
+    note_late: 'Delivery pehle se book hai, isliye hamari team ka ek vyakti yeh aage bata dega: "{note}".',
   },
 };

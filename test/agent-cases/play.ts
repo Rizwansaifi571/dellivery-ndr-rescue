@@ -27,6 +27,8 @@ export interface AgentCase {
   reply?: string;
   human?: boolean;
   lang?: string;
+  /** The note the TMS got with the last booking. null: no note at all. */
+  note?: string | null;
 }
 const REASONS = {
   U: 'CUSTOMER_NOT_REACHABLE', A: 'ADDRESS_ISSUE', F: 'FUTURE_DELIVERY_REQUESTED', R: 'CUSTOMER_REFUSED', C: 'COD_NOT_READY', X: 'SOMETHING_NEW',
@@ -90,5 +92,10 @@ export async function runCase(ctx: Context, world: World, c: AgentCase): Promise
   if (c.reply === 'silent' ? last.texts.length : c.reply && !last.templates.includes(c.reply)) problems.push(`reply: got ${last.templates.join('+') || 'silence'}, expected ${c.reply}`);
   if (c.human !== undefined && played.needsHuman !== c.human) problems.push(`needs_human: got ${played.needsHuman}`);
   if (c.lang && played.language !== c.lang) problems.push(`language: got ${played.language}, expected ${c.lang}`);
+  if (c.note !== undefined) {
+    const booked = world.tms.shipments.get(played.awb)!.timeline.filter((t) => t.event === 'REATTEMPT_SCHEDULED').at(-1)?.detail ?? '';
+    const note = booked.includes(': ') ? booked.slice(booked.indexOf(': ') + 2) : null;
+    if (note !== c.note) problems.push(`note: got ${JSON.stringify(note)}, expected ${JSON.stringify(c.note)}`);
+  }
   return { problems, played };
 }

@@ -50,5 +50,9 @@ export const en: LanguagePack = {
     abuse_close: 'I am sorry for the trouble. I will stop here, and someone from our operations team can contact you if you wish. Have a good day.',
     wrong_person: 'Sorry for the trouble. I am passing this to our team, who will check the contact details.',
     handover: 'I am passing this chat to a person from our team. They will reply here.',
+    already_received: 'Thank you for telling me. A person from our team will check this. Until then we will not plan a new delivery.',
+    note_saved: 'Noted for the delivery person: "{note}".',
+    note_sent: 'Your note was sent with it: "{note}".',
+    note_late: 'Your delivery is already booked, so a person from our team will pass this on: "{note}".',
   },
 };

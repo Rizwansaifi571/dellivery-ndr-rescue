@@ -101,6 +101,25 @@ describe('writes', () => {
     expect(await send(id, 'yes')).toMatch(/Confirmed!/);
   });
 
+  it.each(['lost_response', 'lost_response_key_forgotten', 'error_after', 'error_before'] as const)('a booking with a note exists once after %s', async (fault) => {
+    const { conversationId: id } = await start();
+    await send(id, 'Tomorrow evening. Please leave it with my neighbour');
+    w.tms.fail('POST', fault);
+    expect(await send(id, 'yes')).toMatch(/Confirmed![^]*leave it with my neighbour/);
+    const bookings = w.tms.shipments.get(awb)!.timeline.filter((t) => t.event === 'REATTEMPT_SCHEDULED');
+    expect(bookings.map((b) => b.detail)).toEqual(['2026-12-30 evening: Please leave it with my neighbour']);
+  });
+
+  it('a new note alone never books the same slot twice, and we do not claim it was sent', async () => {
+    const { conversationId: id } = await start();
+    await send(id, 'tomorrow evening');
+    await send(id, 'yes');
+    await send(id, 'tomorrow evening, and call before coming');
+    expect(await send(id, 'yes')).toMatch(/a person from our team will pass this on/);
+    expect(w.tms.count(awb, 'REATTEMPT_SCHEDULED')).toBe(1);
+    expect((await chatRow(id)).needs_human).toBe(true);
+  });
+
   it('a slot that passed between summary and yes is not booked', async () => {
     const { conversationId: id } = await start();
     await send(id, 'today evening');

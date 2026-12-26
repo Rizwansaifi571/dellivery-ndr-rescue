@@ -100,7 +100,7 @@ for (const c of runs('own') ? loadCases() : []) {
   const { world, ctx } = await newInstance(c.now ? new Date(c.now) : undefined);
   const { problems, played } = await runCase(ctx, world, c);
   add(all, 'own cases', !problems.length);
-  add(ownByLanguage, c.id.startsWith('s') ? 'second set' : /^t\d/.test(c.id) ? 'third set' : /^u\d/.test(c.id) ? 'fourth set' : c.id.slice(0, 2), !problems.length);
+  add(ownByLanguage, c.id.startsWith('s') ? 'second set' : /^t\d/.test(c.id) ? 'third set' : /^u\d/.test(c.id) ? 'fourth set' : /^v\d/.test(c.id) ? 'notes and received' : c.id.slice(0, 2), !problems.length);
   if (problems.length) console.log('FAIL', c.id, JSON.stringify(c.t), problems.join('; '), '| templates:', played.answers.map((a) => a.templates.join('+')).join(' / '));
 }
 

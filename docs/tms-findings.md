@@ -121,6 +121,15 @@ A write's own answer has the same fields as `GET /v1/shipments/{awb}`, so the sa
 
 After a lost response: **read first**. If the write is not there, send it again with the **same key**, then check again. Do not use `next_attempt` alone, because it stays filled after an RTO.
 
+### The note of a re-attempt
+
+Checked on 27 Dec 2026 with `scripts/probe/12-note.mjs`:
+
+- `next_attempt` holds only date and slot. The note appears only in the timeline: `2026-12-28 evening: Use the back gate`.
+- So a note does not disturb the check above, and the check cannot tell whether a note arrived.
+- Same key, same body with a note: replayed, one entry. Hindi text and 300 characters are accepted.
+- A second booking of the same slot with another note is a second entry. So we never send a booking only because of a new note.
+
 ## f. What is allowed when
 
 | After | reattempt | address | prepaid | rto | opt-out | NDR status |

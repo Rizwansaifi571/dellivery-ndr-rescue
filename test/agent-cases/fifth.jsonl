@@ -1,0 +1,28 @@
+{"id":"v01","r":"U","t":["I have not received the parcel yet"],"do":[],"human":false}
+{"id":"v02","r":"U","t":["abhi tak parcel nahi mila"],"do":[],"human":false}
+{"id":"v03","r":"U","t":["parcel mil gaya to paise de dunga, kal shaam ko bhej do","haan"],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"v04","r":"U","t":["I got your message, come tomorrow morning","yes"],"do":["reattempt"],"day":1,"slot":"morning"}
+{"id":"v05","r":"U","t":["My neighbour received the parcel this morning"],"do":[],"human":true,"reply":"already_received"}
+{"id":"v06","r":"U","t":["parcel mil gaya bhai","ok thanks"],"do":[],"human":true,"reply":"welcome"}
+{"id":"v07","r":"U","t":["I already received it","Sorry, that was another order. Send this one tomorrow evening","yes"],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"v08","r":"U","t":["tomorrow evening","I already got the parcel","yes"],"do":[],"human":true}
+{"id":"v09","r":"U","t":["ऑर्डर तो कल ही डिलीवर हो गया"],"do":[],"human":true}
+{"id":"v10","r":"U","t":["parcel kidaichiruchu"],"do":[],"human":true}
+{"id":"v11","r":"U","t":["Tomorrow evening, leave it with my neighbour","yes"],"do":["reattempt"],"day":1,"slot":"evening","note":"leave it with my neighbour"}
+{"id":"v12","r":"U","t":["Leave it with my neighbour tomorrow evening","yes"],"do":["reattempt"],"day":1,"slot":"evening","note":"Leave it with my neighbour"}
+{"id":"v13","r":"U","t":["kal subah aana, aane se pehle call karna","haan"],"do":["reattempt"],"day":1,"slot":"morning","note":"aane se pehle call karna","human":false}
+{"id":"v14","r":"U","t":["tomorrow morning","yes, please call me before coming"],"do":["reattempt"],"day":1,"slot":"morning","note":"please call me before coming"}
+{"id":"v15","r":"U","t":["Please call 98765 01234 before coming, day after tomorrow afternoon","yes"],"do":["reattempt"],"day":2,"slot":"afternoon","note":"Please call before coming"}
+{"id":"v16","r":"A","t":["Same address, but use the back gate. Come Thursday morning","yes"],"do":["reattempt"],"day":2,"slot":"morning","note":"use the back gate"}
+{"id":"v17","r":"A","t":["12 Palm Street, near City Library, 400021. Please ring the bell twice","yes","tomorrow evening","yes"],"do":["address","reattempt"],"line1":"12 Palm Street","landmark":"City Library","day":1,"slot":"evening","note":"Please ring the bell twice"}
+{"id":"v18","r":"U","t":["guard ko de dena, kal shaam ko","haan","kal subah kar do","haan"],"do":["reattempt","reattempt"],"day":1,"slot":"morning","note":"guard ko de dena"}
+{"id":"v19","r":"U","t":["tomorrow evening","yes","leave it with the guard"],"do":["reattempt"],"note":null,"human":true,"reply":"note_late"}
+{"id":"v20","r":"U","t":["कल शाम को भेजिए, पड़ोसी को दे दीजिए","हाँ"],"do":["reattempt"],"day":1,"slot":"evening","note":"पड़ोसी को दे दीजिए"}
+{"id":"v21","r":"U","t":["आने से पहले फ़ोन कर दीजिए","कल सुबह","हाँ"],"do":["reattempt"],"day":1,"slot":"morning","note":"आने से पहले फ़ोन कर दीजिए","human":false}
+{"id":"v22","r":"U","t":["நாளை மாலை வாங்க, பக்கத்து வீட்டில் கொடுங்க","ஆம்"],"do":["reattempt"],"day":1,"slot":"evening","note":"பக்கத்து வீட்டில் கொடுங்க"}
+{"id":"v23","r":"U","t":["வருவதற்கு முன் கால் பண்ணுங்க","நாளை காலை","ஆம்"],"do":["reattempt"],"day":1,"slot":"morning","note":"வருவதற்கு முன் கால் பண்ணுங்க","human":false}
+{"id":"v24","r":"U","t":["Please call me"],"do":[],"human":true,"reply":"handover"}
+{"id":"v25","r":"U","t":["leave it, I don't want it","yes"],"do":["rto"]}
+{"id":"v26","r":"U","t":["Any day except tomorrow","yes"],"do":["reattempt"],"day":0}
+{"id":"v27","r":"U","t":["kal subah nahi, kabhi bhi aa jao","haan"],"do":["reattempt"]}
+{"id":"v28","r":"R","t":["I refused it because the box was open. Leave it at the reception tomorrow afternoon","yes"],"do":["reattempt"],"day":1,"slot":"afternoon","note":"Leave it at the reception"}

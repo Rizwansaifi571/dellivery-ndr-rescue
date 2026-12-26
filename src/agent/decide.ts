@@ -1,8 +1,9 @@
 import { type Cutoffs, type DeliverySlot, availableSlots, checkSlot } from '../rules/dates';
 import { SLOTS } from '../tms/types';
-import { type Decision, buildBody } from '../writeback/decision';
+import { type Decision, buildBody, sameOutcome } from '../writeback/decision';
 import type { WriteResult } from '../writeback/service';
 import { cityForPincode } from './address';
+import { joinNotes } from './notes';
 import type { AgentState } from './state';
 import type { Reply, TemplateKey } from './templates';
 import type { Facts, Intent } from './understand';
@@ -48,8 +49,11 @@ export function decide(facts: Facts, before: AgentState, env: Env): Turn {
   if (has('wrong_person')) return { ...say({ ...understood, pending: null, wrongPerson: true }, 'wrong_person'), needsHuman: true };
   if (has('human') && !isRealRequest) return { ...say({ ...understood, pending: null }, 'handover'), needsHuman: true };
 
+  // Never book or cancel anything for a parcel that may already be delivered. A person has to look.
+  if (has('received')) return { ...say({ ...understood, pending: null, asked: null, received: true }, 'already_received'), needsHuman: true };
+
   // "Who won the match today?" contains a day, but it is not a delivery wish.
-  const isWish = !(has('off_topic') || has('info')) || isRealRequest || facts.intents.some((i) => i === 'prepaid' || i === 'return');
+  const isWish = !(has('off_topic') || has('info')) || isRealRequest || facts.note || facts.intents.some((i) => i === 'prepaid' || i === 'return');
   const { state, changed } = isWish ? remember(facts, understood, env) : { state: understood, changed: false };
   const next = () => nextQuestion(state, env);
   const thenAsk = (...keys: TemplateKey[]): Turn => {
@@ -67,7 +71,17 @@ export function decide(facts: Facts, before: AgentState, env: Env): Turn {
   // A yes counts only if this message changed nothing: "haan but shaam ko" gets a new summary instead.
   const unclear = has('change_it') && (before.pending?.action === 'reattempt' || before.pending?.action === 'rto');
   if (facts.answer === 'yes' && !unclear && before.pending && sameDecision(before.pending, next().state.pending)) {
-    return { state, replies: [], decision: before.pending };
+    // The same decision, but with a note from this message: "yes, and please call before coming".
+    return { state, replies: [], decision: next().state.pending! };
+  }
+  if (before.received && !changed && !has('not_received')) {
+    return { ...say(state, facts.answer || has('thanks') || has('greeting') ? 'welcome' : 'handover'), needsHuman: true };
+  }
+  if (facts.note) {
+    const noted: Reply = { key: 'note_saved', note: facts.note };
+    if (!changed && state.booked && !hasOpenWish(state)) return { state, replies: [{ key: 'note_late', note: facts.note }], needsHuman: true };
+    const turn = next();
+    return { ...turn, replies: [noted, ...turn.replies] };
   }
   if (changed) return next();
   if (facts.answer === 'no') return afterNo(state, env);
@@ -81,7 +95,7 @@ export function decide(facts: Facts, before: AgentState, env: Env): Turn {
   if (has('thanks')) return state.lastDone && !hasOpenWish(state) ? say(state, 'welcome') : next();
   if (has('info')) return thenAsk('info');
   if (has('off_topic')) return thenAsk('redirect');
-  if (has('cash') || has('address_fine') || has('greeting')) return next();
+  if (has('cash') || has('address_fine') || has('greeting') || has('not_received')) return next();
 
   if (before.confused >= 1) return { ...say({ ...state, pending: null, confused: 0 }, 'handover'), needsHuman: true };
   // A question we do not know is most likely about something else.
@@ -94,6 +108,7 @@ function remember(facts: Facts, before: AgentState, env: Env): { state: AgentSta
   const has = (intent: Intent) => facts.intents.includes(intent);
   const state: AgentState = { ...before, address: { ...before.address } };
   let changed = false;
+  if (facts.note) state.note = joinNotes(state.note, facts.note);
 
   if (facts.address) {
     const { pincode, ...others } = facts.address;
@@ -113,6 +128,10 @@ function remember(facts: Facts, before: AgentState, env: Env): { state: AgentSta
   if (facts.notDay && facts.notDay === state.day) [state.day, changed] = [null, true];
   if (facts.notSlot && facts.notSlot === state.slot) [state.slot, changed] = [null, true];
 
+  // Remembered for "any other time". Choosing the same day or slot after all takes it back.
+  state.notDay = facts.notDay ?? (facts.day === state.notDay ? null : state.notDay);
+  state.notSlot = facts.notSlot ?? (facts.slot === state.notSlot ? null : state.notSlot);
+
   const wantsReturn = has('return') && !(facts.day && facts.slot) && !facts.address && !has('prepaid') && !has('discount');
   if (facts.day || facts.slot || (has('anytime') && !wantsReturn)) {
     if (!wantsReturn) {
@@ -129,6 +148,7 @@ function remember(facts: Facts, before: AgentState, env: Env): { state: AgentSta
   } else if (changed) {
     state.returnIt = false;
   }
+  if (changed) state.received = false;
   return { state, changed };
 }
 
@@ -161,13 +181,13 @@ function askAboutSlot(state: AgentState, env: Env): Turn {
   const free = availableSlots(env.now, env.cutoffs);
   if (!free.length) return { state: { ...state, asked: null }, replies: [{ key: 'no_slots' }], needsHuman: true };
   const offer = (choice: DeliverySlot, ...first: TemplateKey[]): Turn => ({
-    state: { ...state, ...{ day: choice.date, slot: choice.slot }, anytime: false, pending: { action: 'reattempt', ...choice }, asked: 'confirm' },
+    state: { ...state, ...{ day: choice.date, slot: choice.slot }, anytime: false, pending: { action: 'reattempt', ...choice, ...(state.note ? { note: state.note } : {}) }, asked: 'confirm' },
     replies: [...first.map((key) => ({ key })), { key: 'confirm_slot', day: choice.date, slot: choice.slot }],
   });
   const { day, slot, anytime } = state;
 
   if (anytime) {
-    const fits = free.find((f) => (!day || f.date === day) && (!slot || f.slot === slot));
+    const fits = free.find((f) => (!day || f.date === day) && (!slot || f.slot === slot) && f.date !== state.notDay && f.slot !== state.notSlot);
     if (fits) return offer(fits);
   }
   if (!day) return { state: { ...state, asked: 'slot' }, replies: [{ key: 'ask_day', slot: slot! }] };
@@ -227,7 +247,11 @@ export function afterWrite(decision: Decision, result: WriteResult, before: Agen
   state.lastDone = decision.action;
   if (decision.action === 'reattempt') {
     state.booked = { date: decision.date, slot: decision.slot };
-    return { state, replies: [{ key: 'done_reattempt', day: decision.date, slot: decision.slot }] };
+    const done: Reply = { key: 'done_reattempt', day: decision.date, slot: decision.slot };
+    if (!decision.note) return { state, replies: [done] };
+    // The same slot was booked before, so nothing was sent and the note has not reached the TMS.
+    if (result.alreadyDone) return { state, replies: [done, { key: 'note_late', note: decision.note }], needsHuman: true };
+    return { state, replies: [done, { key: 'note_sent', note: decision.note }] };
   }
   if (decision.action === 'rto') return { state: { ...state, booked: null }, replies: [{ key: 'done_rto' }] };
 
@@ -243,7 +267,7 @@ export function afterWrite(decision: Decision, result: WriteResult, before: Agen
 
 function clearWish(state: AgentState, decision: Decision): AgentState {
   switch (decision.action) {
-    case 'reattempt': return { ...state, day: null, slot: null, anytime: false };
+    case 'reattempt': return { ...state, day: null, slot: null, anytime: false, notDay: null, notSlot: null };
     case 'address': return { ...state, address: { active: false } };
     case 'prepaid': return { ...state, prepaid: false };
     case 'rto': return { ...state, returnIt: false };
@@ -253,4 +277,4 @@ function clearWish(state: AgentState, decision: Decision): AgentState {
 
 const hasOpenWish = (s: AgentState) => Boolean(s.address.active || s.prepaid || s.returnIt || s.day || s.slot || s.anytime);
 
-const sameDecision = (a: Decision, b: Decision | null) => a.action === b?.action && buildBody(a) === buildBody(b);
+const sameDecision = (a: Decision, b: Decision | null) => b !== null && sameOutcome({ action: a.action, body: buildBody(a) }, { action: b.action, body: buildBody(b) });

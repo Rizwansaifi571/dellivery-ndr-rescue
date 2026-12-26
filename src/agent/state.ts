@@ -33,6 +33,12 @@ export interface AgentState {
   confused: number; // messages in a row that we did not understand
   closedPolitely: boolean; // the one closing after abuse was sent
   wrongPerson: boolean;
+
+  // Added later, so they are missing in older conversations.
+  notDay?: string | null; // ruled out by the customer: "not in the morning, any other time"
+  notSlot?: Slot | null;
+  note?: string | null; // for the delivery person
+  received?: boolean; // the customer says the parcel is already there
 }
 
 export const newState = (reason: string): AgentState => ({
