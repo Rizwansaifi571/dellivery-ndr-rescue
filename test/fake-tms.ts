@@ -95,6 +95,7 @@ export class FakeTms {
   private handle(method: string, url: URL, body: any, key: string | null, rememberKey: boolean): Response {
     const [, , kind, id, action] = url.pathname.split('/');
     if (kind === 'ndr') return this.ndrs(url);
+    if (kind === 'sandbox') return ok({ awb: this.add(`SBX${this.shipments.size + 1}`, body.reason_code, { language: body.language }) });
     if (kind === 'pincodes') {
       const valid = /^\d{6}$/.test(id!);
       return ok({ pincode: id, valid, serviceable: this.serviceable.has(id!) });

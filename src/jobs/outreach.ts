@@ -30,7 +30,7 @@ export async function runOutreach(ctx: Context, stopAt: number): Promise<number>
         // Our copy may be old. Ask the TMS, so that nobody is contacted about a parcel that is already sorted out.
         const ndr = await lookupNdr(ctx, tenant, awb, { priority: 'polling', deadline: stopAt });
         if (ndr?.status !== 'open') continue;
-        await startConversation(ctx, tenant, ndr);
+        await startConversation(ctx, tenant, ndr, { source: 'pilot' });
         started++;
       } catch (error) {
         ctx.log.warn('outreach paused', { tenantId: tenant.id, awb, ...errorFields(error) });

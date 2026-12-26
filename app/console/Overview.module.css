@@ -1,0 +1,4 @@
+.page { padding: 0.75rem 1.25rem 2rem; }
+.state { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem; }
+.mix { margin: 0.25rem 0 0.5rem; color: var(--muted); font-size: 0.875rem; }
+@media (max-width: 48rem) { .page { padding: 0.75rem 0.75rem 2rem; } }

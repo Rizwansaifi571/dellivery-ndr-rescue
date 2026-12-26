@@ -1,0 +1,6 @@
+.day { margin: 0.75rem 0 0.25rem; color: var(--muted); font-size: 0.8125rem; }
+.entry { display: grid; grid-template-columns: 4.2rem 4rem minmax(0, 1fr); align-items: baseline; gap: 0.6rem; padding: 0.4rem 0; border-top: 1px solid var(--line); }
+.entry time { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tms, .app { padding: 0.05rem 0.4rem; border: 1px solid var(--line-strong); border-radius: 4px; font-size: 0.75rem; font-weight: 600; text-align: center; white-space: nowrap; }
+.tms { border-color: var(--accent); background: var(--accent); color: #fff; }
+.detail { color: var(--muted); font-size: 0.875rem; overflow-wrap: anywhere; }

@@ -17,6 +17,13 @@ const schema = z.object({
   GROQ_API_KEY: z.string().optional(),
   GROQ_MODEL: z.string().default('openai/gpt-oss-20b'),
   EVAL_HOOKS_ENABLED: z.string().optional().transform((s) => s === 'true'),
+  // Ops console. Without a password only demo access can open it, and only if that is switched on.
+  CONSOLE_PASSWORD: z.string().min(12).optional(),
+  DEMO_ACCESS: z.string().optional().transform((s) => s === 'true'),
+  DEMOS_PER_HOUR: z.coerce.number().int().min(0).default(30),
+  // Assumption: about 6 business messages at Rs 0.115 plus GST each.
+  MESSAGING_COST_RS: z.coerce.number().min(0).default(0.8),
+  USD_INR: z.coerce.number().positive().default(90),
   TMS_TIMEOUT_MS: z.coerce.number().int().positive().default(8_000),
   TMS_DEADLINE_MS: z.coerce.number().int().positive().default(45_000),
   // Same-day booking closes at these IST times: morning, afternoon, evening.
@@ -39,6 +46,9 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     evalHooksEnabled: e.EVAL_HOOKS_ENABLED,
     reminderDelayMs: e.REMINDER_DELAY_MINUTES * 60_000,
     outreachPerTick: e.OUTREACH_PER_TICK,
+    console: { password: e.CONSOLE_PASSWORD, demoAccess: e.DEMO_ACCESS },
+    demosPerHour: e.DEMOS_PER_HOUR,
+    costs: { messagingRs: e.MESSAGING_COST_RS, usdInr: e.USD_INR },
     llm: {
       order: e.LLM_ORDER,
       gemini: { key: e.GEMINI_API_KEY, model: e.GEMINI_MODEL },

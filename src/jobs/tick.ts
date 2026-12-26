@@ -1,5 +1,6 @@
 import type { Context } from '../context';
 import { acquireLease, releaseLease } from '../db/lease';
+import { forgetOldCounts } from '../limits';
 import { errorFields } from '../logger';
 import { continueSweep } from '../ndr/import';
 import { getTenant, polledTenants } from '../tenants';
@@ -25,6 +26,7 @@ export async function runTick(ctx: Context, owner: string): Promise<void> {
       return finished;
     });
     const started = await step(ctx, 'outreach', () => runOutreach(ctx, stopAt));
+    await step(ctx, 'cleanup', () => forgetOldCounts(ctx.db));
     ctx.log.info('tick done', { settled, reminders, sweepFinished, started });
   } finally {
     await releaseLease(ctx.db, LEASE, owner);

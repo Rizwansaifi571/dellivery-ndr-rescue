@@ -1,0 +1,4 @@
+.list { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.25rem 0.75rem; margin-bottom: 0.75rem; }
+.list dt { color: var(--muted); }
+.list dd { overflow-wrap: anywhere; }
+.muted { margin-bottom: 0.75rem; color: var(--muted); }

@@ -1,0 +1,8 @@
+.bar { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0 1.25rem 0.2rem; }
+.dialog { width: min(27rem, calc(100vw - 2rem)); padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); box-shadow: var(--shadow); }
+.dialog::backdrop { background: rgb(22 32 43 / 45%); }
+.dialog form { display: grid; gap: 0.9rem; }
+.dialog h2 { font-size: 1.1875rem; }
+.about { color: var(--muted); }
+.actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.25rem; }
+@media (max-width: 56rem) { .bar { padding-inline: 0.75rem; } .bar button { flex: 1 1 45%; } }

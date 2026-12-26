@@ -12,8 +12,21 @@ export async function addEvent(
   );
 }
 
-/** Copies the TMS timeline into ours. Entries we already have are skipped by a unique index. */
-export async function saveTmsTimeline(db: Queryable, tenantId: number, shipment: Shipment): Promise<void> {
+/** Remembers how the TMS shows the shipment now, and copies its timeline into ours. Only reads include a timeline. */
+export async function saveShipment(db: Queryable, tenantId: number, shipment: Shipment): Promise<void> {
+  const { awb, status, payment_mode, next_attempt, address, opted_out } = shipment;
+  await db.query(
+    `insert into shipments (tenant_id, awb, status, payment_mode, next_attempt, address, opted_out)
+     values ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7)
+     on conflict (tenant_id, awb) do update set status = excluded.status, payment_mode = excluded.payment_mode,
+       next_attempt = excluded.next_attempt, address = excluded.address, opted_out = excluded.opted_out, read_at = excluded.read_at`,
+    [tenantId, awb, status, payment_mode, JSON.stringify(next_attempt ?? null), JSON.stringify(address ?? null), opted_out],
+  );
+  await saveTmsTimeline(db, tenantId, shipment);
+}
+
+/** Entries we already have are skipped by a unique index. */
+async function saveTmsTimeline(db: Queryable, tenantId: number, shipment: Shipment): Promise<void> {
   if (!shipment.timeline?.length) return;
   await db.query(
     `insert into events (tenant_id, awb, source, type, detail, occurred_at)

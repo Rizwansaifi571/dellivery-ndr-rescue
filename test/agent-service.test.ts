@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { receiveMessage, setHumanTakeover, startConversation } from '../src/agent/service';
+import { receiveMessage, startConversation } from '../src/agent/service';
+import { performAction } from '../src/console/actions';
 import type { Context } from '../src/context';
 import type { Db } from '../src/db/db';
 import { messageEval, startEval } from '../src/eval-api';
@@ -12,6 +13,7 @@ import { loadCases, runCase } from './agent-cases/play';
 import { FAKE_CUSTOMER } from './fake-tms';
 import { type World, newWorld, testDatabase } from './helpers';
 
+const DESK = { name: 'Asha', demo: false };
 let database: Awaited<ReturnType<typeof testDatabase>>;
 let db: Db;
 let w: World;
@@ -128,10 +130,10 @@ describe('stop, takeover and restarts', () => {
 
   it('saves the message but stays silent while a person has taken over', async () => {
     const { conversationId: id } = await start();
-    await setHumanTakeover(ctx, id, true);
+    await performAction(ctx, DESK, id, { type: 'take_over' });
     expect(await send(id, 'tomorrow evening')).toBe('');
     expect(await db.query(`select 1 from messages where conversation_id = $1 and sender = 'customer'`, [id])).toHaveLength(1);
-    await setHumanTakeover(ctx, id, false);
+    await performAction(ctx, DESK, id, { type: 'hand_back' });
     expect(await send(id, 'tomorrow evening')).toMatch(/Shall I book it/);
   });
 
@@ -181,7 +183,7 @@ describe('reminders', () => {
 
   it('never while a person has taken over', async () => {
     const { conversationId: id } = await start();
-    await setHumanTakeover(ctx, id, true);
+    await performAction(ctx, DESK, id, { type: 'take_over' });
     later(60);
     expect(await remind()).toBe(0);
   });

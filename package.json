@@ -15,6 +15,7 @@
     "db:migrate": "tsx scripts/db-migrate.ts",
     "smoke:tms": "tsx scripts/smoke-tms.ts",
     "eval": "tsx scripts/eval.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts",
     "smoke:agent": "tsx scripts/smoke-agent.ts"
   },
   "dependencies": {

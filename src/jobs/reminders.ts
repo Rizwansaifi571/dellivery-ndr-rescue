@@ -1,4 +1,4 @@
-import { conversationLease } from '../agent/service';
+import { conversationLease, withLease } from '../agent/service';
 import { itemName } from '../agent/opening';
 import { asLanguage } from '../agent/language';
 import { render } from '../agent/templates';
@@ -29,6 +29,23 @@ export async function runDueReminders(ctx: Context, stopAt: number): Promise<num
     }
   }
   return sent;
+}
+
+/**
+ * For demos: acts as if the waiting time was over, then runs the same code as the tick. `step` says which wait is meant,
+ * so a double click cannot skip from the reminder straight to the desk.
+ */
+export async function pretendTimeIsUp(ctx: Context, id: string, step: 'reminder' | 'handover'): Promise<boolean> {
+  return withLease(ctx, conversationLease(id), Date.now() + 20_000, async () => {
+    const now = ctx.now();
+    const due = await ctx.db.query(
+      `update conversations set reminder_due_at = $2
+       where id = $1 and source in ('demo', 'simulated') and reminder_due_at is not null and (reminder_sent_at is null) = $3 returning id`,
+      [id, now, step === 'reminder'],
+    );
+    if (due.length) await remindOrHandOver(ctx, id, now);
+    return due.length > 0;
+  });
 }
 
 async function remindOrHandOver(ctx: Context, id: string, now: Date): Promise<boolean> {

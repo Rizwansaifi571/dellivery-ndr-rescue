@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Context } from '../context';
 import { acquireLease, releaseLease } from '../db/lease';
-import { addEvent, saveTmsTimeline } from '../events';
+import { addEvent, saveShipment } from '../events';
 import { errorFields } from '../logger';
 import { isOptedOut, recordOptOut } from '../opt-outs';
 import { checkSlot } from '../rules/dates';
@@ -40,7 +40,8 @@ interface WriteRow {
 export async function performDecision(
   ctx: Context,
   tenant: TmsTenant,
-  input: { awb: string; conversationId?: string | null; decision: Decision; deadline?: number },
+  /** `by` is the person who decided, if it was not the customer. */
+  input: { awb: string; conversationId?: string | null; decision: Decision; deadline?: number; by?: string },
 ): Promise<WriteResult> {
   const { awb, decision, conversationId = null } = input;
   const deadline = input.deadline ?? Date.now() + ctx.config.tms.deadlineMs;
@@ -54,7 +55,7 @@ export async function performDecision(
     return { status: 'blocked' };
   }
 
-  const seq = await saveDecision(ctx, about, decision);
+  const seq = await saveDecision(ctx, about, decision, input.by);
   for (;;) {
     const row = await loadWrite(ctx, seq);
     // Whoever held the lease before us may already have finished our row.
@@ -109,7 +110,7 @@ async function settleWrite(ctx: Context, tenant: TmsTenant, row: WriteRow, deadl
       if (attempts > 0) {
         // It was sent before and may have landed. Always look first; send again only if it is not there.
         const shipment = await client.getShipment(row.awb, options);
-        await saveTmsTimeline(ctx.db, tenant.id, shipment);
+        await saveShipment(ctx.db, tenant.id, shipment);
         if (hasLanded(shipment, row.awb, row.action, row.body)) {
           await finish(ctx, row, 'confirmed', 'write_confirmed_by_reading');
           return true;
@@ -135,6 +136,7 @@ async function settleWrite(ctx: Context, tenant: TmsTenant, row: WriteRow, deadl
       // Same key and same body on every retry, so the TMS can recognise a repeat.
       const answer = await client.sendWrite(row.awb, ENDPOINTS[row.action], row.body, row.idempotency_key, options);
       if (hasLanded(answer, row.awb, row.action, row.body)) {
+        await saveShipment(ctx.db, tenant.id, answer);
         await finish(ctx, row, 'confirmed', 'write_confirmed');
         return true;
       }
@@ -184,14 +186,14 @@ export async function settleAll(ctx: Context, getTenant: (id: number) => Promise
   return settled;
 }
 
-async function saveDecision(ctx: Context, about: { tenantId: number; awb: string; conversationId: string | null }, decision: Decision): Promise<number> {
+async function saveDecision(ctx: Context, about: { tenantId: number; awb: string; conversationId: string | null }, decision: Decision, by?: string): Promise<number> {
   return ctx.db.tx(async (q) => {
     // Always a new random key. A key built from the content would replay the old answer for A -> B -> A.
     const [row] = await q.query(
       `insert into tms_writes (tenant_id, awb, conversation_id, action, body, idempotency_key) values ($1, $2, $3, $4, $5, $6) returning seq`,
       [about.tenantId, about.awb, about.conversationId, decision.action, buildBody(decision), randomUUID()],
     );
-    await addEvent(q, { ...about, type: 'decision_saved', detail: { action: decision.action } });
+    await addEvent(q, { ...about, type: 'decision_saved', detail: { action: decision.action, ...(by ? { by } : {}) } });
     return row!.seq;
   });
 }

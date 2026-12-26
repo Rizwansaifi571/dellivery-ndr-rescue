@@ -1,0 +1,22 @@
+.page { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 4rem; max-width: 72rem; min-height: 100dvh; margin: 0 auto; padding: 2rem; }
+.name { display: flex; align-items: center; gap: 0.5rem; color: var(--accent); font-weight: 700; }
+.intro h1 { margin-top: 1.5rem; font-size: 3rem; line-height: 1.08; letter-spacing: -0.025em; }
+.lead { max-width: 34rem; margin-top: 1.25rem; font-size: 1.125rem; text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.actions a { min-height: 3rem; padding-inline: 1.25rem; font-size: 1.0625rem; }
+.note { display: flex; align-items: center; gap: 0.4rem; margin-top: 1.25rem; color: var(--muted); }
+.example { display: grid; gap: 0.6rem; margin: 0; }
+.example p { width: fit-content; max-width: 85%; padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: 14px; font-size: 1rem; }
+.agent { background: var(--surface); border-bottom-left-radius: 3px !important; }
+.customer { justify-self: end; background: #dbe7fa; border-color: #bdd1f0 !important; border-bottom-right-radius: 3px !important; }
+.example figcaption { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; padding: 0.7rem 1rem; border-radius: var(--radius); background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+
+@media (max-width: 56rem) {
+  .page { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 2rem; padding: 1.5rem 1.25rem; }
+  .intro h1 { margin-top: 1rem; font-size: 2.125rem; }
+  .lead { font-size: 1rem; }
+  .actions { margin-top: 1.25rem; }
+  .actions a { flex: 1 1 100%; }
+  .note { align-items: flex-start; }
+}
+@media (max-width: 56rem) and (max-height: 60rem) { .example p:nth-of-type(-n + 2) { display: none; } }

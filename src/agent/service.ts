@@ -34,8 +34,13 @@ export interface AgentReply {
   text: string;
 }
 
-interface Conversation {
+/** Kept with every conversation, so that demo and simulated chats are never counted as real ones. */
+export const SOURCES = ['pilot', 'demo', 'test_hook', 'simulated'] as const;
+export type Source = (typeof SOURCES)[number];
+
+export interface Conversation {
   id: string;
+  source: Source;
   tenant_id: number;
   awb: string;
   ndr_id: string;
@@ -55,7 +60,9 @@ interface Conversation {
  * Starts the conversation for one NDR and returns the opening. If the customer has not answered an earlier opening, the
  * same conversation is returned. If they opted out, no message is sent.
  */
-export async function startConversation(ctx: Context, tenant: TmsTenant, ndr: Ndr): Promise<{ conversationId: string; messages: AgentReply[] }> {
+export async function startConversation(
+  ctx: Context, tenant: TmsTenant, ndr: Ndr, from: { source: Source; ref?: string } = { source: 'test_hook' },
+): Promise<{ conversationId: string; messages: AgentReply[] }> {
   return withLease(ctx, `start:${tenant.id}:${ndr.awb}`, Date.now() + 20_000, async () => {
     const optedOut = await isOptedOut(ctx.db, tenant.id, ndr.awb);
     const [old] = await ctx.db.query(
@@ -74,8 +81,9 @@ export async function startConversation(ctx: Context, tenant: TmsTenant, ndr: Nd
     await ctx.db.tx(async (q) => {
       if (old) await q.query('update conversations set closed_at = $2, updated_at = $2 where id = $1', [old.id, now]);
       await q.query(
-        `insert into conversations (id, tenant_id, awb, ndr_id, language, agent_state, reminder_due_at) values ($1, $2, $3, $4, $5, $6::jsonb, $7)`,
-        [id, tenant.id, ndr.awb, ndr.ndr_id, opening.language, JSON.stringify(newState(ndr.reason_code)), optedOut ? null : new Date(now.getTime() + ctx.config.reminderDelayMs)],
+        `insert into conversations (id, tenant_id, awb, ndr_id, language, agent_state, reminder_due_at, source, source_ref)
+         values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9)`,
+        [id, tenant.id, ndr.awb, ndr.ndr_id, opening.language, JSON.stringify(newState(ndr.reason_code)), optedOut ? null : new Date(now.getTime() + ctx.config.reminderDelayMs), from.source, from.ref ?? null],
       );
       if (!optedOut) await q.query(`insert into messages (conversation_id, sender, kind, body) values ($1, 'agent', 'opening', $2)`, [id, opening.text]);
       await addEvent(q, { tenantId: tenant.id, awb: ndr.awb, conversationId: id, type: optedOut ? 'contact_blocked' : 'conversation_started', detail: { language: opening.language } });
@@ -84,8 +92,11 @@ export async function startConversation(ctx: Context, tenant: TmsTenant, ndr: Nd
   });
 }
 
-/** Handles one customer message and returns the replies after all work is finished. Null if there is no such conversation. */
-export async function receiveMessage(ctx: Context, conversationId: string, text: string): Promise<AgentReply[] | null> {
+/**
+ * Handles one customer message and returns the replies after all work is finished. Null if there is no such conversation.
+ * With a `clientId` a repeated message is not handled again. If the first try died half-way, the repeat finishes it.
+ */
+export async function receiveMessage(ctx: Context, conversationId: string, text: string, clientId: string | null = null): Promise<AgentReply[] | null> {
   if (!(await loadConversation(ctx.db, conversationId))) return null;
   const deadline = Date.now() + MESSAGE_BUDGET_MS;
 
@@ -93,31 +104,36 @@ export async function receiveMessage(ctx: Context, conversationId: string, text:
   return withLease(ctx, conversationLease(conversationId), deadline, async () => {
     const chat = (await loadConversation(ctx.db, conversationId))!;
     const about = { tenantId: chat.tenant_id, awb: chat.awb, conversationId };
-    await ctx.db.tx(async (q) => {
-      await q.query(`insert into messages (conversation_id, sender, body) values ($1, 'customer', $2)`, [conversationId, text]);
+    const messageId = await ctx.db.tx(async (q) => {
+      const [added] = await q.query(
+        `insert into messages (conversation_id, sender, body, client_id) values ($1, 'customer', $2, $3)
+         on conflict (conversation_id, client_id) where client_id is not null do nothing returning id`,
+        [conversationId, text, clientId],
+      );
+      if (!added) return (await q.query('select id from messages where conversation_id = $1 and client_id = $2 and not handled', [conversationId, clientId]))[0]?.id;
       // An answer ends the reminder for good.
       await q.query(`update conversations set reminder_due_at = null, state = 'talking', updated_at = $2 where id = $1`, [conversationId, ctx.now()]);
       await addEvent(q, { ...about, type: 'customer_message' });
+      return added.id;
     });
+    if (!messageId) return []; // a repeat of a message that is already answered
 
     if (await isOptedOut(ctx.db, chat.tenant_id, chat.awb)) {
       await flagForHuman(ctx.db, about, 'message_after_opt_out');
+      await markHandled(ctx.db, messageId);
       return [];
     }
-    if (chat.human_takeover || chat.closed_at) return [];
+    // STOP always counts, also while a person has the chat or after a newer chat has replaced this one.
+    const isStop = understand(text, { asked: null, language: chat.language }, istNow(ctx.now()).date).intents.includes('opt_out');
+    if ((chat.human_takeover || chat.closed_at) && !isStop) {
+      if (chat.human_takeover) await flagForHuman(ctx.db, about, 'message_for_person');
+      await markHandled(ctx.db, messageId);
+      return [];
+    }
 
     const turn = await answer(ctx, chat, text, deadline);
-    return saveTurn(ctx, chat, turn);
+    return saveTurn(ctx, chat, turn, messageId);
   });
-}
-
-/** Switches the agent off or on for one conversation. For the ops console. */
-export async function setHumanTakeover(ctx: Context, conversationId: string, on: boolean): Promise<void> {
-  const [row] = await ctx.db.query(
-    'update conversations set human_takeover = $2, needs_human = $2, reminder_due_at = null, updated_at = $3 where id = $1 returning tenant_id, awb',
-    [conversationId, on, ctx.now()],
-  );
-  if (row) await addEvent(ctx.db, { tenantId: row.tenant_id, awb: row.awb, conversationId, type: on ? 'human_took_over' : 'human_handed_back' });
 }
 
 interface AnsweredTurn extends Turn {
@@ -176,7 +192,7 @@ async function newsAboutOldWrite(ctx: Context, chat: Conversation, env: Env): Pr
   return { ...turn, confirmed: result.status === 'confirmed' ? decision.action : null };
 }
 
-async function pincodeProblem(ctx: Context, tenant: TmsTenant, pincode: string): Promise<Env['pincodeProblem']> {
+export async function pincodeProblem(ctx: Context, tenant: TmsTenant, pincode: string): Promise<Env['pincodeProblem']> {
   try {
     const check = await checkPincode(createTmsClient(ctx, tenant), pincode, { priority: 'live', deadline: Date.now() + 10_000 });
     return check.ok ? null : check.problem;
@@ -187,11 +203,14 @@ async function pincodeProblem(ctx: Context, tenant: TmsTenant, pincode: string):
   }
 }
 
-async function saveTurn(ctx: Context, chat: Conversation, turn: AnsweredTurn): Promise<AgentReply[]> {
+const markHandled = (q: Queryable, messageId: number) => q.query('update messages set handled = true where id = $1', [messageId]);
+
+async function saveTurn(ctx: Context, chat: Conversation, turn: AnsweredTurn, messageId: number): Promise<AgentReply[]> {
   const about = { tenantId: chat.tenant_id, awb: chat.awb, conversationId: chat.id };
   const today = istNow(ctx.now()).date;
   const messages = turn.replies.map((reply) => ({ text: renderFor(chat, reply, turn.language, today) }));
   await ctx.db.tx(async (q) => {
+    await markHandled(q, messageId);
     for (const m of messages) await q.query(`insert into messages (conversation_id, sender, body) values ($1, 'agent', $2)`, [chat.id, m.text]);
     await q.query(
       `update conversations set agent_state = $2::jsonb, language = $3, outcome = coalesce($4, outcome),
@@ -209,7 +228,7 @@ async function flagForHuman(q: Queryable, about: { tenantId: number; awb: string
   if (changed.length) await addEvent(q, { ...about, type: 'needs_human', detail: { reason } });
 }
 
-const renderFor = (chat: Conversation, reply: Reply, language: Language, today: string) =>
+export const renderFor = (chat: Conversation, reply: Reply, language: Language, today: string) =>
   render(reply, language, { brand: chat.brand, item: itemName(chat) }, today);
 
 export const conversationLease = (id: string) => `conversation:${id}`;
@@ -220,7 +239,7 @@ function askedField(state: AgentState): AddressField | null {
   return state.asked === 'confirm' && state.pending?.action === 'address' ? 'line1' : null;
 }
 
-async function loadConversation(db: Queryable, id: string): Promise<Conversation | null> {
+export async function loadConversation(db: Queryable, id: string): Promise<Conversation | null> {
   const [row] = await db.query<Conversation>(
     `select c.*, n.brand, n.reason_code, n.items, n.customer, n.address
      from conversations c join ndrs n on n.tenant_id = c.tenant_id and n.ndr_id = c.ndr_id where c.id = $1`,
@@ -230,7 +249,7 @@ async function loadConversation(db: Queryable, id: string): Promise<Conversation
 }
 
 /** Waits for the lease, then runs the work. */
-async function withLease<T>(ctx: Context, name: string, deadline: number, work: () => Promise<T>): Promise<T> {
+export async function withLease<T>(ctx: Context, name: string, deadline: number, work: () => Promise<T>): Promise<T> {
   for (;;) {
     const owner = await acquireLease(ctx.db, name, Math.max(deadline - Date.now(), 0) + 30_000);
     if (owner) {

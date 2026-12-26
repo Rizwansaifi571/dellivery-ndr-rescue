@@ -1,16 +1,16 @@
 import { z } from 'zod';
 import { BusyError, receiveMessage, startConversation } from './agent/service';
 import type { Context } from './context';
+import { isTmsProblem, problem as answer, readJson } from './http';
 import { errorFields } from './logger';
 import { lookupNdr } from './ndr/import';
 import { tenantForKey } from './tenants';
-import { TmsApiError, TmsDeadlineError, TmsNoAnswerError } from './tms/errors';
+import { TmsApiError } from './tms/errors';
 
 /** The two hooks that the hidden tests call. The contract is in CLAUDE.md. */
 
 const startSchema = z.object({ awb: z.string().trim().min(1).max(100), tms_api_key: z.string().trim().min(1).max(500) });
 const messageSchema = z.object({ text: z.string().trim().min(1).max(4_000) });
-const answer = (status: number, error: string) => Response.json({ error }, { status });
 
 export function startEval(ctx: Context, request: Request): Promise<Response> {
   return guarded(ctx, 'eval start', async () => {
@@ -47,15 +47,7 @@ async function guarded(ctx: Context, route: string, work: () => Promise<Response
     ctx.log.error('request failed', { route, ...errorFields(error) });
     if (error instanceof TmsApiError && (error.status === 401 || error.status === 403)) return answer(401, 'the TMS did not accept this key');
     if (error instanceof TmsApiError && error.status === 404) return answer(404, 'no NDR for this awb');
-    const unavailable = [TmsApiError, TmsNoAnswerError, TmsDeadlineError, BusyError].some((type) => error instanceof type);
+    const unavailable = isTmsProblem(error) || error instanceof BusyError;
     return unavailable ? answer(503, 'the TMS is not available, please try again') : answer(500, 'internal error');
-  }
-}
-
-async function readJson(request: Request): Promise<unknown> {
-  try {
-    return await request.json();
-  } catch {
-    return null;
   }
 }
