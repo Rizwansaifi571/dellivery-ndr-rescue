@@ -1,0 +1,22 @@
+# secrets
+.env*
+!.env.example
+
+# client data: the repo is public
+*.zip
+data/raw/
+
+# dependencies and build output
+node_modules/
+dist/
+.next/
+.venv/
+__pycache__/
+
+# local databases and logs
+*.db
+*.sqlite*
+*.log
+
+# raw probe output (kept local, summarised in docs/)
+scripts/probe/out/

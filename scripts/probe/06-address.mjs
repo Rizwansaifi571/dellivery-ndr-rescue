@@ -1,0 +1,18 @@
+import { randomUUID as id } from 'node:crypto';
+import { call, retry, istNow } from './lib.mjs';
+import { newAwb } from './02-dates.mjs';
+console.log(istNow());
+const awb = await newAwb('ADDRESS_ISSUE'), good = { line1: 'Flat 1, Test Apartments', landmark: 'Test ATM', city: 'Mumbai', pincode: '400021' };
+const a = (n, b) => call(n, 'POST', `/v1/shipments/${awb}/address`, b, { idem: id() });
+await a('unserviceable pin', { ...good, pincode: process.argv[2] ?? '999999' });
+await a('5-digit pin', { ...good, pincode: '40002' });
+await a('no pincode', { line1: good.line1, landmark: good.landmark, city: good.city });
+await a('no line1', { landmark: good.landmark, city: good.city, pincode: good.pincode });
+await a('numeric pincode', { ...good, pincode: 400021 });
+await a('no landmark', { line1: good.line1, city: good.city, pincode: good.pincode });
+await a('no city', { line1: good.line1, landmark: good.landmark, pincode: good.pincode });
+await a('wrong city for pin', { ...good, city: 'Chennai' });
+await a('good', good);
+const s = await retry('shipment', 'GET', `/v1/shipments/${awb}`);
+await retry('ndr', 'GET', `/v1/ndr?awb=${awb}`);
+console.log(JSON.stringify(s.json, null, 1));
