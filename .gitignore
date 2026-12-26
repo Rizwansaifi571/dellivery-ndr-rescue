@@ -20,3 +20,9 @@ __pycache__/
 
 # raw probe output (kept local, summarised in docs/)
 scripts/probe/out/
+
+# local PGlite database, Next.js and TypeScript output
+.data/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
