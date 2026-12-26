@@ -1,0 +1,27 @@
+# Calls the background job of the live app, because Vercel's free plan runs a cron only once a day.
+# GitHub may start a run some minutes late. That is fine: every tick continues where the last one stopped.
+name: tick
+
+on:
+  schedule: # UTC. In India: 08:07 to 20:52, every 15 minutes, not on the busy full hour
+    - cron: '37,52 2 * * *'
+    - cron: '7,22,37,52 3-14 * * *'
+    - cron: '7,22 15 * * *'
+  workflow_dispatch: # the "Run workflow" button
+
+permissions: {}
+concurrency: tick
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call /api/jobs/tick
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        # The header is read from stdin, so the secret is not in the process list. A wrong secret or URL fails the run.
+        run: |
+          printf 'Authorization: Bearer %s' "$CRON_SECRET" |
+            curl --fail-with-body --silent --show-error --max-time 60 --retry 2 --retry-connrefused -X POST -H @- "$APP_URL/api/jobs/tick"
