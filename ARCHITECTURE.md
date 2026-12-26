@@ -149,6 +149,18 @@ message, email or phone call leaves the app. A real rollout would send the chat 
 
 Scores: [docs/eval-results.md](docs/eval-results.md).
 
+## Settings per brand
+
+Edited at `/console/brands`, stored in `brand_settings`. A brand without a row uses the default: friendly, everything allowed, all four languages.
+
+- **Allowed actions are enforced in code,** in `nextQuestion()`. Every write except STOP needs a summary, and all summaries come from there. A request that
+  is switched off gets no summary, so it can never become a write. The chat goes to a person, who may still do everything. The check runs again
+  at the "yes", so a change in between counts, too.
+- **STOP is not a setting.** It is not in the list of actions, and the API and the database refuse it there.
+- **Tone** swaps the greeting and a few sentences. **Languages** limit the replies; all four are always understood.
+- **Eval hook chats never read the table** (`settingsFor()`), so a setting cannot break a hidden test.
+- Each change is saved with its author in `brand_changes`, in the same transaction. Demo visitors can look but not edit.
+
 ## The web chat
 
 - The conversation id is a random UUID, and it is the only key to a chat. `getChat()` picks each field that the customer may see, so

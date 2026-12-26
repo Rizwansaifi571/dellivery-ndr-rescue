@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { type BrandSettings, replyLanguage, settingsFor } from '../brands';
 import type { Context } from '../context';
 import { acquireLease, releaseLease } from '../db/lease';
 import type { Queryable } from '../db/db';
@@ -18,7 +19,7 @@ import { type Env, type Turn, afterWrite, decide } from './decide';
 import type { Language } from './language';
 import { readWithLlm } from './llm/fallback';
 import { itemName, openingText } from './opening';
-import { type AgentState, newState } from './state';
+import type { AgentState } from './state';
 import { type Reply, render } from './templates';
 import { understand } from './understand';
 
@@ -54,6 +55,7 @@ export interface Conversation {
   items: Ndr['items'];
   customer: Ndr['customer'];
   address: Ndr['address'];
+  settings: BrandSettings;
 }
 
 /**
@@ -76,14 +78,14 @@ export async function startConversation(
     }
 
     const id = randomUUID();
-    const opening = openingText(ndr);
+    const opening = openingText(ndr, await settingsFor(ctx.db, ndr.brand, from.source));
     const now = ctx.now();
     await ctx.db.tx(async (q) => {
       if (old) await q.query('update conversations set closed_at = $2, updated_at = $2 where id = $1', [old.id, now]);
       await q.query(
         `insert into conversations (id, tenant_id, awb, ndr_id, language, agent_state, reminder_due_at, source, source_ref)
          values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9)`,
-        [id, tenant.id, ndr.awb, ndr.ndr_id, opening.language, JSON.stringify(newState(ndr.reason_code)), optedOut ? null : new Date(now.getTime() + ctx.config.reminderDelayMs), from.source, from.ref ?? null],
+        [id, tenant.id, ndr.awb, ndr.ndr_id, opening.language, JSON.stringify(opening.state), optedOut ? null : new Date(now.getTime() + ctx.config.reminderDelayMs), from.source, from.ref ?? null],
       );
       if (!optedOut) await q.query(`insert into messages (conversation_id, sender, kind, body) values ($1, 'agent', 'opening', $2)`, [id, opening.text]);
       await addEvent(q, { tenantId: tenant.id, awb: ndr.awb, conversationId: id, type: optedOut ? 'contact_blocked' : 'conversation_started', detail: { language: opening.language } });
@@ -144,7 +146,7 @@ interface AnsweredTurn extends Turn {
 
 async function answer(ctx: Context, chat: Conversation, text: string, deadline: number): Promise<AnsweredTurn> {
   const tenant = await getTenant(ctx, chat.tenant_id);
-  const env: Env = { now: ctx.now(), cutoffs: ctx.config.cutoffs, reason: chat.reason_code };
+  const env: Env = { now: ctx.now(), cutoffs: ctx.config.cutoffs, reason: chat.reason_code, allowed: chat.settings.actions };
   const today = istNow(env.now).date;
 
   // STOP is handled before anything that could be slow or fail.
@@ -176,7 +178,7 @@ async function answer(ctx: Context, chat: Conversation, text: string, deadline: 
     ...turn,
     replies: [...(news?.replies ?? []), ...turn.replies],
     needsHuman: turn.needsHuman || news?.needsHuman,
-    language: facts.language ?? chat.language,
+    language: replyLanguage(chat.settings, facts.language ?? chat.language),
     confirmed,
   };
 }
@@ -217,8 +219,9 @@ async function saveTurn(ctx: Context, chat: Conversation, turn: AnsweredTurn, me
               state = case when $4::text is null then state else 'resolved' end, updated_at = $5 where id = $1`,
       [chat.id, JSON.stringify(turn.state), turn.language, turn.confirmed, ctx.now()],
     );
-    if (turn.needsHuman) await flagForHuman(q, about, turn.replies[0]?.key ?? 'blocked');
-    if (messages.length) await addEvent(q, { ...about, type: 'agent_reply', detail: { templates: turn.replies.map((r) => r.key) } });
+    const keys = turn.replies.map((r) => r.key);
+    if (turn.needsHuman) await flagForHuman(q, about, keys.includes('not_allowed') ? 'not_allowed' : (keys[0] ?? 'blocked'));
+    if (messages.length) await addEvent(q, { ...about, type: 'agent_reply', detail: { templates: keys } });
   });
   return messages;
 }
@@ -229,7 +232,7 @@ async function flagForHuman(q: Queryable, about: { tenantId: number; awb: string
 }
 
 export const renderFor = (chat: Conversation, reply: Reply, language: Language, today: string) =>
-  render(reply, language, { brand: chat.brand, item: itemName(chat) }, today);
+  render(reply, language, { brand: chat.brand, item: itemName(chat) }, today, chat.settings.tone);
 
 export const conversationLease = (id: string) => `conversation:${id}`;
 
@@ -245,7 +248,7 @@ export async function loadConversation(db: Queryable, id: string): Promise<Conve
      from conversations c join ndrs n on n.tenant_id = c.tenant_id and n.ndr_id = c.ndr_id where c.id = $1`,
     [id],
   );
-  return row ?? null;
+  return row ? { ...row, settings: await settingsFor(db, row.brand, row.source) } : null;
 }
 
 /** Waits for the lease, then runs the work. */

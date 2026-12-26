@@ -1,0 +1,29 @@
+.page { max-width: 64rem; padding: 0.75rem 1.25rem 2.5rem; }
+.back { display: inline-flex; align-items: center; gap: 0.2rem; margin-bottom: 0.5rem; }
+.page h1 { font-size: 1.375rem; }
+.about { max-width: 68ch; margin: 0.25rem 0 0.75rem; color: var(--muted); }
+.columns { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.25rem; margin-top: 1rem; align-items: start; }
+.list { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.list li + li { border-top: 1px solid var(--line); }
+.list button { width: 100%; min-height: 2.75rem; padding: 0.45rem 0.8rem; border: 0; background: none; font-weight: 600; text-align: left; cursor: pointer; }
+.list button:hover { background: var(--sunken); }
+.list button:focus-visible { outline-offset: -2px; }
+.list button[aria-current] { background: var(--accent-soft); color: var(--accent-dark); }
+.list small, .panel label small { display: block; color: var(--muted); font-size: 0.8125rem; font-weight: 400; }
+.panel { padding: 1rem 1.25rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.panel h2 { font-size: 1.1875rem; }
+.panel h3 { margin-top: 1.5rem; font-size: 1rem; }
+.panel form { display: grid; gap: 1rem; margin-top: 0.75rem; justify-items: start; }
+.panel fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.panel legend { margin-bottom: 0.25rem; padding: 0; font-weight: 600; }
+.panel label { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.25rem 0; }
+.panel input { flex: none; width: 1.125rem; height: 1.125rem; margin: 0.15rem 0 0; accent-color: var(--accent); }
+.hint { max-width: 60ch; margin-top: 0.25rem; color: var(--muted); font-size: 0.875rem; }
+.changes li { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.changes small { display: block; color: var(--muted); font-size: 0.8125rem; }
+@media (max-width: 48rem) {
+  .page { padding-inline: 0.75rem; }
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .list { max-height: 14rem; overflow-y: auto; }
+  .panel label { padding: 0.5rem 0; }
+}

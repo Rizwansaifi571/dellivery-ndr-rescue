@@ -17,6 +17,8 @@ const ENGLISH = wordPattern(
   ('the is are was my your you i im it its this that and but not dont didnt can could would will please want need have has tomorrow today morning evening afternoon yes no deliver delivery bring come send pay return order ordered cancel why what when where ' +
     'who how thanks thank sorry wrong correct right near monday tuesday wednesday thursday friday saturday sunday after before stop me to of for with there at on fine sure').split(' '),
 );
+// English words that look like Hindi or Tamil ones: "let us do it", "earlier than that", "the main gate".
+const LOOKALIKES = /^(?:do|than|main|par|la|me)$/;
 const count = (text: string, words: RegExp) => [...text.matchAll(words)].length;
 
 /**
@@ -28,7 +30,10 @@ export function detectLanguage(message: string, current: Language | null): Langu
   if (/[\u0b80-\u0bff]/.test(text)) return 'ta';
   if (/[\u0900-\u097f]/.test(text)) return 'hi';
   const words = normalise(message).replace(/ ?\| ?/g, ' ');
-  const [hinglish, tamil, english] = [count(words, HINGLISH), count(words, TAMIL_LATIN), count(words, ENGLISH)];
+  const english = count(words, ENGLISH);
+  // In a message with several English words, a lookalike alone says nothing about the language.
+  const others = english >= 2 ? words.split(' ').filter((word) => !LOOKALIKES.test(word)).join(' ') : words;
+  const [hinglish, tamil] = [count(others, HINGLISH), count(others, TAMIL_LATIN)];
   if (tamil > 0 && tamil >= hinglish) return 'ta';
   if (hinglish > 0) return 'hinglish';
   // "yes", "no thanks" and "STOP" are used in every language, so one English word does not end a Hindi chat.

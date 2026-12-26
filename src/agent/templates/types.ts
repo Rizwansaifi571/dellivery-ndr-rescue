@@ -6,12 +6,14 @@ export const TEMPLATE_KEYS = [
   'ask_line1', 'ask_landmark', 'ask_pincode', 'pincode_not_six', 'pincode_not_serviceable', 'confirm_address', 'confirm_address_no_landmark', 'ask_address_fix',
   'confirm_prepaid', 'confirm_rto',
   'done_reattempt', 'done_address', 'done_prepaid', 'done_rto', 'done_opt_out', 'saved', 'rejected',
-  'no_discount', 'offer_choices', 'redirect', 'clarify', 'info', 'welcome', 'abuse_close', 'wrong_person', 'handover', 'already_received',
+  'no_discount', 'offer_choices', 'redirect', 'clarify', 'info', 'welcome', 'abuse_close', 'wrong_person', 'handover', 'not_allowed', 'already_received',
   'note_saved', 'note_sent', 'note_late',
 ] as const;
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
 export interface LanguagePack {
+  greeting: { friendly: string; formal: string }; // starts every opening
   templates: Record<TemplateKey, string>;
+  formal: Partial<Record<TemplateKey, string>>; // replaces the normal text for brands with a formal tone
   slots: { morning: string; afternoon: string; evening: string };
   days: string[]; // Sunday first
   months: string[]; // January first

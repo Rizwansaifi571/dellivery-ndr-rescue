@@ -20,6 +20,7 @@ const WHY_A_PERSON: Record<string, string> = {
   already_received: 'Customer says the parcel already arrived',
   note_late: 'New delivery note after the booking. Please tell the courier',
   handover: 'Customer asked for a person, or was not understood',
+  not_allowed: 'Customer wants something that this brand leaves to a person',
   no_slots: 'No slot can be booked',
   rejected: 'The TMS refused the request',
 };

@@ -22,10 +22,11 @@ export interface Reply {
 }
 
 /** Fills a template. Customer text is inserted as it is and never read as a template. */
-export function render(reply: Reply, language: Language, order: { brand: string; item: string }, today: string): string {
+export function render(reply: Reply, language: Language, order: { brand: string; item: string }, today: string, tone: 'friendly' | 'formal' = 'friendly'): string {
   const pack = PACKS[language];
   const values: Record<string, string | undefined> = {
     ...order,
+    greeting: pack.greeting[tone],
     day: reply.day && dayName(reply.day, pack, today),
     slot: reply.slot && pack.slots[reply.slot],
     line1: reply.line1,
@@ -33,7 +34,8 @@ export function render(reply: Reply, language: Language, order: { brand: string;
     pincode: reply.pincode,
     note: reply.note,
   };
-  const text = pack.templates[reply.key].replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '');
+  const template = (tone === 'formal' && pack.formal[reply.key]) || pack.templates[reply.key];
+  const text = template.replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '');
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 

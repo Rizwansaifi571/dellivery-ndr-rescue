@@ -52,6 +52,7 @@ describe('language', () => {
   it.each([
     ['STOP', 'hi', null], ['ok', 'ta', null], ['400021', 'hi', null], ['yes', 'hinglish', null], ['kal shaam ko', 'en', 'hinglish'], ['naalaikku kaalai vaanga', 'en', 'ta'],
     ['कल', 'en', 'hi'], ['நாளை', 'en', 'ta'], ['please come tomorrow', 'ta', 'en'],
+    ['Let us do it on the day before New Year', 'en', 'en'], ['can you come earlier than that', 'en', 'en'], ['do din baad', 'en', 'hinglish'],
   ] as const)('%s in a %s chat', (text, current, expected) => expect(detectLanguage(text, current)).toBe(expected));
   it('an address in Latin letters does not change the language', () => {
     expect(understand('12 Palm Street, near Church, 400021', { asked: 'line1', language: 'ta' }, TODAY).language).toBeNull();

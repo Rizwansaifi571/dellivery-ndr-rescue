@@ -8,6 +8,10 @@ export const REASONS: Record<string, string> = {
   COD_NOT_READY: 'Cash not ready',
 };
 export const LANGUAGE_NAMES: Record<string, string> = { en: 'English', hinglish: 'Hinglish', hi: 'Hindi', ta: 'Tamil' };
+export const TONES: Record<string, [name: string, example: string]> = {
+  friendly: ['Friendly', '"Hi! ..." and "Confirmed! We will deliver tomorrow."'],
+  formal: ['Formal', '"Dear customer, ..." and "Your delivery is confirmed for tomorrow."'],
+};
 export const SOURCE_NAMES = { pilot: 'Pilot', demo: 'Demo', test_hook: 'Test hook', simulated: 'Simulated' } as const;
 
 export const STATUSES = {

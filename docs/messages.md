@@ -310,6 +310,13 @@ Generated from `src/agent/templates/` with example values by `npm test -- agent-
 - **hi:** मैं यह चैट हमारी टीम के एक व्यक्ति को दे रहा हूँ। वे यहीं जवाब देंगे।
 - **ta:** இந்த உரையாடலை எங்கள் குழுவில் ஒருவரிடம் ஒப்படைக்கிறேன். அவர்கள் இங்கேயே பதில் அளிப்பார்கள்.
 
+## not_allowed
+
+- **en:** I cannot arrange that in this chat, so I am passing it to a person from our team. They will reply here.
+- **hinglish:** Yeh main is chat mein nahi kar sakta, isliye hamari team ke ek vyakti ko de raha hoon. Woh yahin reply karenge.
+- **hi:** यह मैं इस चैट में नहीं कर सकता, इसलिए इसे हमारी टीम के एक व्यक्ति को दे रहा हूँ। वे यहीं जवाब देंगे।
+- **ta:** இதை இந்த உரையாடலில் என்னால் செய்ய முடியாது, எனவே எங்கள் குழுவில் ஒருவரிடம் ஒப்படைக்கிறேன். அவர்கள் இங்கேயே பதில் அளிப்பார்கள்.
+
 ## already_received
 
 - **en:** Thank you for telling me. A person from our team will check this. Until then we will not plan a new delivery.

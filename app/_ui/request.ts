@@ -31,6 +31,7 @@ const MESSAGES: Record<string, string> = {
   wrong_password: 'That password is not right.',
   demo_is_off: 'Demo access is switched off.',
   demo_may_not_change: 'Demo access can change only demo and simulated chats.',
+  demo_may_not_edit_brands: 'Demo access can only look at brand settings.',
   not_taken_over: 'Take over the chat first.',
   opted_out: 'The customer opted out. We may not write to them or change this delivery.',
   closed: 'A newer chat has replaced this one.',

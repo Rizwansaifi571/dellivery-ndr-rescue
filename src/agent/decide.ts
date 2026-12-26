@@ -1,6 +1,6 @@
 import { type Cutoffs, type DeliverySlot, availableSlots, checkSlot } from '../rules/dates';
 import { SLOTS } from '../tms/types';
-import { type Decision, buildBody, sameOutcome } from '../writeback/decision';
+import { type Action, type Decision, buildBody, sameOutcome } from '../writeback/decision';
 import type { WriteResult } from '../writeback/service';
 import { cityForPincode } from './address';
 import { joinNotes } from './notes';
@@ -15,6 +15,8 @@ export interface Env {
   reason: string;
   /** Result of the pincode check, if this message contained a pincode. */
   pincodeProblem?: 'NOT_SIX_DIGITS' | 'NOT_SERVICEABLE' | null;
+  /** What the brand lets the agent do. Everything if missing. STOP is never part of it. */
+  allowed?: readonly Action[];
 }
 
 /** What happens next: a new state, some replies, and at most one decision to write to the TMS. */
@@ -152,9 +154,16 @@ function remember(facts: Facts, before: AgentState, env: Env): { state: AgentSta
   return { state, changed };
 }
 
-/** Asks for the first thing that is missing, or sums up and asks for a yes. One subject at a time. */
+/**
+ * Asks for the first thing that is missing, or sums up and asks for a yes. One subject at a time.
+ * Every write except STOP needs a summary from here, so this is the one place that enforces what a brand allows.
+ */
 export function nextQuestion(before: AgentState, env: Env): Turn {
   const state = { ...before, pending: null as Decision | null };
+  const wish = firstWish(state);
+  if (wish && !mayDo(env, wish)) {
+    return { state: { ...clearWish(state, wish), asked: mayDo(env, 'reattempt') ? 'slot' : null }, replies: [{ key: 'not_allowed' }], needsHuman: true };
+  }
   const ask = (asked: AgentState['asked'], ...replies: Reply[]): Turn => ({ state: { ...state, asked }, replies });
   const confirm = (pending: Decision, ...replies: Reply[]): Turn => ({ state: { ...state, pending, asked: 'confirm' }, replies });
 
@@ -173,7 +182,7 @@ export function nextQuestion(before: AgentState, env: Env): Turn {
   if (state.returnIt) return confirm({ action: 'rto', reason: 'Customer does not want the order' }, { key: 'confirm_rto' });
 
   if (state.day || state.slot || state.anytime) return askAboutSlot(state, env);
-  if (env.reason === 'ADDRESS_ISSUE' && !state.lastDone) return ask('line1', { key: 'ask_line1' });
+  if (env.reason === 'ADDRESS_ISSUE' && !state.lastDone && mayDo(env, 'address')) return ask('line1', { key: 'ask_line1' });
   return ask('slot', { key: 'ask_day_slot' });
 }
 
@@ -238,10 +247,10 @@ export function afterWrite(decision: Decision, result: WriteResult, before: Agen
       const state = { ...before, day: null, slot: null, pending: null, asked: 'slot' as const };
       return { state, replies: [{ key: 'rejected' }, { key: 'ask_day_slot' }] };
     }
-    return { state: { ...clearWish(before, decision), pending: null }, replies: [{ key: 'rejected' }, { key: 'handover' }], needsHuman: true };
+    return { state: { ...clearWish(before, decision.action), pending: null }, replies: [{ key: 'rejected' }, { key: 'handover' }], needsHuman: true };
   }
 
-  const state: AgentState = { ...clearWish(before, decision), pending: null, asked: null, unsettled: null };
+  const state: AgentState = { ...clearWish(before, decision.action), pending: null, asked: null, unsettled: null };
   if (result.status === 'unknown') return { state: { ...state, unsettled: decision }, replies: [{ key: 'saved' }] };
 
   state.lastDone = decision.action;
@@ -261,12 +270,12 @@ export function afterWrite(decision: Decision, result: WriteResult, before: Agen
     const next = nextQuestion(state, env);
     return { ...next, replies: [done, ...next.replies] };
   }
-  if (state.booked) return { state, replies: [done] };
+  if (state.booked || !mayDo(env, 'reattempt')) return { state, replies: [done] };
   return { state: { ...state, asked: 'offer_slot' }, replies: [done, { key: 'offer_slot' }] };
 }
 
-function clearWish(state: AgentState, decision: Decision): AgentState {
-  switch (decision.action) {
+function clearWish(state: AgentState, action: Action): AgentState {
+  switch (action) {
     case 'reattempt': return { ...state, day: null, slot: null, anytime: false, notDay: null, notSlot: null };
     case 'address': return { ...state, address: { active: false } };
     case 'prepaid': return { ...state, prepaid: false };
@@ -275,6 +284,10 @@ function clearWish(state: AgentState, decision: Decision): AgentState {
   }
 }
 
-const hasOpenWish = (s: AgentState) => Boolean(s.address.active || s.prepaid || s.returnIt || s.day || s.slot || s.anytime);
+/** What the customer wants, in the order in which we handle it. */
+const firstWish = (s: AgentState): Action | null =>
+  s.address.active ? 'address' : s.prepaid ? 'prepaid' : s.returnIt ? 'rto' : s.day || s.slot || s.anytime ? 'reattempt' : null;
+const hasOpenWish = (s: AgentState) => firstWish(s) !== null;
+const mayDo = (env: Env, action: Action) => !env.allowed || env.allowed.includes(action);
 
 const sameDecision = (a: Decision, b: Decision | null) => b !== null && sameOutcome({ action: a.action, body: buildBody(a) }, { action: b.action, body: buildBody(b) });

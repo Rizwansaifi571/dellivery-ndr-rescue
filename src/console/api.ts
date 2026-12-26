@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { listBrands, saveBrand, settingsSchema } from '../brands';
 import type { Context } from '../context';
 import { isId, problem, readJson, safely } from '../http';
 import { allow } from '../limits';
@@ -63,4 +64,18 @@ export const act = (ctx: Context, request: Request, id: string) =>
     const result = isId(id) ? await performAction(ctx, session, id, action.data) : null;
     if (!result) return problem(404, 'unknown_conversation');
     return result.ok ? Response.json(result) : problem(result.error === 'demo_may_not_change' ? 403 : 409, result.error, { suggestion: result.suggestion ?? null });
+  });
+
+/** Demo visitors may look at brand settings but never change them, because a setting affects every later chat of the brand. */
+const brandsFor = async (ctx: Context, session: Session) => Response.json({ brands: await listBrands(ctx.db), mayEdit: !session.demo });
+
+export const readBrands = (ctx: Context, request: Request) => withSession(ctx, request, 'console brands', (session) => brandsFor(ctx, session));
+
+export const writeBrand = (ctx: Context, request: Request) =>
+  withSession(ctx, request, 'console brand change', async (session) => {
+    if (session.demo) return problem(403, 'demo_may_not_edit_brands');
+    const body = settingsSchema.extend({ brand: z.string().min(1).max(100) }).safeParse(await readJson(request));
+    if (!body.success) return problem(400, 'bad_input');
+    const { brand, ...settings } = body.data;
+    return (await saveBrand(ctx, session, brand, settings)) ? brandsFor(ctx, session) : problem(404, 'unknown_brand');
   });
