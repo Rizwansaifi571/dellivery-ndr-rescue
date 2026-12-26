@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DemoView } from '@/src/demo';
+import { Call } from '@/app/_ui/Call';
 import { Chat } from '@/app/_ui/Chat';
 import { Icon } from '@/app/_ui/Icon';
 import { Shipment } from '@/app/_ui/Shipment';
@@ -13,25 +14,29 @@ import styles from './DemoScreen.module.css';
 export function DemoScreen({ id }: { id: string }) {
   const [demo, setDemo] = useState<DemoView | null>(null);
   const [tab, setTab] = useState<'chat' | 'behind'>('chat');
+  const [calling, setCalling] = useState(false);
+  const startCall = () => { setCalling(true); setTab('chat'); };
   return (
     <main className={styles.page}>
       <nav className={styles.bar} aria-label="Demo">
         <Link href="/demo"><Icon name="back" /> New demo</Link>
         <div className={styles.tabs}>
-          <button type="button" className="button" aria-pressed={tab === 'chat'} onClick={() => setTab('chat')}>Chat</button>
+          <button type="button" className="button" aria-pressed={tab === 'chat'} onClick={() => setTab('chat')}>{calling ? 'Call' : 'Chat'}</button>
           <button type="button" className="button" aria-pressed={tab === 'behind'} onClick={() => setTab('behind')}>Behind the scenes</button>
         </div>
         <Link prefetch={false} href={`/console/${id}`} className={styles.console}>Open in the ops console <Icon name="next" /></Link>
       </nav>
-      <div className={styles.chat} data-shown={tab === 'chat'}><Chat<DemoView> id={id} readUrl={`/api/demo/${id}`} onData={setDemo} /></div>
+      {calling && <div className={styles.chat} data-shown={tab === 'chat'}><Call id={id} close={() => setCalling(false)} /></div>}
+      {/* Stays in the page during a call, because it also loads the panel on the right. */}
+      <div className={styles.chat} data-shown={tab === 'chat'} hidden={calling}><Chat<DemoView> id={id} readUrl={`/api/demo/${id}`} onData={setDemo} /></div>
       <aside className={styles.panel} data-shown={tab === 'behind'} aria-label="Behind the scenes">
-        {demo ? <Panel id={id} demo={demo} /> : <p className={styles.muted}>Loading the shipment…</p>}
+        {demo ? <Panel id={id} demo={demo} startCall={calling ? null : startCall} /> : <p className={styles.muted}>Loading the shipment…</p>}
       </aside>
     </main>
   );
 }
 
-function Panel({ id, demo }: { id: string; demo: DemoView }) {
+function Panel({ id, demo, startCall }: { id: string; demo: DemoView; startCall: (() => void) | null }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const step = useCallback(async (name: 'reminder' | 'handover' | 'refresh') => {
@@ -66,9 +71,11 @@ function Panel({ id, demo }: { id: string; demo: DemoView }) {
         <p className={styles.muted}>The agent waits 30 minutes, reminds you once, waits again and then calls a person. Skip the waiting here:</p>
         <div className={styles.steps}>
           <button type="button" className="button" disabled={busy || demo.canSkip !== 'reminder'} onClick={() => step('reminder')}>No reply: send the reminder now</button>
-          <button type="button" className="button" disabled={busy || demo.canSkip !== 'handover'} onClick={() => step('handover')}>Still no reply</button>
+          <button type="button" className="button" disabled={busy || !startCall || demo.canSkip !== 'handover'} onClick={() => step('handover')}>Still no reply</button>
+          <button type="button" className="button" disabled={!startCall || !demo.canCall} onClick={startCall ?? undefined}><Icon name="phone" /> Call the customer</button>
         </div>
-        {!demo.canSkip && <p className={styles.muted}>{demo.withPerson ? 'A person has this chat now.' : 'Not possible any more: you have answered, or a person was called.'}</p>}
+        <p className={styles.muted}>The call rings in this page. It stands in for a phone provider, and is possible after the reminder.</p>
+        {!demo.canSkip && !demo.canCall && <p className={styles.muted}>{demo.withPerson ? 'A person has this chat now.' : 'Not possible any more: you have answered, or a person was called.'}</p>}
       </section>
       {problem && <p className="notice bad" role="alert">{problem}</p>}
       <section>

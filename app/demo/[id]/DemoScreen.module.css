@@ -1,6 +1,7 @@
 .page { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.1fr) minmax(0, 1fr); height: 100dvh; }
 .bar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--line); background: var(--surface); }
 .bar a { display: inline-flex; align-items: center; gap: 0.2rem; }
+.chat[hidden] { display: none; }
 .tabs { display: none; }
 .tabs button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .chat { min-height: 0; border-right: 1px solid var(--line); }

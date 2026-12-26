@@ -88,7 +88,7 @@ describe('reading', () => {
     await say('tomorrow evening');
     await say('I want to talk to a person');
     const chat = await read();
-    expect(Object.keys(chat).sort()).toEqual(['brand', 'messages', 'quickReplies']);
+    expect(Object.keys(chat).sort()).toEqual(['brand', 'language', 'messages', 'quickReplies']);
     for (const m of chat.messages) expect(Object.keys(m).sort()).toEqual(['at', 'clientId', 'from', 'id', 'text']);
     const raw = JSON.stringify(chat);
     for (const secret of [...Object.values(FAKE_CUSTOMER), awb, w.tenant.apiKey, 'needs_human', 'agent_state', 'takeover', 'tenant']) expect(raw).not.toContain(secret);

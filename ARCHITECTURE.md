@@ -171,6 +171,19 @@ Edited at `/console/brands`, stored in `brand_settings`. A brand without a row u
   checks that the agent understands every button in all four languages.
 - At most 20 messages a minute per conversation and 1,000 characters per message.
 
+## The browser call (bonus)
+
+For a customer who did not answer the reminder. It is a page at `/call/{id}`, or the left side of a demo, that rings, reads the agent's sentences aloud and
+takes answers by voice, keypad or text. **It stands in for a phone provider: no phone rings and no number is dialled.** The page and the timeline say so.
+
+- **One brain.** Every answer becomes text for the same `/api/chat` route. So the agent, the lease, the summary, the clear yes, STOP and the exactly-once write
+  are the same code. `src/call.ts` adds only the steps ring, answer, miss and end, as events in the timeline.
+- **It never ends in silence.** A call that is missed or ends without a result goes to a person. If the browser is just closed, the wait after the reminder does that.
+- **Keypad.** 1 to 3 choose what the chat shows as buttons, 0 calls a person, 9 sends STOP. When a pincode is wanted, the keys type digits.
+- **Voice comes from the browser.** Without a Hindi or Tamil voice on the device, the page says so and shows the text in large letters. Speech input needs
+  Chrome, Edge or Safari, and starts only with a button. Such a browser may send the sound to its own maker to turn it into text; we only get the text.
+- A real provider would replace the page: its webhook would call the same steps and `receiveMessage()`.
+
 ## The ops console and human takeover
 
 ```mermaid

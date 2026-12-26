@@ -19,6 +19,8 @@ const WHY_A_PERSON: Record<string, string> = {
   wrong_person: 'Wrong person reached',
   already_received: 'Customer says the parcel already arrived',
   note_late: 'New delivery note after the booking. Please tell the courier',
+  call_missed: 'The call was not answered',
+  call_ended: 'The call ended without a result',
   handover: 'Customer asked for a person, or was not understood',
   not_allowed: 'Customer wants something that this brand leaves to a person',
   no_slots: 'No slot can be booked',
@@ -66,6 +68,10 @@ function describeOurs(type: string, d: Record<string, any>, usdInr: number): Wor
       return { text: d.helped ? 'AI helped to read an unclear message' : 'AI was asked, but was not sure either', detail: `${d.helped ? `Read as: ${wordsFor(d.intent)}. ` : ''}${cost}` };
     }
     case 'reminder_sent': return { text: 'Agent sent the one reminder', detail: null };
+    case 'call_started': return { text: 'Browser call started, ringing', detail: 'Stands in for a phone provider. No phone was dialled' };
+    case 'call_answered': return { text: 'Customer took the browser call', detail: null };
+    case 'call_missed': return { text: 'Browser call not answered', detail: null };
+    case 'call_ended': return { text: 'Browser call ended', detail: null };
     case 'needs_human': return { text: 'Needs a person', detail: WHY_A_PERSON[d.reason] ?? wordsFor(String(d.reason ?? '')) };
     case 'human_took_over': return { text: `${by} took over the chat`, detail: 'The agent is silent now' };
     case 'human_handed_back': return { text: `${by} handed the chat back to the agent`, detail: null };

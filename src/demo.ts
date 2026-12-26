@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LANGUAGES } from './agent/language';
 import { type Source, startConversation, withLease } from './agent/service';
+import { mayRing } from './call';
 import { type ChatView, afterId, getChat } from './chat-api';
 import { refreshFromTms } from './console/actions';
 import { REASONS, slotText } from './console/labels';
@@ -73,19 +74,22 @@ export interface DemoView extends ChatView {
   /** Which wait can be skipped now. */
   canSkip: 'reminder' | 'handover' | null;
   withPerson: boolean;
+  /** The reminder was not answered, so the browser call can start. */
+  canCall: boolean;
 }
 
 /** The chat plus the live panel beside it. Works only for demo chats, whose data is invented. */
 export async function readDemo(ctx: Context, request: Request, id: string): Promise<Response> {
   const demo = await findDemo(ctx, id);
   if (!demo) return problem(404, 'unknown_demo');
-  const [chat, timeline] = await Promise.all([getChat(ctx, id, afterId(request)), shipmentTimeline(ctx.db, demo.tenant_id, demo.awb, ctx.config.costs.usdInr)]);
+  const [chat, timeline, canCall] = await Promise.all([getChat(ctx, id, afterId(request)), shipmentTimeline(ctx.db, demo.tenant_id, demo.awb, ctx.config.costs.usdInr), mayRing(ctx.db, id)]);
   const s = demo.shipment;
   const view: DemoView = {
     ...chat!, awb: demo.awb, timeline,
     shipment: s && { status: s.status, paymentMode: s.payment_mode, nextAttempt: s.next_attempt ? slotText(s.next_attempt) : null, optedOut: s.opted_out, readAt: new Date(s.read_at).toISOString() },
     canSkip: demo.reminder_due_at ? (demo.reminder_sent_at ? 'handover' : 'reminder') : null,
     withPerson: demo.human_takeover,
+    canCall,
   };
   return Response.json(view);
 }

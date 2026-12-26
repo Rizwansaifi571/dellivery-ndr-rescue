@@ -24,6 +24,8 @@ const MESSAGES: Record<string, string> = {
   busy: 'The agent is answering right now. Try again in a moment.',
   login_needed: 'Your session has ended. Please log in again.',
   too_many_messages: 'Too many messages in one minute. Please wait a little.',
+  call_not_possible: 'This call is not possible now. A call is only for a customer who did not answer the reminder.',
+  too_many_calls: 'Too many calls this hour. Please try again later.',
   too_many_demos: 'Many demos were started this hour. Please try again later, or look at the console.',
   too_many_syncs: 'Synced often enough this hour. The scheduler does it every 15 minutes anyway.',
   sync_is_running: 'A sync is already running.',

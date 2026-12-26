@@ -21,6 +21,7 @@ export interface ChatMessage {
 }
 export interface ChatView {
   brand: string;
+  language: Language;
   messages: ChatMessage[];
   quickReplies: string[];
 }
@@ -46,6 +47,7 @@ export async function getChat(ctx: Context, id: string, after = 0): Promise<Chat
   );
   return {
     brand: chat.brand,
+    language: chat.language,
     messages: messages.map((m) => ({ id: m.id, from: FROM[m.sender as keyof typeof FROM], text: m.body, at: m.created_at.toISOString(), clientId: m.client_id })),
     quickReplies: chat.silent || !chat.agent_was_last ? []
       : quickReplies(chat.agent_state, chat.language as Language, { now: ctx.now(), cutoffs: ctx.config.cutoffs, opening: chat.opening }),
