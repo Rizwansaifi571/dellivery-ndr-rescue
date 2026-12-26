@@ -47,14 +47,14 @@ export async function startSimulation(ctx: Context, request: Request): Promise<R
 async function createChat(ctx: Context, wish: { reason: string; language: string; name: string }, from: { source: Source; ref?: string }): Promise<string> {
   const tenant = await tenantForKey(ctx, ctx.config.tms.apiKey!, { name: 'pilot', poll: true });
   const client = createTmsClient(ctx, tenant);
-  const deadline = Date.now() + ctx.config.tms.deadlineMs;
+  const deadline = Date.now() + 80_000; // longer than the one-minute window of the rate limiter, so a full minute is waited out
   let awb: string | undefined;
   for (let attempt = 0; !awb; attempt++) {
     try {
-      ({ awb } = await client.createSandboxNdr({ reason_code: wish.reason, language: wish.language, customer_name: wish.name }));
+      ({ awb } = await client.createSandboxNdr({ reason_code: wish.reason, language: wish.language, customer_name: wish.name }, { deadline }));
     } catch (error) {
       // The sandbox fails now and then. An extra test shipment does no harm, so just try again.
-      if (attempt === 3) throw error;
+      if (attempt === 3 || Date.now() >= deadline) throw error;
       await sleep(backoffMs(attempt, ctx.config.tms.retryBaseMs));
     }
   }

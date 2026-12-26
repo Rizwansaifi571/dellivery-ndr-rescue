@@ -85,7 +85,7 @@ function messageId(ref: string, line: number): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
-async function play([name, reason, language, ...says]: Chat, number: number): Promise<void> {
+async function play([name, reason, language, ...says]: Chat, number: number): Promise<boolean> {
   const ref = `${BATCH}-${String(number).padStart(2, '0')}`;
   const { conversation_id: id, existed } = await post('/api/simulate', { ref, reason, language, name }, { Authorization: `Bearer ${SECRET}` });
   for (const [line, text] of says.entries()) {
@@ -93,15 +93,18 @@ async function play([name, reason, language, ...says]: Chat, number: number): Pr
     else await post(`/api/chat/${id}`, { client_id: messageId(ref, line), text });
   }
   console.log(`${existed ? 'again' : 'ok   '} ${ref} ${language.padEnd(8)} ${reason}`);
+  return existed;
 }
 
 const queue = [...chats.entries()];
 let failed = 0;
-// Two at a time. More would only wait for the TMS rate limit.
+// Two at a time, and one new chat per worker every 25 seconds. That leaves room in the rate limit for people who use the app.
 await Promise.all([1, 2].map(async () => {
   for (let next = queue.shift(); next; next = queue.shift()) {
     const [i, chat] = next;
-    await play(chat, i + 1).catch((error) => { failed++; console.log(`FAIL  ${BATCH}-${i + 1} ${(error as Error).message}`); });
+    const started = Date.now();
+    const existed = await play(chat, i + 1).catch((error) => { failed++; console.log(`FAIL  ${BATCH}-${i + 1} ${(error as Error).message}`); return false; });
+    if (!existed && queue.length) await sleep(25_000 - (Date.now() - started));
   }
 }));
 console.log(`${chats.length - failed} of ${chats.length} chats are in place. ${failed ? 'Run the same command again to finish the rest.' : ''}`);

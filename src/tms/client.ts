@@ -153,8 +153,8 @@ export function createTmsClient(ctx: Context, tenant: TmsTenant) {
       send({ method: 'POST', path: '/v1/webhooks', route: '/v1/webhooks', body: JSON.stringify({ url }), schema: z.looseObject({}) }),
 
     /** Sandbox only: creates a fresh NDR for tests. */
-    createSandboxNdr: (input: { reason_code: string; language: string | null; customer_name: string }): Promise<{ awb: string }> =>
-      send({ method: 'POST', path: '/v1/sandbox/ndr', route: '/v1/sandbox/ndr', body: JSON.stringify(input), schema: ndrSchema.pick({ awb: true }) }),
+    createSandboxNdr: (input: { reason_code: string; language: string | null; customer_name: string }, options: CallOptions = {}): Promise<{ awb: string }> =>
+      send({ ...options, method: 'POST', path: '/v1/sandbox/ndr', route: '/v1/sandbox/ndr', body: JSON.stringify(input), schema: ndrSchema.pick({ awb: true }) }),
   };
 }
 
