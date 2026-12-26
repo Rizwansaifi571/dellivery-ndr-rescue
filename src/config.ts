@@ -10,6 +10,8 @@ const schema = z.object({
   CRON_SECRET: z.string().min(16).optional(),
   REMINDER_DELAY_MINUTES: z.coerce.number().positive().default(30),
   OUTREACH_PER_TICK: z.coerce.number().int().min(0).default(10),
+  // All chats the agent may ever open by itself. A small default, so that a new installation never contacts a whole list by accident.
+  OUTREACH_TOTAL: z.coerce.number().int().min(0).default(10),
   // Optional second opinion for messages the rules do not understand. Without a key it is off.
   LLM_ORDER: z.string().default('gemini,groq').transform((s) => s.split(',').map((p) => p.trim())).pipe(z.array(z.enum(['gemini', 'groq']))),
   GEMINI_API_KEY: z.string().optional(),
@@ -46,6 +48,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     evalHooksEnabled: e.EVAL_HOOKS_ENABLED,
     reminderDelayMs: e.REMINDER_DELAY_MINUTES * 60_000,
     outreachPerTick: e.OUTREACH_PER_TICK,
+    outreachTotal: e.OUTREACH_TOTAL,
     console: { password: e.CONSOLE_PASSWORD, demoAccess: e.DEMO_ACCESS },
     demosPerHour: e.DEMOS_PER_HOUR,
     costs: { messagingRs: e.MESSAGING_COST_RS, usdInr: e.USD_INR },

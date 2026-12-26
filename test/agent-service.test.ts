@@ -224,6 +224,22 @@ describe('outreach', () => {
     expect(await openOnes()).toHaveLength(3);
   });
 
+  it('stops for good at the total, also with two ticks at the same moment', async () => {
+    for (const id of ['A', 'B', 'C', 'D', 'E']) await lookupNdr(ctx, w.tenant, w.tms.add(`${awb}${id}`));
+    const [before] = await db.query(`select count(*)::int as n from conversations where source = 'pilot'`);
+    const tick = () => runOutreach(w.instance({ config: { ...ctx.config, outreachPerTick: 2, outreachTotal: before!.n + 3 } }), Date.now() + 10_000);
+
+    await Promise.all([tick(), tick()]);
+    await tick();
+    expect(await openOnes()).toHaveLength(3);
+
+    // Closed chats still count, and the TMS is not even asked any more.
+    await db.query('update conversations set closed_at = now() where tenant_id = $1', [w.tenant.id]);
+    const requests = w.tms.requests.length;
+    expect(await tick()).toBe(0);
+    expect(w.tms.requests).toHaveLength(requests);
+  });
+
   it.each([['2026-12-29T07:59:00+05:30', 0], ['2026-12-29T08:00:00+05:30', 1], ['2026-12-29T20:59:00+05:30', 1], ['2026-12-29T21:00:00+05:30', 0]])('at %s starts %i', async (time, expected) => {
     await lookupNdr(ctx, w.tenant, awb);
     w.clock.now = new Date(time);

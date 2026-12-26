@@ -42,7 +42,8 @@ local work can never touch the live database.
 | `CONSOLE_PASSWORD` | A new random password for the desk. `node -e "console.log(require('crypto').randomBytes(15).toString('base64url'))"` |
 | `DEMO_ACCESS` | `true` lets visitors enter the console without a password. They can change only demo and simulated chats. Leave it out for real customers |
 | `GEMINI_API_KEY`, `GROQ_API_KEY` | Optional. Without them the agent runs on rules only |
-| `OUTREACH_PER_TICK` | Optional, default 10. `0` stops the agent from opening new chats. The live app uses `0` for now |
+| `OUTREACH_PER_TICK` | Optional, default 10. `0` stops the agent from opening new chats. The live app uses `2` |
+| `OUTREACH_TOTAL` | Optional, default 10. All chats the agent may ever open by itself. After that it stops for good, until you raise the number. The live app uses `10` |
 
 4. Deploy, then open `https://YOUR-APP.vercel.app/api/health`. It should show `{"ok":true}`. If it shows 503, check
    `DATABASE_URL` and step 2.

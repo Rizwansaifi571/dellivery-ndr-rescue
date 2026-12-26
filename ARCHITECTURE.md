@@ -141,7 +141,11 @@ sent in the TMS `note` field of a confirmed re-attempt. A note never triggers a 
 so it cannot cause a second booking ([docs/tms-findings.md](docs/tms-findings.md)).
 
 **Reminders and outreach** run in the tick. One reminder after 30 minutes without an answer, then a person after 30 more. Outreach opens
-at most 10 chats per tick, 08:00 to 21:00 IST, for our own tenant only.
+at most `OUTREACH_PER_TICK` chats per tick (2 on live), 08:00 to 21:00 IST, for our own tenant only, and stops for good after `OUTREACH_TOTAL` chats (10 on
+live). Counting and opening run under one lease, so two ticks at the same moment cannot go over the total.
+
+**No real customer is ever contacted.** The shipments are sandbox data, and our messages appear only in our own web chat. No SMS, WhatsApp
+message, email or phone call leaves the app. A real rollout would send the chat link through a messaging provider.
 
 Scores: [docs/eval-results.md](docs/eval-results.md).
 
