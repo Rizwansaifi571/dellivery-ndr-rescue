@@ -8,14 +8,16 @@ nothing about Next.js. The route handlers in `app/api/` only check the request a
 ```mermaid
 flowchart LR
   customer[Customer web chat<br/>next step] --> api
-  tests[Eval test hooks<br/>next step] --> api
+  tests[Eval test hooks] --> api
   sched[External scheduler<br/>every 15 min, 08:00-21:00 IST] -->|POST + secret| tick
   vcron[Vercel cron<br/>once a day] -->|GET + secret| tick
   tms[(Dellivery TMS)] -->|webhook, only a hint| hook
 
   subgraph Vercel
-    api[Conversation agent<br/>rules first, next step] --> wb
+    api[Conversation agent<br/>rules first] --> wb
+    api -. only if unsure .-> llm[Gemini or Groq<br/>optional]
     tick["/api/jobs/tick"] --> wb[Write-back service]
+    tick -->|reminders, outreach| api
     tick --> imp[NDR import]
     hook["/api/webhooks/tms"] --> imp
     wb --> client[TMS client<br/>retries, rate limit]
@@ -31,12 +33,13 @@ flowchart LR
 
 | Part | Where | Job |
 |---|---|---|
-| Routes | `app/api/` | Health, tick, webhook, eval hooks (placeholder) |
+| Routes | `app/api/` | Health, tick, webhook, eval hooks |
+| Agent | `src/agent/` | Understands a message, decides, answers. See below |
 | Write-back | `src/writeback/` | Gets each customer decision into the TMS exactly once |
 | TMS client | `src/tms/` | Typed calls, errors, retries for reads, shared rate limiter |
 | Rules | `src/rules/` | Dates, slots and pincodes. No side effects |
 | Import | `src/ndr/` | Sweep of open NDRs, single lookups, webhook parsing |
-| Jobs | `src/jobs/` | The tick: settle writes, reminders, sweep |
+| Jobs | `src/jobs/` | The tick: settle writes, reminders, sweep, outreach |
 | Database | `src/db/` | Connection, migrations, leases |
 | Logger | `src/logger.ts` | Prints only fields on an allow list and masks the rest |
 
@@ -89,15 +92,48 @@ That one rule makes a crash at any point recoverable, and normal use, retries an
 | Only our own tenant is polled | Eval tests bring keys whose quota we must not use up | Other tenants are read on demand |
 | The webhook is only a hint | It drops events and is not signed | One extra read |
 
-## Agent principle (not built yet)
+## The conversation agent
 
-Free AI quotas are very small, so the agent is **rules first**:
+```mermaid
+flowchart LR
+  text[Customer message] --> lease[Lease: one message<br/>at a time] --> settle[Finish old<br/>unfinished writes]
+  settle --> understand["understand()<br/>word lists, dates, address"]
+  understand --> decide["decide()<br/>rules, next question"]
+  understand -. nothing recognised .-> llm[Optional LLM<br/>masked text, JSON] -.-> decide
+  decide -- clear yes to our summary, or STOP --> write["performDecision()"]
+  write --> after["afterWrite()<br/>confirmed, saved or rejected"]
+  decide -- anything else --> reply
+  after --> reply[Template in the<br/>customer's language]
+```
 
-- Our code handles STOP, yes/no, dates, slots, pincodes, addresses, prepaid, refusal, abuse, discount requests and off-topic
-  messages, in English, Hinglish, Hindi and Tamil.
-- Replies come from reviewed templates in each language, so a refund or discount can never be promised.
-- The AI is called only when the rules are unsure. It gets masked text and returns strict JSON, which our code validates.
-- If the AI is slow, over quota or down, the agent asks a clear question or hands over to a person. **It works with no AI at all.**
+| File in `src/agent/` | Job |
+|---|---|
+| `text.ts`, `words/` | One spelling for each word; one word list per language |
+| `when.ts`, `address.ts`, `language.ts` | Find a day and slot, address parts, and the language |
+| `understand.ts` | Turns a message into plain facts. Pure |
+| `decide.ts` | Turns facts and state into a new state, replies and at most one decision. Pure |
+| `state.ts` | What we remember: collected fields, the summary waiting for a yes, the open question |
+| `templates/` | Every sentence the agent can send. Listed in [docs/messages.md](docs/messages.md) |
+| `service.ts` | Loads, calls the above, writes to the TMS, saves |
+| `llm/` | Optional second opinion for messages the rules do not know |
+
+**Why a wrong write is hard to cause**
+
+- A write needs a clear yes to the exact summary we sent last. If a message changes anything, a new summary is sent instead.
+  So "haan but shaam ko" and "parso subah theek hai" never confirm the old slot.
+- STOP is the only write without a yes. Our own record is saved first, so it holds even if the TMS is down.
+- "Confirmed" is said only when `performDecision()` returns `confirmed`. Otherwise the customer reads that the choice is saved,
+  and hears the result with the next message.
+- The LLM can only name an intent, a day and a slot. "Yes" and "stop" do not exist in its answer format, so it can never cause a write.
+
+**The LLM is optional.** With no key the agent works the same. It is never called while we collect an address or when a text contains a
+long number. Names, numbers, emails and known address words are masked, because Google's free plan may use the text for training.
+Each provider gets one try of 4 seconds. After a quota error it is skipped for 10 minutes or longer. Tokens are stored in `llm_calls`.
+
+**Reminders and outreach** run in the tick. One reminder after 30 minutes without an answer, then a person after 30 more. Outreach opens
+at most 10 chats per tick, 08:00 to 21:00 IST, for our own tenant only.
+
+Scores: [docs/eval-results.md](docs/eval-results.md).
 
 ## Staying free
 
@@ -120,3 +156,7 @@ keep-alive pings and no constant queries. The health check must not be called by
   memory prevents a duplicate.
 - Before a first write we do not check whether someone else already made the same booking.
 - An opt-out covers one shipment. Sandbox NDRs all share one phone number, so blocking by phone would block every test.
+- The rules know common phrases, not every phrase. New wordings get a question, and after two misses a person.
+- The agent cannot see free-form instructions such as "leave it with my neighbour". It asks for a slot instead.
+- If a function dies in the middle of a message, that conversation waits up to 2 minutes for its lease to run out.
+- A change of the same shipment made outside our app is not noticed until we read the shipment again.

@@ -18,7 +18,7 @@ In `.env` on your computer, set `DATABASE_URL` to that string, then run:
 npm run db:migrate
 ```
 
-It should print `Postgres: applied 001_init.sql`. Run it again after every update that adds a file to `src/db/migrations/`,
+It should print `applied 001_init.sql, 002_agent.sql`, or only the files that are new to that database. Run it again after every update that adds a file to `src/db/migrations/`,
 **before** deploying. Clear `DATABASE_URL` afterwards if you want to go back to the local database.
 
 ## 3. App (Vercel)
@@ -35,6 +35,8 @@ It should print `Postgres: applied 001_init.sql`. Run it again after every updat
 | `TMS_WEBHOOK_SECRET` | Run the same command again for a different value |
 | `TMS_API_KEY` | Your TMS sandbox key |
 | `EVAL_HOOKS_ENABLED` | `true` for the hidden tests |
+| `GEMINI_API_KEY`, `GROQ_API_KEY` | Optional. Without them the agent runs on rules only |
+| `OUTREACH_PER_TICK` | Optional, default 10. `0` stops the agent from opening new chats |
 
 4. Deploy, then open `https://YOUR-APP.vercel.app/api/health`. It should show `{"ok":true}`. If it shows 503, check
    `DATABASE_URL` and step 2.
@@ -68,6 +70,7 @@ curl -X POST https://d2fx6o52qv8n2b.cloudfront.net/v1/webhooks \
 
 ## Check it afterwards
 
+- `npm run smoke:agent -- https://YOUR-APP.vercel.app` plays 10 chats and checks the TMS. It should end with `10/10`.
 - Vercel → Logs: a tick ends with `tick done`.
 - Neon → Tables: `ndrs` has rows after the first tick, about 2,000 after a full sweep.
 - Look at Neon's and Vercel's usage pages once a week. Do not point an uptime monitor at the app: it would keep the database awake.

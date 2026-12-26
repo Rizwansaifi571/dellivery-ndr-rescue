@@ -23,8 +23,11 @@ live walkthrough of this code, so prefer simple, readable code that is easy to e
 - Never hold a database transaction open during a TMS call. No session advisory locks; use `src/db/lease.ts`.
 - Log only through `src/logger.ts`. New log fields are masked until added to its allow list.
 - Do not add a new migration by editing an old one. Migrations run with `npm run db:migrate`, never on a request.
-- The agent will be rules-first and must work with no AI at all.
-- Before a commit: `npm run typecheck`, `npm test`, `npm run build`. After TMS changes also `npm run smoke:tms`.
+- The agent is rules-first and must work with no AI at all. `understand()` and `decide()` stay pure; only `src/agent/service.ts` does I/O.
+- A TMS write needs a clear yes to the last summary. STOP is the only exception.
+- New wording goes into `src/agent/words/`, never as a special case in code. First add a case to `test/agent-cases/`.
+- After changing a template run `npm test -- agent-rules -u`, which updates docs/messages.md.
+- Before a commit: `npm run typecheck`, `npm test`, `npm run build`, and after agent changes `npm run eval`. After TMS changes also `npm run smoke:tms`.
 - PGlite has one connection, so it cannot prove locking. Check concurrency changes with `TEST_DATABASE_URL` on a real Postgres.
 
 Verified facts: [docs/tms-findings.md](docs/tms-findings.md), [docs/data-findings.md](docs/data-findings.md),

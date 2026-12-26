@@ -3,10 +3,12 @@
 An agent that contacts customers after a failed delivery, fixes the problem in chat, and writes the result back to
 Dellivery's TMS. Runs free on Vercel Hobby and Neon Postgres.
 
-**Status:** the foundation is done (TMS client, safe write-back, NDR import, background job). The conversation agent and the
-ops console come next.
+**Status:** the TMS client, safe write-back, NDR import, background job, conversation agent and eval hooks are done. The web chat
+and the ops console come next.
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): how it works and why
+- [docs/messages.md](docs/messages.md): every message the agent can send, in four languages
+- [docs/eval-results.md](docs/eval-results.md): how well it understands customers
 - [docs/deploy.md](docs/deploy.md): putting it online
 - [docs/discovery.md](docs/discovery.md), [docs/tms-findings.md](docs/tms-findings.md), [docs/data-findings.md](docs/data-findings.md)
 
@@ -33,6 +35,14 @@ Stop the dev server before running `db:migrate` again: PGlite allows one process
 | `npm run typecheck` | TypeScript check |
 | `npm run build` / `npm start` | Production build, and running it |
 | `npm run db:migrate` | Applies new SQL migrations. Safe to repeat |
+| `npm run eval` | Plays the 300 samples and our own cases. Needs `data/raw/`, which is not in the repo. `-- own` needs no data |
+| `npm run smoke:agent -- URL` | Plays 10 chats over HTTP in four languages and checks the real sandbox |
 | `npm run smoke:tms` | Runs every write against the real sandbox, about 22 requests |
 
-To run the tests on a real Postgres, set `TEST_DATABASE_URL`. Each test file uses its own temporary schema.
+## Try the agent
+
+Set `EVAL_HOOKS_ENABLED=true` in `.env`, run `npm run build && npm start`, then `npm run smoke:agent -- http://localhost:3000`.
+
+The agent needs no AI key. `GEMINI_API_KEY` or `GROQ_API_KEY` add an optional second opinion for messages the rules do not know.
+
+To run the tests on a real Postgres, set `TEST_DATABASE_URL`. The database must use UTF-8. Each test file uses its own temporary schema.
