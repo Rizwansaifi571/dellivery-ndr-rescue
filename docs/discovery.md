@@ -23,7 +23,7 @@ return. Each return (RTO) costs the brand Rs 150-200 in two-way freight, and bra
 
 - **Today:** attempt fails → row in a spreadsheet → an agent calls, often too late → about 35% reached → most of the rest return.
 - **Pilot:** attempt fails → we pick up the NDR → chat opens in the customer's language → the agent collects one outcome,
-  checks it and confirms it back → outcome written to the TMS once and read back → the courier sees it on the next run.
+  checks it and confirms it back → outcome written to the TMS once and checked → the courier sees it on the next run.
 - **To the desk:** no reply after one reminder, abuse, opt-out, or anything the agent cannot settle.
 
 ## Success metrics (4 weeks)
@@ -66,7 +66,7 @@ prediction, other languages, and changes to the TMS. Voice calls only if time al
 
 | Risk | Mitigation |
 |---|---|
-| A write succeeds but its response is lost, and a retry books twice | Reuse the same idempotency key on retry, then read the shipment back |
+| A write succeeds but its response is lost, and a retry books twice | If the answer is missing or wrong, read the shipment first; send again only if needed, with the same key |
 | The webhook drops events | Poll as the source of truth; the webhook only makes it faster |
 | Backlogs strain 30 requests/min and the 30-minute target | One shared rate limiter, with live conversations ahead of polling |
 | Personal data reaches the AI provider | Mask phones, names and addresses before each call; extract the address in our own code |

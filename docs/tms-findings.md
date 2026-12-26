@@ -7,7 +7,9 @@ never above 24 in a minute. Scripts are in `scripts/probe/`; raw logs stay local
 
 1. **Create one random idempotency key per customer decision, save it before sending, and reuse it only for retries of that
    decision.** Never build the key from the AWB, the action or the body.
-2. **Do not trust a 200 on its own.** A reused key returns an old answer. Read the shipment back and compare.
+2. **Do not trust a 200 on its own.** A reused key returns an old answer. Compare the AWB and values in the answer with what we
+   asked for. If they match, no extra read is needed, which matters because everyone shares 30 requests/min. Read the shipment
+   back only when the answer is missing, a 5xx, or does not match.
 3. **Enforce the safety rules ourselves.** The TMS allows a re-attempt after RTO, a slot that has passed, repeat bookings,
    and a pincode that does not match the city.
 4. **Address and prepaid writes do not close the NDR or book a delivery.** Only a re-attempt or an RTO closes it.
@@ -66,7 +68,8 @@ All errors look like `{"error":{"code":"BAD_DATE","message":"..."}}`.
 - Maximum and default `per_page` is **50**. Larger values are silently cut to 50; 0 and negatives become 1.
 - A full read took 41 pages: 2,024 rows, 2,024 unique AWBs, **no duplicates**. At 24 requests/min that is about 1 min 45 s.
 - `next_page` is null on the last page. A page past the end returns 200 with no rows.
-- With no `status`, only open NDRs were counted. `?awb=` returns closed ones too. An unknown status returns no rows, not an error.
+- **List rows have no `status` field**, whatever the filter. Only `?awb=` lookups include it (`open` or `closed`).
+- With no `status` filter, only open NDRs were counted. `?awb=` returns closed ones too. An unknown status returns no rows, not an error.
 - Rows are not in time order. New NDRs were added at the **end**.
 - **Rows can be skipped.** Closing one NDR on page 1 moved the first row of page 2 onto page 1. A reader already past
   page 1 misses it until the next full poll.
@@ -106,7 +109,7 @@ Keys are shared across the whole account. Replays carry no marker in the body, a
 
 ## e. Confirming a write
 
-Read `GET /v1/shipments/{awb}` and compare:
+A write's own answer has the same fields as `GET /v1/shipments/{awb}`, so the same check works on both:
 
 | Write | Landed when |
 |---|---|
@@ -116,7 +119,7 @@ Read `GET /v1/shipments/{awb}` and compare:
 | rto | `status` is `RTO_CONFIRMED` |
 | opt-out | `opted_out` is true |
 
-After a lost response: retry with the **same key**, then read back. Do not use `next_attempt` alone, because it stays filled after an RTO.
+After a lost response: **read first**. If the write is not there, send it again with the **same key**, then check again. Do not use `next_attempt` alone, because it stays filled after an RTO.
 
 ## f. What is allowed when
 

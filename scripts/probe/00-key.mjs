@@ -6,4 +6,8 @@ const r = await call('create tenant', 'POST', '/v1/sandbox/tenants', { name: 'sa
 const field = Object.keys(r.json).find((k) => /key/i.test(k));
 console.log('status', r.status, 'fields', Object.keys(r.json), 'key field', field);
 for (const [k, v] of Object.entries(r.json)) if (k !== field) console.log(' ', k, JSON.stringify(v));
-fs.writeFileSync(new URL('../../.env', import.meta.url), `TMS_BASE_URL=https://d2fx6o52qv8n2b.cloudfront.net\nTMS_API_KEY=${r.json[field]}\n`);
+// Replace only the key line, so other settings in .env stay.
+const file = new URL('../../.env', import.meta.url);
+const old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+const rest = old.split(/\r?\n/).filter((line) => line && !line.startsWith('TMS_API_KEY='));
+fs.writeFileSync(file, [...rest, `TMS_API_KEY=${r.json[field]}`, ''].join('\n'));

@@ -14,6 +14,19 @@ live walkthrough of this code, so prefer simple, readable code that is easy to e
 - Calculate "today" in Asia/Kolkata, never from the system clock or UTC. In Git Bash on Windows,
   `TZ=Asia/Kolkata date` silently prints GMT, so use `Intl.DateTimeFormat` instead.
 
+## How this project works now
+
+- Next.js App Router on Vercel Hobby + Neon Postgres, both free. Design and reasons: [ARCHITECTURE.md](ARCHITECTURE.md).
+- Business logic lives in `src/` with no Next.js imports. Route handlers stay thin.
+- No state in memory, no background loops, no keep-alive: instances come and go, and Neon's free compute is limited.
+- All TMS writes go through `performDecision()` in `src/writeback/service.ts`. Never call `client.sendWrite()` directly.
+- Never hold a database transaction open during a TMS call. No session advisory locks; use `src/db/lease.ts`.
+- Log only through `src/logger.ts`. New log fields are masked until added to its allow list.
+- Do not add a new migration by editing an old one. Migrations run with `npm run db:migrate`, never on a request.
+- The agent will be rules-first and must work with no AI at all.
+- Before a commit: `npm run typecheck`, `npm test`, `npm run build`. After TMS changes also `npm run smoke:tms`.
+- PGlite has one connection, so it cannot prove locking. Check concurrency changes with `TEST_DATABASE_URL` on a real Postgres.
+
 Verified facts: [docs/tms-findings.md](docs/tms-findings.md), [docs/data-findings.md](docs/data-findings.md),
 [docs/discovery.md](docs/discovery.md). Read these before touching the TMS client or the agent.
 

@@ -24,7 +24,8 @@ None of the files contained text that tried to instruct the reader.
  "address":{"line1":"<house no>, <area>","city":"Mumbai","pincode":"400xxx"},"items":[{"sku":"SKU0000","name":"Kurta","qty":1}]}
 ```
 
-`attempted_at` is UTC. The file has no `status` and no `landmark`; the API adds `status`.
+`attempted_at` is UTC. The file has no `status` and no `landmark`; the API adds `status`, but only when you
+ask for one shipment with `?awb=`.
 
 | Reason code | Count | Courier remarks |
 |---|---|---|
