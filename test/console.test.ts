@@ -167,6 +167,7 @@ describe('decisions by a person', () => {
     const details = await getDetails(ctx, ASHA, id, null);
     expect(JSON.stringify(details)).toContain('Re-attempt: decided by Asha');
     expect(details).toMatchObject({ shipment: { status: 'REATTEMPT_SCHEDULED' } });
+    expect((details as { timeline: unknown[] }).timeline).toContainEqual(expect.objectContaining({ from: 'tms', text: 'Re-attempt scheduled', detail: 'Wed 30 Dec, evening' })); // without pressing Refresh
   });
 
   it.each([['2027-01-03', 'TOO_FAR'], ['2026-12-28', 'PAST_DATE'], ['2026-02-30', 'BAD_DATE']])('refuses the date %s', async (date, error) => {

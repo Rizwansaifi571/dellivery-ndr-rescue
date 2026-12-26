@@ -6,6 +6,7 @@ import type { AgentState } from '../agent/state';
 import type { Context } from '../context';
 import type { Queryable } from '../db/db';
 import { addEvent, saveShipment } from '../events';
+import { errorFields } from '../logger';
 import { isOptedOut } from '../opt-outs';
 import { type DeliverySlot, checkSlot, istNow } from '../rules/dates';
 import { getTenant } from '../tenants';
@@ -49,7 +50,7 @@ export async function performAction(ctx: Context, session: Session, id: string, 
   if (action.type === 'refresh') return refreshFromTms(ctx, first);
 
   const deadline = Date.now() + 20_000 + (action.type === 'decide' ? ctx.config.tms.deadlineMs : 0);
-  return withLease(ctx, conversationLease(id), deadline, async () => {
+  const result = await withLease(ctx, conversationLease(id), deadline, async () => {
     const chat = (await loadConversation(ctx.db, id))!; // read again: the agent may just have answered
     switch (action.type) {
       case 'take_over': return setTakeover(ctx, chat, true, session.name);
@@ -59,6 +60,11 @@ export async function performAction(ctx: Context, session: Session, id: string, 
       case 'decide': return (await whyNotNow(ctx, chat)) ?? decide(ctx, chat, action.decision, session.name);
     }
   });
+  if (action.type === 'decide' && result?.ok) {
+    // The answer to a write has no timeline, so read the shipment once. The decision stands even if this fails.
+    await refreshFromTms(ctx, first).catch((error) => ctx.log.warn('shipment read after a decision failed', { awb: first.awb, ...errorFields(error) }));
+  }
+  return result;
 }
 
 /** Writing to a customer or for a customer needs an active takeover, and never happens after an opt-out. */
