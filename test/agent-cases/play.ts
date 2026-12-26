@@ -75,7 +75,8 @@ export function compareTms(world: World, played: Played, want: Pick<AgentCase, '
   };
   check('writes', [...played.writes].sort().join('+') || 'none', [...want.do].sort().join('+') || 'none');
   check('date', shipment.next_attempt?.date, want.day === undefined ? undefined : addDays(istNow(now).date, want.day));
-  check('slot', shipment.next_attempt?.slot, want.slot);
+  const slot = shipment.next_attempt?.slot;
+  check('slot', slot, want.slot?.split('|').find((s) => s === slot) ?? want.slot);
   check('line1', shipment.address.line1, want.line1);
   check('landmark', shipment.address.landmark, want.landmark);
   check('pincode', shipment.address.pincode, want.pincode);
