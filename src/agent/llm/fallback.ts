@@ -1,8 +1,10 @@
 import type { Context } from '../../context';
+import { addEvent } from '../../events';
 import { errorFields } from '../../logger';
 import { addDays } from '../../rules/dates';
 import type { Ndr } from '../../tms/types';
 import type { AddressField } from '../address';
+import { takeNote } from '../notes';
 import { normalise } from '../text';
 import type { Facts, Intent } from '../understand';
 import { has } from '../words';
@@ -15,12 +17,14 @@ import { type LlmAnswer, activeProviders, llmAnswer } from './providers';
  */
 export async function readWithLlm(
   ctx: Context,
-  input: { conversationId: string; text: string; facts: Facts; asked: AddressField | null; customer: Ndr['customer']; address: Ndr['address']; today: string },
+  input: { about: { tenantId: number; awb: string; conversationId: string }; text: string; facts: Facts; asked: AddressField | null; customer: Ndr['customer']; address: Ndr['address']; today: string },
 ): Promise<Facts | null> {
   const providers = activeProviders(ctx.config);
   if (!providers.length || input.asked || looksLikeAddress(input.text)) return null; // addresses never leave our system
 
-  const message = maskForLlm(input.text, input.customer, input.address).slice(0, 500);
+  // Notes for the delivery person often name a neighbour, and the rules have already read them.
+  const message = maskForLlm(takeNote(input.text).rest, input.customer, input.address).slice(0, 500);
+  if (!/\p{L}/u.test(message)) return null;
   for (const provider of providers) {
     const [paused] = await ctx.db.query('select 1 from llm_pauses where provider = $1 and paused_until > $2', [provider.name, ctx.now()]);
     if (paused) continue;
@@ -30,22 +34,29 @@ export async function readWithLlm(
       ctx.log.info('llm call', { provider: provider.name, model: provider.model, ok, code: error, ms: Date.now() - started });
       return ctx.db.query(
         'insert into llm_calls (conversation_id, provider, model, input_tokens, output_tokens, ms, ok, error) values ($1, $2, $3, $4, $5, $6, $7, $8)',
-        [input.conversationId, provider.name, provider.model, usage?.inputTokens ?? null, usage?.outputTokens ?? null, Date.now() - started, ok, error],
+        [input.about.conversationId, provider.name, provider.model, usage?.inputTokens ?? null, usage?.outputTokens ?? null, Date.now() - started, ok, error],
       );
     };
     try {
-      const { url, init } = provider.request(message, provider.model, provider.key);
+      const { url, init } = provider.request(message, input.today, provider.model, provider.key);
       const response = await ctx.fetch(url, { ...init, signal: AbortSignal.timeout(ctx.config.llm.timeoutMs) });
       if (!response.ok) {
-        if (response.status === 429) await pause(ctx, provider.name, Number(response.headers.get('retry-after')));
+        const quota = response.status === 429;
+        const askedToWaitMs = (Number(response.headers.get('retry-after')) || 0) * 1000; // seconds for a limit per minute, hours for one per day
+        await pause(ctx, provider.name, askedToWaitMs || (quota ? ctx.config.llm.pauseMs : ctx.config.llm.downMs));
         await record(false, `HTTP_${response.status}`);
         continue;
       }
       const usage = provider.read(await response.json());
       const answer = llmAnswer.safeParse(parseJson(usage.text));
       await record(answer.success, answer.success ? null : 'BAD_JSON', usage);
-      if (answer.success) return toFacts(answer.data, input.facts, input.today);
+      if (!answer.success) continue;
+      const facts = toFacts(answer.data, input.facts, input.today);
+      const read = { intent: answer.data.intent, helped: facts !== null, provider: provider.name, inputTokens: usage.inputTokens ?? 0, outputTokens: usage.outputTokens ?? 0 };
+      await addEvent(ctx.db, { ...input.about, type: 'ai_read', detail: read });
+      return facts;
     } catch (error) {
+      await pause(ctx, provider.name, ctx.config.llm.downMs); // too slow or not reachable: do not let the next customer wait, too
       await record(false, String(errorFields(error).errorName));
     }
   }
@@ -54,7 +65,7 @@ export async function readWithLlm(
 
 const INTENT_FACTS: Record<LlmAnswer['intent'], Intent | null> = {
   reschedule: null, pay_online: 'prepaid', return_order: 'return', discount_or_refund: 'discount', change_address: 'address',
-  wrong_person: 'wrong_person', talk_to_human: 'human', abuse: 'abuse', off_topic: 'off_topic', unclear: null,
+  wrong_person: 'wrong_person', talk_to_human: 'human', already_received: 'received', abuse: 'abuse', off_topic: 'off_topic', unclear: null,
 };
 
 function toFacts(answer: LlmAnswer, facts: Facts, today: string): Facts | null {
@@ -72,9 +83,9 @@ function looksLikeAddress(text: string): boolean {
   return has(words, 'addressWord') || /\d{4,}/.test(words);
 }
 
-/** Out of quota: every instance skips this provider for a while. */
-async function pause(ctx: Context, provider: string, retryAfterSeconds: number): Promise<void> {
-  const ms = Math.min(Math.max((retryAfterSeconds || 0) * 1000, ctx.config.llm.pauseMs), 24 * 3_600_000);
+/** Out of quota or down: every instance skips this provider for a while. */
+async function pause(ctx: Context, provider: string, waitMs: number): Promise<void> {
+  const ms = Math.min(waitMs, 24 * 3_600_000);
   await ctx.db.query(
     'insert into llm_pauses (provider, paused_until) values ($1, $2) on conflict (provider) do update set paused_until = excluded.paused_until',
     [provider, new Date(ctx.now().getTime() + ms)],

@@ -25,13 +25,16 @@ export const TOKEN_PRICES: Record<string, { input: number; output: number }> = {
   groq: { input: 0.17, output: 0.36 },
 };
 
+/** What one AI answer would cost on the paid plan, in rupees. */
+export function tokenRs(provider: string, input: number, output: number, usdInr: number): number {
+  const price = TOKEN_PRICES[provider] ?? { input: 0, output: 0 };
+  return ((input * price.input + output * price.output) / 1_000_000) * usdInr;
+}
+
 export async function getMetrics(db: Queryable, config: Config, scope: { source: Source | null; since: Date | null }): Promise<Metrics> {
   const params = [scope.source, scope.since];
   const [[m], tokens] = await Promise.all([db.query(METRICS_SQL, params), db.query(TOKENS_SQL, params)]);
-  const llmRs = tokens.reduce((sum, t) => {
-    const price = TOKEN_PRICES[t.provider] ?? { input: 0, output: 0 };
-    return sum + ((t.input * price.input + t.output * price.output) / 1_000_000) * config.costs.usdInr;
-  }, 0);
+  const llmRs = tokens.reduce((sum, t) => sum + tokenRs(t.provider, t.input, t.output, config.costs.usdInr), 0);
   const messagingRs = m!.contacted * config.costs.messagingRs;
   return {
     contacted: m!.contacted, replied: m!.replied, resolved: m!.resolved, rescued: m!.rescued, returned: m!.returned,

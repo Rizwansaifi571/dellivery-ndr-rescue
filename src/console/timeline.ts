@@ -1,4 +1,5 @@
 import type { Queryable } from '../db/db';
+import { tokenRs } from './metrics';
 import { ACTIONS, REASONS, slotText, wordsFor } from './labels';
 
 export interface TimelineEntry {
@@ -24,13 +25,13 @@ const WHY_A_PERSON: Record<string, string> = {
 };
 
 /** Our events and those of the TMS for one shipment, in time order. */
-export async function shipmentTimeline(db: Queryable, tenantId: number, awb: string): Promise<TimelineEntry[]> {
+export async function shipmentTimeline(db: Queryable, tenantId: number, awb: string, usdInr: number): Promise<TimelineEntry[]> {
   const rows = await db.query(
     `select * from (select id::int as id, source, type, detail, occurred_at from events where tenant_id = $1 and awb = $2
                     order by occurred_at desc, id desc limit 300) latest order by occurred_at, id`,
     [tenantId, awb],
   );
-  return rows.map((e) => ({ id: e.id, from: e.source, type: e.type, at: e.occurred_at.toISOString(), ...(e.source === 'tms' ? describeTms(e.type, e.detail) : describeOurs(e.type, e.detail)) }));
+  return rows.map((e) => ({ id: e.id, from: e.source, type: e.type, at: e.occurred_at.toISOString(), ...(e.source === 'tms' ? describeTms(e.type, e.detail) : describeOurs(e.type, e.detail, usdInr)) }));
 }
 
 type Words = Pick<TimelineEntry, 'text' | 'detail'>;
@@ -50,7 +51,7 @@ function describeTms(type: string, { detail }: { detail?: string | null }): Word
   }
 }
 
-function describeOurs(type: string, d: Record<string, any>): Words {
+function describeOurs(type: string, d: Record<string, any>, usdInr: number): Words {
   const action = ACTIONS[d.action] ?? '';
   const by = d.by ?? 'A person';
   switch (type) {
@@ -59,6 +60,10 @@ function describeOurs(type: string, d: Record<string, any>): Words {
     case 'contact_blocked': return { text: 'Not contacted', detail: 'The customer opted out earlier' };
     case 'customer_message': return { text: 'Customer wrote', detail: null };
     case 'agent_reply': return { text: 'Agent replied', detail: null };
+    case 'ai_read': {
+      const cost = `${d.provider === 'groq' ? 'Groq' : 'Gemini'}, ₹${tokenRs(d.provider, d.inputTokens, d.outputTokens, usdInr).toFixed(3)}`;
+      return { text: d.helped ? 'AI helped to read an unclear message' : 'AI was asked, but was not sure either', detail: `${d.helped ? `Read as: ${wordsFor(d.intent)}. ` : ''}${cost}` };
+    }
     case 'reminder_sent': return { text: 'Agent sent the one reminder', detail: null };
     case 'needs_human': return { text: 'Needs a person', detail: WHY_A_PERSON[d.reason] ?? wordsFor(String(d.reason ?? '')) };
     case 'human_took_over': return { text: `${by} took over the chat`, detail: 'The agent is silent now' };

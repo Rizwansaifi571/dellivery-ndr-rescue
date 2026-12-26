@@ -14,10 +14,12 @@ the expected behaviour (one opt-out message, one reminder, hand-over, refusal).
 | Our own cases, written before any rule existed | 151 | 148 (98.0%) | 151 (100%) |
 | Second set, written after tuning on the two above | 70 | 65 (92.9%) | 70 (100%) |
 | Third set, long and chatty messages | 26 | 22 (84.6%) | 26 (100%) |
+| Fourth set, written by someone who had not seen our rules | 21 | 16 (76.2%) | 21 (100%) |
+| Fifth set, delivery notes and "already received", own cases | 28 | 27 (96.4%) | 28 (100%) |
 | Samples with lost answers and 500s (75 with a write) | 75 | 70 (93.3%) | 75 (100%) |
 
 **Read the final column with care.** The rules were tuned on these sets, so 100% only shows that nothing broke. The honest estimate for
-new customers is the first score on unseen messages: **85 to 93%**. The same person wrote the rules and our own cases, which also makes
+new customers is the first score on unseen messages: **76 to 93%**, and the 76% from an outside author is the most honest of them. The same person wrote the rules and our own cases, which also makes
 those cases easier than real customers.
 
 ## The 300 samples in detail
@@ -51,6 +53,29 @@ those cases easier than real customers.
 
 In the second and third set, no failure caused a wrong booking or return. Three were questions asked once too often, five put stray words
 into the address (our test customer said yes to the summary, so they were saved), and one took "the house number is wrong" for a wrong phone number.
+
+In the fourth set the five failures were "any other time" (1), which only repeated the question, and "I already received it" (4), which the
+agent did not know at all. No failure caused a wrong write. Such a customer now hears that a person will check it. The one first failure in
+the fifth set was a wrong expectation in our case, not in the agent.
+
+## Rules only against rules + AI
+
+`npm run eval:ai` plays 32 messages (`test/ai-cases/unclear.jsonl`) that were written to avoid the words our rules know, for example
+"the day the year ends" or "my wife has taken it in". They were fixed before the first AI result and no rule was changed for them. Real calls to Gemini and Groq.
+
+| | Understood | Asked a harmless question instead | Read wrongly | Slowest reply |
+|---|---|---|---|---|
+| Rules only | 2 | 27 | 3 | |
+| Rules + AI | 15 | 13 | 4 | 3.0 s |
+
+- **AI helps, but only with half of the hard messages.** It was asked for 15 of the 32 and read 13 of them correctly.
+- It is not asked when the rules already found something (a day without a slot), or when the message has an address word such as "shop" or
+  "colony", because addresses never leave our system.
+- One new mistake came from the AI: "the day the year ends" became 1 January. A wrong reading is not a wrong write: the agent repeats the date and
+  books only after the customer's own "yes". The other three come from the rules and are the same in both rows.
+- Two of 15 calls to Gemini took longer than 2.5 seconds. Groq answered instead.
+- 19 requests were sent. We searched all of them for the customer's name, phone and address: found in none.
+- On normal messages AI changes nothing: all other sets above run without any AI.
 
 ## No double booking
 

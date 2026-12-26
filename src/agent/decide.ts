@@ -97,7 +97,7 @@ export function decide(facts: Facts, before: AgentState, env: Env): Turn {
   if (has('off_topic')) return thenAsk('redirect');
   if (has('cash') || has('address_fine') || has('greeting') || has('not_received')) return next();
 
-  if (before.confused >= 1) return { ...say({ ...state, pending: null, confused: 0 }, 'handover'), needsHuman: true };
+  if (before.confused >= 1) return { ...say({ ...state, pending: null, confused: 0 }, 'handover'), needsHuman: true, unsure: true };
   // A question we do not know is most likely about something else.
   const turn = thenAsk(facts.isQuestion ? 'redirect' : 'clarify');
   return { ...turn, state: { ...turn.state, confused: before.confused + 1 }, unsure: true };

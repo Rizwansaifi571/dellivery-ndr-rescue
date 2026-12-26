@@ -130,9 +130,15 @@ flowchart LR
   and hears the result with the next message.
 - The LLM can only name an intent, a day and a slot. "Yes" and "stop" do not exist in its answer format, so it can never cause a write.
 
-**The LLM is optional.** With no key the agent works the same. It is never called while we collect an address or when a text contains a
-long number. Names, numbers, emails and known address words are masked, because Google's free plan may use the text for training.
-Each provider gets one try of 4 seconds. After a quota error it is skipped for 10 minutes or longer. Tokens are stored in `llm_calls`.
+**The LLM is optional.** With no key the agent works the same. It is asked only when the rules recognise nothing, never while we collect an address
+and never for a text with an address word or a long number. Names, numbers, emails and places are masked, because Google's free plan may use the text
+for training. Limit: a rare name in small letters, in a sentence with no hint that it is a name, cannot be recognised. Gemini is asked first, then Groq,
+with one try of 2.5 seconds each. A slow or broken provider is skipped for a minute; after a quota error, for as long as it asks (10 minutes if it does
+not say). Tokens are stored in `llm_calls`, and the timeline shows what the AI read and what it cost.
+
+**Delivery notes.** "Leave it with my neighbour" or "call before coming" is saved as a short note without phone numbers, repeated in the summary, and
+sent in the TMS `note` field of a confirmed re-attempt. A note never triggers a write alone and is not part of the comparison "is it already booked?",
+so it cannot cause a second booking ([docs/tms-findings.md](docs/tms-findings.md)).
 
 **Reminders and outreach** run in the tick. One reminder after 30 minutes without an answer, then a person after 30 more. Outreach opens
 at most 10 chats per tick, 08:00 to 21:00 IST, for our own tenant only.
@@ -224,6 +230,6 @@ keep-alive pings and no constant queries. The health check must not be called by
 - Before a first write we do not check whether someone else already made the same booking.
 - An opt-out covers one shipment. Sandbox NDRs all share one phone number, so blocking by phone would block every test.
 - The rules know common phrases, not every phrase. New wordings get a question, and after two misses a person.
-- The agent cannot see free-form instructions such as "leave it with my neighbour". It asks for a slot instead.
+- A delivery note that arrives after the booking is shown in the console but does not reach the TMS: a second booking would be needed for it.
 - If a function dies in the middle of a message, that conversation waits up to 2 minutes for its lease to run out.
 - A change of the same shipment made outside our app is not noticed until we read the shipment again.

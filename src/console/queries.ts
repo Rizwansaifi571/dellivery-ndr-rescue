@@ -151,7 +151,7 @@ export async function getDetails(ctx: Context, session: Session, id: string, kno
   if (chat.version === known) return 'unchanged';
   const [messages, timeline] = await Promise.all([
     ctx.db.query('select id::int as id, sender, body, created_at from messages where conversation_id = $1 order by messages.id limit 1000', [id]),
-    shipmentTimeline(ctx.db, chat.tenant_id, chat.awb),
+    shipmentTimeline(ctx.db, chat.tenant_id, chat.awb, ctx.config.costs.usdInr),
   ]);
   const s = chat.shipment;
   return {

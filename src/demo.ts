@@ -79,7 +79,7 @@ export interface DemoView extends ChatView {
 export async function readDemo(ctx: Context, request: Request, id: string): Promise<Response> {
   const demo = await findDemo(ctx, id);
   if (!demo) return problem(404, 'unknown_demo');
-  const [chat, timeline] = await Promise.all([getChat(ctx, id, afterId(request)), shipmentTimeline(ctx.db, demo.tenant_id, demo.awb)]);
+  const [chat, timeline] = await Promise.all([getChat(ctx, id, afterId(request)), shipmentTimeline(ctx.db, demo.tenant_id, demo.awb, ctx.config.costs.usdInr)]);
   const s = demo.shipment;
   const view: DemoView = {
     ...chat!, awb: demo.awb, timeline,

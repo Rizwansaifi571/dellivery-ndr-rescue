@@ -15,7 +15,7 @@ const CITY_BY_PREFIX: Record<string, string> = {
   110: 'Delhi', 226: 'Lucknow', 302: 'Jaipur', 400: 'Mumbai', 411: 'Pune', 500: 'Hyderabad', 560: 'Bengaluru', 600: 'Chennai', 641: 'Coimbatore', 800: 'Patna',
 };
 export const cityForPincode = (pincode: string) => CITY_BY_PREFIX[pincode.slice(0, 3)];
-const CITY_NAMES: Record<string, string> = {
+export const CITY_NAMES: Record<string, string> = {
   delhi: 'Delhi', 'new delhi': 'Delhi', lucknow: 'Lucknow', jaipur: 'Jaipur', mumbai: 'Mumbai', bombay: 'Mumbai', pune: 'Pune', hyderabad: 'Hyderabad', bengaluru: 'Bengaluru', bangalore: 'Bengaluru',
   chennai: 'Chennai', madras: 'Chennai', coimbatore: 'Coimbatore', patna: 'Patna', 'दिल्ली': 'Delhi', 'नई दिल्ली': 'Delhi', 'लखनऊ': 'Lucknow', 'जयपुर': 'Jaipur', 'मुंबई': 'Mumbai', 'पुणे': 'Pune', 'हैदराबाद': 'Hyderabad',
   'बेंगलुरु': 'Bengaluru', 'बैंगलोर': 'Bengaluru', 'चेन्नई': 'Chennai', 'पटना': 'Patna', 'சென்னை': 'Chennai', 'கோயம்புத்தூர்': 'Coimbatore', 'கோவை': 'Coimbatore', 'பெங்களூரு': 'Bengaluru', 'மும்பை': 'Mumbai',

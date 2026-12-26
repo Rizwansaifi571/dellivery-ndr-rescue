@@ -1,4 +1,4 @@
-import { type normalise, wordPattern } from '../text';
+import { normalise, wordPattern } from '../text';
 import { en } from './en';
 import { hi } from './hi';
 import { hinglish } from './hinglish';
@@ -9,6 +9,9 @@ const LANGUAGES: Words[] = [en, hinglish, hi, ta];
 const TOPICS = Object.keys(en).filter((key) => key !== 'weekdays' && key !== 'months') as Topic[];
 
 const patterns = Object.fromEntries(TOPICS.map((topic) => [topic, wordPattern(LANGUAGES.flatMap((l) => l[topic]))])) as Record<Topic, RegExp>;
+
+/** Every single word that appears in the lists. Greetings are left out, because "Ram Ram" is also a name. */
+export const VOCABULARY = new Set(LANGUAGES.flatMap((l) => [...TOPICS.filter((topic) => topic !== 'greeting').flatMap((topic) => l[topic]), ...l.weekdays.flat(), ...l.months.flat()]).flatMap((phrase) => normalise(phrase.replaceAll('*', '')).split(' ')));
 
 /** One pattern per weekday (Sunday first) and per month (January first). */
 export const weekdayPatterns = en.weekdays.map((_, i) => wordPattern(LANGUAGES.flatMap((l) => l.weekdays[i]!)));

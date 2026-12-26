@@ -160,7 +160,7 @@ async function answer(ctx: Context, chat: Conversation, text: string, deadline: 
   if (facts.address?.pincode) env.pincodeProblem = await pincodeProblem(ctx, tenant, facts.address.pincode);
   let turn = decide(facts, state, env);
   if (turn.unsure) {
-    const more = await readWithLlm(ctx, { conversationId: chat.id, text, facts, asked: askedField(state), customer: chat.customer, address: chat.address, today });
+    const more = await readWithLlm(ctx, { about: { tenantId: chat.tenant_id, awb: chat.awb, conversationId: chat.id }, text, facts, asked: askedField(state), customer: chat.customer, address: chat.address, today });
     if (more) turn = decide((facts = more), state, env);
   }
 

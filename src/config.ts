@@ -53,8 +53,9 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       order: e.LLM_ORDER,
       gemini: { key: e.GEMINI_API_KEY, model: e.GEMINI_MODEL },
       groq: { key: e.GROQ_API_KEY, model: e.GROQ_MODEL },
-      timeoutMs: 4_000,
+      timeoutMs: 2_500, // each provider gets one try, so a customer waits at most 5 seconds longer
       pauseMs: 10 * 60_000, // after a quota error, unless the provider asks for longer
+      downMs: 60_000, // after a timeout or a server error
     },
     cutoffs: { morning, afternoon, evening },
     tms: {

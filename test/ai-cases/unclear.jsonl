@@ -1,0 +1,32 @@
+{"t":"Thursday is my off, so that works best, post lunch hours","want":"slot","day":2,"slot":"afternoon"}
+{"t":"Back from my trip on New Year's Day, any slot then","want":"slot","day":3}
+{"t":"Let's do it the day the year ends","want":"slot","day":2}
+{"t":"Once the office crowd has gone home tomorrow","want":"slot","day":1,"slot":"evening"}
+{"t":"My salary comes on the 1st, can't pay before that","want":"slot","day":3}
+{"t":"Can I settle it through my bank app and skip the cash thing","want":"prepaid"}
+{"t":"Honestly I've found the same thing in a shop, so there is no point anymore","want":"rto"}
+{"t":"My daughter signed for it and it's sitting on the table","want":"received"}
+{"t":"You people keep saying tomorrow and nobody turns up","want":"none"}
+{"t":"Is there a way to make the amount smaller","want":"discount"}
+{"t":"The colony name printed on the label isn't mine","want":"address"}
+{"t":"This phone belongs to someone else, I bought the SIM last month","want":"wrong_person"}
+{"t":"Could somebody from your side ring me up, typing is hard for me","want":"human"}
+{"t":"office se chhutte hi, kal","want":"slot","day":1,"slot":"evening"}
+{"t":"mahine ki pehli tareekh ko hi paise aayenge","want":"slot","day":3}
+{"t":"jumme ki namaz ke baad aa jana","want":"slot","day":3,"slot":"afternoon"}
+{"t":"ab iska koi kaam nahi raha, le jao aap hi","want":"rto"}
+{"t":"meri biwi ne kal hi saman utha liya tha","want":"received"}
+{"t":"cash ka jhanjhat nahi chahiye, phone se hi nipta dete hain","want":"prepaid"}
+{"t":"suraj dhalne ke baad hi ghar milunga kal","want":"slot","day":1,"slot":"evening"}
+{"t":"kuch kam rate laga lo bhai","want":"discount"}
+{"t":"yeh SIM maine pichhle hafte li hai, main woh customer nahi","want":"wrong_person"}
+{"t":"साल के आख़िरी दिन आ जाइए","want":"slot","day":2}
+{"t":"अब इसका कोई काम नहीं रहा","want":"rto"}
+{"t":"दफ़्तर से लौटते ही, कल","want":"slot","day":1,"slot":"evening"}
+{"t":"सामान तो पत्नी ने रख लिया है","want":"received"}
+{"t":"बैंक ऐप से ही निपटा देते हैं","want":"prepaid"}
+{"t":"வருஷத்தின் கடைசி நாள் வாங்க","want":"slot","day":2}
+{"t":"இனி இது எனக்கு பயன்படாது","want":"rto"}
+{"t":"வேலை முடிந்து நாளைக்கு வீட்டுக்கு வந்த பிறகு","want":"slot","day":1,"slot":"evening"}
+{"t":"என் மனைவி அதை வாங்கி வச்சிட்டாங்க","want":"received"}
+{"t":"பேங்க் ஆப்ல கட்டிடலாமா","want":"prepaid"}

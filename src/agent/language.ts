@@ -1,4 +1,5 @@
 import { clean, normalise, wordPattern } from './text';
+import { VOCABULARY } from './words';
 
 export const LANGUAGES = ['en', 'hinglish', 'hi', 'ta'] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -34,5 +35,8 @@ export function detectLanguage(message: string, current: Language | null): Langu
   if (english >= (current && current !== 'en' ? 2 : 1)) return 'en';
   return null;
 }
+
+/** Is this an ordinary word from our lists, and so certainly not somebody's name? */
+export const isKnownWord = (word: string) => VOCABULARY.has(normalise(word)) || [HINGLISH, TAMIL_LATIN, ENGLISH].some((words) => normalise(word).search(words) === 0);
 
 export const asLanguage = (value: string | null | undefined): Language | null => LANGUAGES.find((l) => l === value) ?? null;
