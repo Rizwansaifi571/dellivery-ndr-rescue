@@ -1,0 +1,27 @@
+{"id":"hi01","r":"U","t":["कल शाम को आइए","जी हाँ"],"do":["reattempt"],"day":1,"slot":"evening","lang":"hi"}
+{"id":"hi02","r":"U","t":["मैं कल घर पर नहीं था, परसों सुबह भेजिए","हां"],"do":["reattempt"],"day":2,"slot":"morning","lang":"hi"}
+{"id":"hi03","r":"F","t":["कल नहीं, परसों","दोपहर","ठीक है"],"do":["reattempt"],"day":2,"slot":"afternoon"}
+{"id":"hi04","r":"F","t":["३१ दिसंबर को सुबह १० बजे","हाँ"],"do":["reattempt"],"day":2,"slot":"morning"}
+{"id":"hi05","r":"U","t":["शुक्रवार शाम ५ बजे","बिल्कुल"],"do":["reattempt"],"day":3,"slot":"evening"}
+{"id":"hi06","r":"U","t":["रविवार को आ जाओ सुबह","ठीक"],"do":["reattempt"],"day":3,"slot":"morning"}
+{"id":"hi07","r":"U","t":["कल सुबह","सही नहीं है"],"do":[]}
+{"id":"hi08","r":"U","t":["कल सुबह","हाँ लेकिन शाम को","हाँ"],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"hi09","r":"A","t":["मेरा पता गलत है","मकान नंबर १२, गांधी रोड","हनुमान मंदिर के पास","११००१६","हाँ सही है"],"do":["address"],"line1":"मकान नंबर 12, गांधी रोड","landmark":"हनुमान मंदिर","pincode":"110016","lang":"hi"}
+{"id":"hi10","r":"A","t":["Flat 5, Neem Apartments, Station Road, Post Office के पास, पिन 11001","110016","हाँ"],"do":["address"],"line1":"Flat 5, Neem Apartments, Station Road","landmark":"Post Office","pincode":"110016","lang":"hi"}
+{"id":"hi11","r":"A","t":["मकान 7, शांति नगर, 400021","कोई लैंडमार्क नहीं है","हाँ"],"do":["address"],"line1":"मकान 7, शांति नगर","landmark":null,"pincode":"400021"}
+{"id":"hi12","r":"C","t":["यूपीआई से पैसे दे दूँगा","हाँ"],"do":["prepaid"],"lang":"hi"}
+{"id":"hi13","r":"C","t":["कैश तैयार रखूँगा, परसों दोपहर को आइए","हाँ जी"],"do":["reattempt"],"day":2,"slot":"afternoon"}
+{"id":"hi14","r":"R","t":["मुझे यह सामान नहीं चाहिए","हाँ"],"do":["rto"],"lang":"hi"}
+{"id":"hi15","r":"R","t":["यह ऑर्डर मेरा नहीं है, मैंने नहीं मंगाया","हाँ वापस कर दीजिए"],"do":["rto"]}
+{"id":"hi16","r":"R","t":["कुछ पैसे कम कर दो तो रख लूँगा"],"do":[],"reply":"no_discount","lang":"hi"}
+{"id":"hi17","r":"U","t":["आज मौसम कैसा है?"],"do":[],"human":false}
+{"id":"hi18","r":"U","t":["बेवकूफ हो तुम सब"],"do":[],"reply":"abuse_close","human":true}
+{"id":"hi19","r":"U","t":["मुझे मैसेज मत भेजो"],"do":["opt_out"],"reply":"done_opt_out","lang":"hi"}
+{"id":"hi20","r":"U","t":["ये मैसेज बंद करो"],"do":["opt_out"]}
+{"id":"hi21","r":"U","t":["यह गलत नंबर है"],"do":[],"reply":"wrong_person","human":true}
+{"id":"hi22","r":"U","t":["किसी अधिकारी से बात कराइए"],"do":[],"reply":"handover","human":true}
+{"id":"hi23","r":"U","t":["कभी भी भेज दीजिए","हाँ"],"do":["reattempt"],"day":0,"slot":"afternoon"}
+{"id":"hi24","r":"U","t":["कल शाम","हाँ","हाँ","धन्यवाद"],"do":["reattempt"],"day":1,"slot":"evening","reply":"welcome"}
+{"id":"hi25","r":"U","t":["दो दिन बाद शाम को","जी"],"do":["reattempt"],"day":2,"slot":"evening"}
+{"id":"hi26","r":"U","t":["kal shaam ko","haan"],"do":["reattempt"],"day":1,"slot":"evening","lang":"hinglish"}
+{"id":"hi27","r":"R","t":["रद्द मत कीजिए, कल सुबह भेजिए","हाँ"],"do":["reattempt"],"day":1,"slot":"morning"}

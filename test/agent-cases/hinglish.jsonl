@@ -1,0 +1,34 @@
+{"id":"hg01","r":"U","t":["main kal ghar pe nahi tha, parso subah aana","haan"],"do":["reattempt"],"day":2,"slot":"morning","lang":"hinglish"}
+{"id":"hg02","r":"U","t":["kal subah","haan but shaam ko","haan ji"],"do":["reattempt"],"day":1,"slot":"evening","lang":"hinglish"}
+{"id":"hg03","r":"U","t":["kal shaam ko","parso subah theek hai"],"do":[],"reply":"confirm_slot"}
+{"id":"hg04","r":"U","t":["kal shaam ko","parso subah theek hai","thik h"],"do":["reattempt"],"day":2,"slot":"morning"}
+{"id":"hg05","r":"F","t":["kal nahi parso dena","5 baje","ji haan"],"do":["reattempt"],"day":2,"slot":"evening"}
+{"id":"hg06","r":"F","t":["kal subah nahi, dopahar mein","bilkul"],"do":["reattempt"],"day":1,"slot":"afternoon"}
+{"id":"hg07","r":"U","t":["kal shaam","sahi nahi hai"],"do":[]}
+{"id":"hg08","r":"U","t":["guruvaar ko bhejna sham ke time","haan theek"],"do":["reattempt"],"day":2,"slot":"evening"}
+{"id":"hg09","r":"U","t":["do din baad dopahar ko","haa"],"do":["reattempt"],"day":2,"slot":"afternoon"}
+{"id":"hg10","r":"U","t":["kabhi bhi bhej do","haan"],"do":["reattempt"],"day":0,"slot":"afternoon"}
+{"id":"hg11","r":"U","t":["itwar ko aana subah","theek hai"],"do":["reattempt"],"day":3,"slot":"morning"}
+{"id":"hg12","r":"U","t":["aaj shaam ko de jao","haan pakka"],"do":["reattempt"],"day":0,"slot":"evening"}
+{"id":"hg13","r":"A","t":["pata galat hai","Makaan no 45, Gali 3, Ram Nagar","Shiv Mandir ke samne","110016","sahi hai"],"do":["address"],"line1":"Makaan no 45, Gali 3, Ram Nagar","landmark":"Shiv Mandir ke samne","pincode":"110016","lang":"hinglish"}
+{"id":"hg14","r":"A","t":["Mera sahi address hai House 8, MG Road, Big Bazaar ke paas, pin 560038","haan"],"do":["address"],"line1":"House 8, MG Road","landmark":"Big Bazaar","pincode":"560038"}
+{"id":"hg15","r":"A","t":["House 8, MG Road, pin 5600","560038","koi landmark nahi hai","haan ji"],"do":["address"],"line1":"House 8, MG Road","landmark":null,"pincode":"560038"}
+{"id":"hg16","r":"C","t":["paise nahi the, gpay se de dunga","haan kar do"],"do":["prepaid"]}
+{"id":"hg17","r":"C","t":["online nahi, cash hi dunga. kal shaam aa jao","haan"],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"hg18","r":"R","t":["mujhe nahi chahiye ye","haan"],"do":["rto"],"lang":"hinglish"}
+{"id":"hg19","r":"R","t":["yeh order maine nahi kiya","haan wapas bhej do"],"do":["rto"]}
+{"id":"hg20","r":"R","t":["mere bhai ne order kiya tha, parso shaam ko de do","haan"],"do":["reattempt"],"day":2,"slot":"evening"}
+{"id":"hg21","r":"R","t":["thoda kam karo price tab lunga"],"do":[],"reply":"no_discount"}
+{"id":"hg22","r":"U","t":["bhai ek joke sunao"],"do":[],"human":false}
+{"id":"hg23","r":"U","t":["bakwas company, gadhe ho sab"],"do":[],"reply":"abuse_close","human":true}
+{"id":"hg24","r":"U","t":["mujhe message mat karo"],"do":["opt_out"],"reply":"done_opt_out"}
+{"id":"hg25","r":"U","t":["ye msg bhejna band kar do"],"do":["opt_out"]}
+{"id":"hg26","r":"U","t":["galat number hai bhai"],"do":[],"reply":"wrong_person","human":true}
+{"id":"hg27","r":"U","t":["kisi insaan se baat karni hai"],"do":[],"reply":"handover","human":true}
+{"id":"hg28","r":"U","t":["kl sham ko bhejdo","hn"],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"hg29","r":"U","t":["kal shaam ko bhej do","haan","haan","shukriya"],"do":["reattempt"],"day":1,"slot":"evening","reply":"welcome"}
+{"id":"hg30","r":"U","t":["kal subah bhej do","haan","ab parso dopahar kar do","haan"],"do":["reattempt","reattempt"],"day":2,"slot":"afternoon"}
+{"id":"hg31","r":"U","t":["aaj nahi hoon ghar pe kal aa jana sham 6 baje","haan ji"],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"hg32","r":"R","t":["cancel mat karo, kal subah bhejo","haan"],"do":["reattempt"],"day":1,"slot":"morning"}
+{"id":"hg33","r":"U","t":["order kahan hai mera?"],"do":[],"reply":"info"}
+{"id":"hg34","r":"U","t":["28 tarikh ko nahi tha, 31 ko dopahar mein bhejna","haan"],"do":["reattempt"],"day":2,"slot":"afternoon"}

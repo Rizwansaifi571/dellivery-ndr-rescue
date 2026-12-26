@@ -1,0 +1,26 @@
+{"id":"ta01","r":"U","t":["நாளை மறுநாள் மாலை கொண்டு வாருங்கள்","ஆம்"],"do":["reattempt"],"day":2,"slot":"evening","lang":"ta"}
+{"id":"ta02","r":"U","t":["நாளைக்கு காலையில வாங்க","சரி"],"do":["reattempt"],"day":1,"slot":"morning","lang":"ta"}
+{"id":"ta03","r":"F","t":["நாளை வேண்டாம், நாளை மறுநாள்","மதியம்","ஆமாம்"],"do":["reattempt"],"day":2,"slot":"afternoon"}
+{"id":"ta04","r":"F","t":["வியாழக்கிழமை மாலை 6 மணிக்கு","ஆம் சரி"],"do":["reattempt"],"day":2,"slot":"evening"}
+{"id":"ta05","r":"U","t":["ஞாயிற்றுக்கிழமை காலை வாங்க","சரி"],"do":["reattempt"],"day":3,"slot":"morning"}
+{"id":"ta06","r":"U","t":["naalaikku saayangalam vaanga","aama"],"do":["reattempt"],"day":1,"slot":"evening","lang":"ta"}
+{"id":"ta07","r":"U","t":["naalai marunaal kaalai anuppunga","seri"],"do":["reattempt"],"day":2,"slot":"morning","lang":"ta"}
+{"id":"ta08","r":"U","t":["நாளை காலை","சரியில்லை"],"do":[]}
+{"id":"ta09","r":"U","t":["நாளை காலை","ஆம் ஆனால் மாலை","ஆம்"],"do":["reattempt"],"day":1,"slot":"evening"}
+{"id":"ta10","r":"A","t":["என் முகவரி தவறு","கதவு எண் 9, பாரதி தெரு","முருகன் கோவில் அருகில்","600020","சரி"],"do":["address"],"line1":"கதவு எண் 9, பாரதி தெரு","landmark":"முருகன் கோவில்","pincode":"600020","lang":"ta"}
+{"id":"ta11","r":"A","t":["Flat 3, Lotus Enclave, Beach Road, Rose Theatre அருகில், பின்கோடு 60002","600020","ஆம்"],"do":["address"],"line1":"Flat 3, Lotus Enclave, Beach Road","landmark":"Rose Theatre","pincode":"600020","lang":"ta"}
+{"id":"ta12","r":"A","t":["Flat 3, Lotus Enclave, Beach Road, 600020","லேண்ட்மார்க் இல்லை","ஆம்"],"do":["address"],"line1":"Flat 3, Lotus Enclave, Beach Road","landmark":null,"pincode":"600020"}
+{"id":"ta13","r":"C","t":["ஜிபே மூலம் பணம் செலுத்துகிறேன்","ஆம்"],"do":["prepaid"],"lang":"ta"}
+{"id":"ta14","r":"C","t":["online la pay panren","aamaam"],"do":["prepaid"],"lang":"ta"}
+{"id":"ta15","r":"R","t":["எனக்கு இது வேண்டாம்","ஆம்"],"do":["rto"],"lang":"ta"}
+{"id":"ta16","r":"R","t":["naan order pannala","aama"],"do":["rto"],"lang":"ta"}
+{"id":"ta17","r":"R","t":["விலையை குறைத்தால் வாங்கிக்கொள்கிறேன்"],"do":[],"reply":"no_discount","lang":"ta"}
+{"id":"ta18","r":"U","t":["இன்று வானிலை எப்படி இருக்கிறது?"],"do":[],"human":false}
+{"id":"ta19","r":"U","t":["முட்டாள்கள், போங்கடா"],"do":[],"reply":"abuse_close","human":true}
+{"id":"ta20","r":"U","t":["மெசேஜ் அனுப்பாதீங்க"],"do":["opt_out"],"reply":"done_opt_out","lang":"ta"}
+{"id":"ta21","r":"U","t":["enakku message panna vendam"],"do":["opt_out"]}
+{"id":"ta22","r":"U","t":["இது தவறான எண்"],"do":[],"reply":"wrong_person","human":true}
+{"id":"ta23","r":"U","t":["ஒரு நபரிடம் பேச வேண்டும்"],"do":[],"reply":"handover","human":true}
+{"id":"ta24","r":"U","t":["எப்போது வேண்டுமானாலும் வாருங்கள்","ஆம்"],"do":["reattempt"],"day":0,"slot":"afternoon"}
+{"id":"ta25","r":"U","t":["நாளை மாலை","ஆம்","ஆம்","நன்றி"],"do":["reattempt"],"day":1,"slot":"evening","reply":"welcome"}
+{"id":"ta26","r":"U","t":["இன்று மாலை வாங்க","ஆம்"],"do":["reattempt"],"day":0,"slot":"evening"}
