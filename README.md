@@ -11,15 +11,6 @@
 
 The console needs no password: choose "Enter demo". All data is sandbox data, and no real customer is contacted.
 
-<p>
-<img src="docs/images/tile-languages.svg" width="265" alt="Four languages: English, Hinglish, Hindi, Tamil">
-<img src="docs/images/tile-yes.svg" width="265" alt="A clear yes first: nothing is booked without it">
-<img src="docs/images/tile-once.svg" width="265" alt="Booked once, even if the TMS reply gets lost. Proven in tests">
-<img src="docs/images/tile-rules.svg" width="265" alt="Rules decide. AI only reads unclear messages">
-<img src="docs/images/tile-person.svg" width="265" alt="People can step in: one click, and the agent goes silent">
-<img src="docs/images/tile-stop.svg" width="265" alt="STOP is final: no more messages for that delivery">
-</p>
-
 ## How it works
 
 ```mermaid
@@ -40,6 +31,20 @@ flowchart TB
 ```
 
 More diagrams: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+<details>
+<summary><b>What it can do, in six pictures</b></summary>
+
+<p>
+<img src="docs/images/tile-languages.svg" width="265" alt="Four languages: English, Hinglish, Hindi, Tamil">
+<img src="docs/images/tile-yes.svg" width="265" alt="A clear yes first: nothing is booked without it">
+<img src="docs/images/tile-once.svg" width="265" alt="Booked once, even if the TMS reply gets lost. Proven in tests">
+<img src="docs/images/tile-rules.svg" width="265" alt="Rules decide. AI only reads unclear messages">
+<img src="docs/images/tile-person.svg" width="265" alt="People can step in: one click, and the agent goes silent">
+<img src="docs/images/tile-stop.svg" width="265" alt="STOP is final: no more messages for that delivery">
+</p>
+
+</details>
 
 ## Results
 
@@ -99,7 +104,7 @@ To run the tests on a real Postgres, set `TEST_DATABASE_URL`. The database must 
 |---|---|
 | [/demo](https://dellivery-ndr-rescue-pearl.vercel.app/demo) | Try it as a customer. The chat runs beside a live view of the shipment in the TMS |
 | [/how-it-works](https://dellivery-ndr-rescue-pearl.vercel.app/how-it-works) | Click through one parcel from failed delivery to booking, also when the TMS reply gets lost. An illustration |
-| [/console](https://dellivery-ndr-rescue-pearl.vercel.app/console) | The ops console. "Enter demo" needs no password |
+| [/console](https://dellivery-ndr-rescue-pearl.vercel.app/console) | The ops console: an inbox with every chat. "Enter demo" needs no password |
 | [/console/brands](https://dellivery-ndr-rescue-pearl.vercel.app/console/brands) | What the agent may do for each brand, its tone and languages. Demo visitors can look but not edit |
 | `/call/{id}` | A browser call for a customer who did not answer the reminder. Start it from a demo: "send the reminder now", then "Call the customer" |
 
@@ -111,10 +116,13 @@ phone provider. No SMS, WhatsApp message or phone call leaves the app. By itself
 <details>
 <summary><b>Screenshots</b></summary>
 
-![Demo: the customer's chat beside the shipment in the TMS](docs/images/demo.png)
+![Start page: a chat becomes a confirmed booking](docs/images/start.png)
+![Demo: the customer's chat beside the booking ticket, which appears only after the TMS confirmed](docs/images/demo.png)
+![Ops console: an inbox, here the chats that need a person](docs/images/console.png)
+![Conversation: a person took over, replied and booked a slot](docs/images/conversation.png)
 ![Browser call: it stands in for a phone provider](docs/images/call.png)
-![Ops console: conversations that need a person come first](docs/images/console.png)
 ![Brand settings: what the agent may do for each brand](docs/images/brands.png)
+![How it works: the TMS reply gets lost, and the app reads first](docs/images/how.png)
 
 </details>
 
@@ -137,14 +145,12 @@ phone provider. No SMS, WhatsApp message or phone call leaves the app. By itself
 <details>
 <summary><b>Known limits</b></summary>
 
-- The browser call stands in for a phone provider: no phone rings. A microphone and a Tamil voice were not tested.
-- The sandbox never lost a reply to a write on the live app, so "booked once after a lost reply" is proven only in automated tests.
-- No real customer has tested the agent, and the sandbox never reports a delivery. So a lower return rate is not proven.
-- The AI reads about half of the messages the rules do not know ([docs/eval-results.md](docs/eval-results.md)). The free quotas are small; without them only the rules answer.
-- The shared console password does not prove who somebody is. The name in the timeline is what they typed at login.
-- Everybody shares 30 TMS requests a minute on our own account. A demo needs 3 to start, so many at once have to wait.
-- An opt-out covers one shipment. Sandbox NDRs all share one phone number, so blocking by phone would block every test.
-- The rules know common phrases, not every phrase. New wordings get a question, and after two misses a person.
+- **Phone:** the call runs in the browser. No phone rings. A microphone and a Tamil voice were not tested.
+- **Lost TMS replies:** the sandbox never lost one on the live app, so "booked once" after a lost reply is proven only in automated tests.
+- **Real results:** no real customer has used it, and the sandbox never reports a delivery. A lower return rate is not proven.
+- **AI:** it reads about half of the messages the rules do not know. The agent asks again, and after two misses a person takes over.
+- **Load:** everybody shares 30 TMS requests a minute, so many demos at once have to wait.
+- **STOP** covers one delivery, because all sandbox shipments share one phone number.
 
 The full list: [ARCHITECTURE.md](ARCHITECTURE.md#known-limits).
 

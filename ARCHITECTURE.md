@@ -21,7 +21,7 @@ flowchart TB
   customer([Customer chat<br/>and test hooks]):::gold --> agent
   tick -->|reminders,<br/>first messages| agent[Agent: rules first,<br/>AI only if unsure]:::ink
   agent --> wb[Write-back<br/>exactly once]:::good
-  desk([Person at the<br/>ops console]):::gold --> wb
+  desk([Person at the<br/>console inbox]):::gold --> wb
   tick -->|unfinished writes| wb
   wb --> client[TMS client:<br/>retries, rate limit]:::ink
   client <--> tms[(Dellivery TMS)]:::warn
@@ -46,7 +46,7 @@ nothing about Next.js. The route handlers in `app/api/` only check the request a
 | Routes | `app/api/` | Health, tick, webhook, eval hooks, chat, demo, console |
 | Customer chat | `src/chat-api.ts` | What a customer may see and send |
 | Demo | `src/demo.ts` | Fresh sandbox shipments for judges and for the seed script |
-| Ops console | `src/console/` | Login, list, conversation, metrics, and what a person may do |
+| Ops console | `app/console/`, `src/console/` | The inbox: chat list with tabs and filters, the open chat beside it, metrics. Login, and what a person may do |
 | Agent | `src/agent/` | Understands a message, decides, answers. See below |
 | Write-back | `src/writeback/` | Gets each customer decision into the TMS exactly once |
 | TMS client | `src/tms/` | Typed calls, errors, retries for reads, shared rate limiter |
@@ -85,7 +85,7 @@ flowchart TB
 
   client <--> tms
   wb & imp & client & api <--> pg[(Neon Postgres<br/>data, leases,<br/>rate-limit counts)]
-  console[Ops console<br/>/console] --> desk[Desk actions] --> wb
+  console[Ops console<br/>/console: inbox] --> desk[Desk actions] --> wb
 ```
 
 </details>
@@ -263,7 +263,7 @@ One lock per chat: a person's action waits until the agent has finished, and the
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 30, "padding": 9}}}%%
 flowchart TB
-  need([Chat needs a person]):::gold --> take[Person clicks Take over]:::ink
+  need([Inbox tab<br/>Needs a person]):::gold --> take[Person clicks Take over]:::ink
   take --> lease[Wait until the agent<br/>has finished its answer]:::ink
   lease --> quiet[Agent stays silent and<br/>only stores messages]:::soft
   quiet --> reply[Person<br/>replies]:::ink

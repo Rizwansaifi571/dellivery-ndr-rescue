@@ -85,6 +85,7 @@ AI helps, but only with half of the hard messages.
 - One new mistake came from the AI: "the day the year ends" became 1 January. A wrong reading is not a wrong write: the agent repeats the date and
   books only after the customer's own "yes". The other three come from the rules and are the same in both rows.
 - Two of 15 calls to Gemini took longer than 2.5 seconds. Groq answered instead.
+- A repeat run on the same day gave 16 understood, 13 asked and 3 wrong, because AI answers vary. We keep the first result as the published one.
 - With Groq first instead of Gemini: 13 understood, slowest reply 2.3 s. The difference is small for 32 messages, so we kept Gemini first.
 - The per-minute limit is real: 24 calls at once to Groq gave 14 answers "429, retry after 6 seconds". We then wait as long as asked and use the rules.
 - 19 requests were sent. We searched all of them for the customer's name, phone and address: found in none.
