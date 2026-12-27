@@ -22,7 +22,7 @@ const schema = z.object({
   // Ops console. Without a password only demo access can open it, and only if that is switched on.
   CONSOLE_PASSWORD: z.string().min(12).optional(),
   DEMO_ACCESS: z.string().optional().transform((s) => s === 'true'),
-  DEMOS_PER_HOUR: z.coerce.number().int().min(0).default(30),
+  DEMOS_PER_HOUR: z.coerce.number().int().min(0).default(100),
   // Assumption: about 6 business messages at Rs 0.115 plus GST each.
   MESSAGING_COST_RS: z.coerce.number().min(0).default(0.8),
   USD_INR: z.coerce.number().positive().default(90),

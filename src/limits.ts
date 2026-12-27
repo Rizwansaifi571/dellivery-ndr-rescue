@@ -15,6 +15,9 @@ export async function allow(db: Queryable, name: string, max: number, windowSeco
   return rows.length > 0;
 }
 
+/** Windows start at fixed times, so an hourly limit is free again at the next full hour (UTC). */
+export const minutesUntilNextWindow = (now: Date, windowSeconds: number): number => Math.ceil((windowSeconds - ((now.getTime() / 1000) % windowSeconds)) / 60);
+
 /** Tells visitors apart by network address, which is stored only as a keyed hash. Vercel sets this header itself, so it cannot be forged. */
 export const visitorOf = (ctx: Context, request: Request): string =>
   hashKey(request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local', ctx.config.encryptionKey).slice(0, 16);

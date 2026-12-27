@@ -284,6 +284,25 @@ describe('eval hooks', () => {
     expect(w.tms.count(awb, 'REATTEMPT_SCHEDULED')).toBe(1);
   });
 
+  it('300 chats from one address are all answered: the hooks have no limit per visitor', async () => {
+    // The TMS allows 30 requests a minute per key. That limit is raised here, so only our own limits could refuse a chat.
+    const c = on();
+    c.config = { ...c.config, rateLimit: { ...c.config.rateLimit, max: 100_000 } };
+    w.tms.limit.max = 100_000;
+    const from = (body: unknown) => new Request('http://test/', { method: 'POST', headers: { 'x-forwarded-for': '10.9.9.9' }, body: JSON.stringify(body) });
+    await db.query('delete from action_counts');
+    const statuses: number[] = [];
+    for (let i = 0; i < 300; i++) {
+      const started = await startEval(c, from({ awb: w.tms.add(`MANY${i}`), tms_api_key: key() }));
+      const { conversation_id } = await started.json();
+      statuses.push(started.status);
+      for (const text of ['tomorrow evening', 'yes']) statuses.push((await messageEval(c, from({ text }), conversation_id)).status);
+      expect(w.tms.count(`MANY${i}`, 'REATTEMPT_SCHEDULED')).toBe(1);
+    }
+    expect(statuses).toEqual(Array(900).fill(200));
+    expect(await db.query('select name from action_counts')).toEqual([]); // nothing was even counted
+  }, 120_000);
+
   it('answers with the agreed status codes', async () => {
     expect((await startHook({ awb, tms_api_key: key() }, ctx)).status).toBe(404); // flag off
     expect((await startHook('not json')).status).toBe(400);

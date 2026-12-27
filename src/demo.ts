@@ -9,7 +9,7 @@ import { type TimelineEntry, shipmentTimeline } from './console/timeline';
 import type { Context } from './context';
 import { isId, problem, readJson } from './http';
 import { pretendTimeIsUp } from './jobs/reminders';
-import { allow, visitorOf } from './limits';
+import { allow, minutesUntilNextWindow, visitorOf } from './limits';
 import { errorFields } from './logger';
 import { lookupNdr } from './ndr/import';
 import { secretMatches } from './security/crypto';
@@ -19,6 +19,9 @@ import { backoffMs, sleep } from './util';
 
 /** "Try it as a customer", and the endpoint that the seed script uses. Both create fresh sandbox shipments on our own account. */
 
+const DEMOS_PER_VISITOR = 25; // an hour, so that one visitor cannot use up the demos of everybody else
+const HOUR = 3600;
+
 const reason = z.enum(Object.keys(REASONS) as [string, ...string[]]);
 const demoSchema = z.object({ reason, language: z.enum(LANGUAGES) });
 const simulationSchema = demoSchema.extend({ ref: z.string().regex(/^[a-z0-9-]{3,60}$/), name: z.string().trim().min(1).max(60) });
@@ -27,9 +30,9 @@ export async function startDemo(ctx: Context, request: Request): Promise<Respons
   const body = demoSchema.safeParse(await readJson(request));
   if (!body.success) return problem(400, 'reason_and_language_needed');
   if (!ctx.config.tms.apiKey) return problem(503, 'demo_not_set_up');
-  // One visitor gets a third at most, so that nobody can use up the demos of everybody else.
-  if (!(await allow(ctx.db, `demo:${visitorOf(ctx, request)}`, Math.ceil(ctx.config.demosPerHour / 3), 3600))) return problem(429, 'too_many_demos_by_you');
-  if (!(await allow(ctx.db, 'demo', ctx.config.demosPerHour, 3600))) return problem(429, 'too_many_demos');
+  const limitReached = (error: string) => problem(429, error, { retry_in_minutes: minutesUntilNextWindow(ctx.now(), HOUR) });
+  if (!(await allow(ctx.db, `demo:${visitorOf(ctx, request)}`, DEMOS_PER_VISITOR, HOUR))) return limitReached('too_many_demos_by_you');
+  if (!(await allow(ctx.db, 'demo', ctx.config.demosPerHour, HOUR))) return limitReached('too_many_demos');
   const id = await createChat(ctx, { ...body.data, name: 'Demo Customer' }, { source: 'demo' });
   return Response.json({ conversation_id: id });
 }

@@ -509,7 +509,8 @@ Edited at `/console/brands`, stored in `brand_settings`. A brand without a row u
   try died half-way, the retry finishes it (`messages.handled`).
 - Quick-reply buttons come from the open question in the agent's state. A button sends normal text through the same rules. A test
   checks that the agent understands every button in all four languages.
-- At most 20 messages a minute per conversation and 1,000 characters per message. One visitor can start 10 demos an hour, everybody together 30.
+- At most 20 messages a minute per conversation and 1,000 characters per message. One visitor can start 25 demos an hour, everybody together 100.
+- The two eval hooks have no limit per visitor or address, because the tests send everything from one server. Only the TMS limit per key applies.
 
 </details>
 

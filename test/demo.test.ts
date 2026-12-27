@@ -3,7 +3,7 @@ import type { Context } from '../src/context';
 import type { Db } from '../src/db/db';
 import { startConversation } from '../src/agent/service';
 import { type DemoView, readDemo, startDemo, startSimulation, stepDemo } from '../src/demo';
-import { allow } from '../src/limits';
+import { allow, minutesUntilNextWindow } from '../src/limits';
 import { lookupNdr } from '../src/ndr/import';
 import { type World, newWorld, testDatabase } from './helpers';
 
@@ -45,14 +45,23 @@ describe('demo', () => {
     ctx.config.demosPerHour = 2;
     const answers = await Promise.all([1, 2, 3, 4].map((visitor) => startDemo(ctx, request(WISH, { 'x-forwarded-for': `10.0.0.${visitor}` }))));
     expect(answers.map((a) => a.status).sort()).toEqual([200, 200, 429, 429]);
+    expect(await answers.find((a) => a.status === 429)!.json()).toEqual({ error: 'too_many_demos', retry_in_minutes: 60 }); // the test clock is at a full hour
     expect(await allow(db, 'nothing', 0, 60)).toBe(false);
   });
 
   it('one visitor cannot use up the demos of everybody', async () => {
-    ctx.config.demosPerHour = 6;
-    const start = async (ip: string) => (await startDemo(ctx, request(WISH, { 'x-forwarded-for': ip }))).status;
-    expect([await start('10.0.0.1'), await start('10.0.0.1'), await start('10.0.0.1')]).toEqual([200, 200, 429]);
-    expect(await start('10.0.0.2')).toBe(200);
+    Object.assign(ctx.config.rateLimit, { max: 1_000 }); // only the demo limits are tested here
+    w.tms.limit.max = 1_000;
+    const start = (ip: string) => startDemo(ctx, request(WISH, { 'x-forwarded-for': ip }));
+    for (let i = 0; i < 25; i++) expect((await start('10.0.0.1')).status).toBe(200);
+    const refused = await start('10.0.0.1');
+    expect([refused.status, (await refused.json()).error]).toEqual([429, 'too_many_demos_by_you']);
+    expect((await start('10.0.0.2')).status).toBe(200);
+  });
+
+  it('says in how many minutes the hour is over', () => {
+    const at = (time: string) => minutesUntilNextWindow(new Date(`2026-12-29T${time}Z`), 3600);
+    expect([at('05:00:00'), at('05:42:30'), at('05:59:59')]).toEqual([60, 18, 1]);
   });
 
   it('refuses unknown input', async () => {

@@ -1,8 +1,9 @@
 'use client';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
 import { langOf } from '../_ui/lang';
-import { errorText, request } from '../_ui/request';
+import { RequestError, errorText, request } from '../_ui/request';
 import styles from './page.module.css';
 
 const REASONS = [
@@ -14,10 +15,16 @@ const REASONS = [
 ] as const;
 const LANGUAGES = [['en', 'English'], ['hinglish', 'Hinglish'], ['hi', 'हिन्दी'], ['ta', 'தமிழ்']] as const;
 
+/** The last demo of this browser. Storage can be blocked, and then there is just no link to it. */
+const LAST_DEMO = 'last-demo';
+const saveLastDemo = (id: string) => { try { localStorage.setItem(LAST_DEMO, id); } catch {} };
+const readLastDemo = () => { try { return localStorage.getItem(LAST_DEMO); } catch { return null; } };
+
 export function StartDemo() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [limit, setLimit] = useState<{ text: string; minutes: number; lastDemo: string | null } | null>(null);
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (!busy) return setSlow(false);
@@ -30,11 +37,15 @@ export function StartDemo() {
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setProblem(null);
+    setLimit(null);
     try {
       const { conversation_id } = await request<{ conversation_id: string }>('/api/demo', { reason: form.get('reason'), language: form.get('language') });
+      saveLastDemo(conversation_id);
       router.push(`/demo/${conversation_id}`);
     } catch (error) {
-      setProblem(errorText(error));
+      const minutes = error instanceof RequestError && error.details.retry_in_minutes;
+      if (minutes) setLimit({ text: errorText(error), minutes, lastDemo: readLastDemo() });
+      else setProblem(errorText(error));
       setBusy(false);
     }
   };
@@ -65,6 +76,13 @@ export function StartDemo() {
         <p className={styles.hint}>You can answer in any of the four. The agent follows you.</p>
       </fieldset>
       {problem && <p className="notice bad" role="alert">{problem}</p>}
+      {limit && (
+        <p className="notice" role="status">
+          <span>{limit.text} You can start a new one in {limit.minutes} {limit.minutes === 1 ? 'minute' : 'minutes'}.</span>
+          {limit.lastDemo && <Link href={`/demo/${limit.lastDemo}`}>Go on with your last demo</Link>}
+          <Link href="/console">Open the console</Link>
+        </p>
+      )}
       <button className="button primary" disabled={busy}>{busy ? 'Creating a test shipment…' : 'Start the chat'}</button>
       {slow && <p className={`notice ${styles.slow}`} role="status">This takes longer than usual. The delivery system allows 30 requests a minute, so it can take up to a minute. <button type="button" className="button" onClick={() => location.reload()}>Try again</button></p>}
     </form>
