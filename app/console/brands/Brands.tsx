@@ -22,7 +22,7 @@ export function Brands() {
     request<Data>('/api/console/brands').then(setData, (error) => setMessage({ text: errorText(error), bad: true }));
   }, []);
 
-  if (!data) return <main className={styles.page}>{message ? <p className="notice bad" role="alert">{message.text}</p> : <p role="status">Loading the brands…</p>}</main>;
+  if (!data) return <main className={styles.page}>{message ? <p className="notice bad" role="alert">{message.text}</p> : <div className={`skeleton ${styles.loading}`} role="status"><span className="visually-hidden">Loading the brands…</span></div>}</main>;
   const brand = data.brands.find((b) => b.brand === chosen) ?? data.brands[0];
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
@@ -43,7 +43,7 @@ export function Brands() {
 
   return (
     <main className={styles.page}>
-      <Link href="/console" className={styles.back}><Icon name="back" /> All conversations</Link>
+      <Link href="/console" className="back"><Icon name="back" /> All conversations</Link>
       <h1>Brand settings</h1>
       <p className={styles.about}>What the agent may do for each brand. Anything that is switched off goes to a person, who can still do everything. Chats of the test hooks always use the default.</p>
       {!data.mayEdit && <p className="notice">You can look at the settings. Changing them needs the desk login.</p>}

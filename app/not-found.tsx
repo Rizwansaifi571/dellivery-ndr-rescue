@@ -1,8 +1,9 @@
 import Link from 'next/link';
+import styles from './message.module.css';
 
 export default function NotFound() {
   return (
-    <main style={{ display: 'grid', gap: '1rem', justifyItems: 'center', padding: '20vh 1rem', textAlign: 'center' }}>
+    <main className={`on-ink ${styles.page}`}>
       <h1>There is no page here</h1>
       <Link href="/">Start page</Link>
     </main>

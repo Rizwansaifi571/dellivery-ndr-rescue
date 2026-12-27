@@ -11,7 +11,7 @@ const REASONS = [
   ['COD_NOT_READY', 'The cash was not ready', 'Try: "Can I pay by UPI?"'],
   ['FUTURE_DELIVERY_REQUESTED', 'You asked for another day', 'Try: "kal subah", then "haan but shaam ko"'],
 ] as const;
-const LANGUAGES = [['en', 'English'], ['hinglish', 'Hinglish'], ['hi', 'हिन्दी (Hindi)'], ['ta', 'தமிழ் (Tamil)']] as const;
+const LANGUAGES = [['en', 'English'], ['hinglish', 'Hinglish'], ['hi', 'हिन्दी'], ['ta', 'தமிழ்']] as const;
 
 export function StartDemo() {
   const router = useRouter();
@@ -36,23 +36,27 @@ export function StartDemo() {
     <form className={styles.form} onSubmit={start}>
       <fieldset>
         <legend>What went wrong?</legend>
+        <div className={styles.choices}>
         {REASONS.map(([value, label, hint], i) => (
           <label key={value} className={styles.choice}>
             <input type="radio" name="reason" value={value} defaultChecked={i === 0} />
             <span><strong>{label}</strong><small>{hint}</small></span>
           </label>
         ))}
+        </div>
       </fieldset>
-      <fieldset className={styles.languages}>
+      <fieldset>
         <legend>Language of the first message</legend>
+        <div className={`${styles.choices} ${styles.languages}`}>
         {LANGUAGES.map(([value, label], i) => (
           <label key={value} className={styles.choice}>
             <input type="radio" name="language" value={value} defaultChecked={i === 0} />
             <span><strong>{label}</strong></span>
           </label>
         ))}
+        </div>
+        <p className={styles.hint}>You can answer in any of the four. The agent follows you.</p>
       </fieldset>
-      <p className={styles.hint}>You can answer in any of the four. The agent follows you.</p>
       {problem && <p className="notice bad" role="alert">{problem}</p>}
       <button className="button primary" disabled={busy}>{busy ? 'Creating a test shipment…' : 'Start the chat'}</button>
     </form>

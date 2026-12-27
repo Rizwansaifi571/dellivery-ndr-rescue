@@ -1,6 +1,13 @@
-.day { margin: 0.75rem 0 0.25rem; color: var(--muted); font-size: 0.8125rem; }
-.entry { display: grid; grid-template-columns: 4.2rem 4rem minmax(0, 1fr); align-items: baseline; gap: 0.6rem; padding: 0.4rem 0; border-top: 1px solid var(--line); }
-.entry time { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tms, .app { padding: 0.05rem 0.4rem; border: 1px solid var(--line-strong); border-radius: 4px; font-size: 0.75rem; font-weight: 600; text-align: center; white-space: nowrap; }
-.tms { border-color: var(--accent); background: var(--accent); color: #fff; }
-.detail { color: var(--muted); font-size: 0.875rem; overflow-wrap: anywhere; }
+.list li:last-child .entry::before { display: none; }
+.day { margin: 0.9rem 0 0.5rem; color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
+.list li:first-child .day { margin-top: 0; }
+/* The same route line as on the other pages. A filled stop is the TMS, an open one is our app. */
+.entry { position: relative; display: grid; grid-template-columns: 4.6rem 1rem minmax(0, 1fr) auto; align-items: start; gap: 0 0.75rem; padding-bottom: 0.9rem; }
+.entry::before { content: ''; position: absolute; top: 0.6rem; bottom: -0.6rem; left: calc(4.6rem + 0.75rem + 0.5rem - 1.5px); width: 3px; background: var(--line); }
+.entry time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stop { z-index: 1; width: 1rem; height: 1rem; margin-top: 0.25rem; border: 3px solid var(--ink); border-radius: 50%; background: var(--surface); }
+.tms .stop { background: var(--accent); }
+.tms .text { font-weight: 600; }
+.from { padding: 0.05rem 0.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-small); font-size: 0.875rem; white-space: nowrap; }
+.tms .from { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 600; }
+.detail { color: var(--muted); font-size: 0.9375rem; font-weight: 400; overflow-wrap: anywhere; }

@@ -112,11 +112,11 @@ export function Call({ id, close }: { id: string; close?: () => void }) {
   };
 
   const label = <p className={styles.label}><Icon name="info" size={16} /> Browser call. It stands in for a phone provider: no phone rings and no number is dialled.</p>;
-  if (!view) return <section className={styles.call}>{label}<p className={styles.center} role={problem ? 'alert' : 'status'}>{problem ?? 'Starting the call…'}</p>{problem && close && <Back close={close} />}</section>;
+  if (!view) return <section className={`on-ink ${styles.call}`}>{label}<p className={styles.center} role={problem ? 'alert' : 'status'}>{problem ?? 'Starting the call…'}</p>{problem && close && <Back close={close} />}</section>;
 
   if (view.status === 'ringing') {
     return (
-      <section className={styles.call} aria-label="Incoming call">
+      <section className={`on-ink ${styles.call}`} aria-label="Incoming call">
         {label}
         <div className={styles.center}>
           <span className={styles.ring}><Icon name="phone" size={40} /></span>
@@ -133,7 +133,7 @@ export function Call({ id, close }: { id: string; close?: () => void }) {
   }
   if (view.status !== 'active') {
     return (
-      <section className={styles.call} aria-label="Call">
+      <section className={`on-ink ${styles.call}`} aria-label="Call">
         {label}
         <div className={styles.center}>
           <h1>The call has ended</h1>

@@ -1,22 +1,58 @@
-.page { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 4rem; max-width: 72rem; min-height: 100dvh; margin: 0 auto; padding: 2rem; }
-.name { display: flex; align-items: center; gap: 0.5rem; color: var(--accent); font-weight: 700; }
-.intro h1 { margin-top: 1.5rem; font-size: 3rem; line-height: 1.08; letter-spacing: -0.025em; }
-.lead { max-width: 34rem; margin-top: 1.25rem; font-size: 1.125rem; text-wrap: pretty; }
+.hero { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 clamp(2rem, 6vw, 6rem); min-height: min(100dvh, 56rem); padding: 1.25rem max(1.5rem, calc((100% - 76rem) / 2)) 3rem; }
+.top { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.top > a:last-child { padding: 0.5rem 0; font-weight: 500; }
+.intro { align-self: center; }
+.intro h1 { font-size: clamp(2.5rem, 5.2vw, 4.75rem); font-weight: 700; font-stretch: 118%; line-height: 1; letter-spacing: -0.03em; }
+.lead { max-width: 31rem; margin-top: 1.5rem; color: var(--on-ink-muted); font-size: 1.25rem; line-height: 1.45; text-wrap: pretty; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-.actions a { min-height: 3rem; padding-inline: 1.25rem; font-size: 1.0625rem; }
-.note { display: flex; align-items: center; gap: 0.4rem; margin-top: 1.25rem; color: var(--muted); }
-.example { display: grid; gap: 0.6rem; margin: 0; }
-.example p { width: fit-content; max-width: 85%; padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: 14px; font-size: 1rem; }
-.agent { background: var(--surface); border-bottom-left-radius: 3px !important; }
-.customer { justify-self: end; background: #dbe7fa; border-color: #bdd1f0 !important; border-bottom-right-radius: 3px !important; }
-.example figcaption { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; padding: 0.7rem 1rem; border-radius: var(--radius); background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.actions a { min-height: 3.25rem; padding-inline: 1.4rem; font-size: 1.125rem; }
+.note { display: flex; align-items: flex-start; gap: 0.5rem; margin-top: 1.5rem; color: var(--on-ink-muted); }
+.note svg { margin-top: 0.2rem; }
 
-@media (max-width: 56rem) {
-  .page { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 2rem; padding: 1.5rem 1.25rem; }
-  .intro h1 { margin-top: 1rem; font-size: 2.125rem; }
-  .lead { font-size: 1rem; }
-  .actions { margin-top: 1.25rem; }
+/* The example plays once: four messages, the line to the delivery system, the new status. */
+.scene { align-self: center; display: grid; justify-items: center; width: 100%; max-width: 30rem; margin: 0; justify-self: end; }
+.chat { display: grid; gap: 0.6rem; width: 100%; padding: 1.25rem; border-radius: 22px 22px 12px 12px; background: var(--ink-raised); }
+.chat p { width: fit-content; max-width: 88%; padding: 0.65rem 0.95rem; border-radius: 16px; font-size: 1.0625rem; line-height: 1.4; animation: arrive 500ms var(--ease) both; }
+.agent { border-bottom-left-radius: 4px !important; background: #fff; color: var(--ink); }
+.customer { justify-self: end; border-bottom-right-radius: 4px !important; background: var(--accent); color: var(--ink); }
+.chat p:nth-child(1) { animation-delay: 150ms; }
+.chat p:nth-child(2) { animation-delay: 900ms; }
+.chat p:nth-child(3) { animation-delay: 1700ms; }
+.chat p:nth-child(4) { animation-delay: 2600ms; }
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+.line { width: 3px; height: 2.25rem; background: var(--ink-line); }
+.line i { display: block; height: 100%; background: var(--accent); transform-origin: top; animation: draw 450ms var(--ease) 3100ms both; }
+@keyframes draw { from { transform: scaleY(0); } }
+.slip { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.75rem 1rem; width: 100%; padding: 1.1rem 1.25rem 0.8rem; border-radius: 12px; background: var(--surface); color: var(--ink); }
+.stamp { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--ok); color: #fff; animation: stamp 500ms var(--ease) 3500ms both; }
+@keyframes stamp { from { background: var(--tint); color: transparent; transform: scale(0.8); } }
+.states { display: grid; }
+.states > * { grid-area: 1 / 1; display: grid; }
+.states b { font-size: 1.375rem; font-weight: 650; line-height: 1.2; }
+.states small { color: var(--muted); font-size: 1rem; }
+.before { opacity: 0; animation: leave 300ms var(--ease) 3500ms both; }
+@keyframes leave { from { opacity: 1; } to { opacity: 0; } }
+.after { animation: arrive 500ms var(--ease) 3600ms both; }
+.system { grid-column: 1 / -1; padding-top: 0.6rem; border-top: 1px dashed var(--line-strong); color: var(--muted); font-size: 0.9375rem; }
+
+.languages { max-width: 79rem; margin: 0 auto; padding: 5rem 1.5rem 6rem; }
+.languages h2 { max-width: 34rem; font-size: 2rem; font-stretch: 110%; letter-spacing: -0.015em; }
+.languages dl { margin: 2rem 0; border-top: 2px solid var(--ink); }
+.languages dl > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 1.5rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.languages dt { font-weight: 600; }
+.languages dd { font-size: 1.1875rem; line-height: 1.5; text-wrap: pretty; }
+.yes { min-width: 5rem; padding: 0.35rem 1rem; border-radius: 16px 16px 4px 16px; background: var(--ink); color: #fff; text-align: center; }
+
+@media (max-width: 60rem) {
+  .hero { grid-template: auto auto auto / minmax(0, 1fr); gap: 2.5rem; min-height: 0; padding: 1rem 1.25rem 3rem; }
+  .intro h1 { font-size: clamp(2.5rem, 11.5vw, 4rem); }
+  .lead { margin-top: 1rem; font-size: 1.125rem; }
+  .actions { margin-top: 1.5rem; }
   .actions a { flex: 1 1 100%; }
-  .note { align-items: flex-start; }
+  .scene { justify-self: center; }
+  .languages { padding: 3rem 1.25rem 4rem; }
+  .languages h2 { font-size: 1.625rem; }
+  .languages dl > div { grid-template-columns: minmax(0, 1fr) auto; }
+  .languages dt { grid-column: 1 / -1; }
+  .languages dd { font-size: 1.0625rem; }
 }
-@media (max-width: 56rem) and (max-height: 60rem) { .example p:nth-of-type(-n + 2) { display: none; } }

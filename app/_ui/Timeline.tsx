@@ -11,10 +11,11 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
       {newest.map((e, i) => (
         <li key={e.id}>
           {dayName(e.at) !== (i ? dayName(newest[i - 1]!.at) : '') && <h3 className={styles.day}>{dayName(e.at)}</h3>}
-          <div className={styles.entry}>
+          <div className={`${styles.entry} ${e.from === 'tms' ? styles.tms : ''}`}>
             <time dateTime={e.at}>{clock(e.at)}</time>
-            <span className={e.from === 'tms' ? styles.tms : styles.app}>{e.from === 'tms' ? 'TMS' : 'Our app'}</span>
-            <div>{e.text}{e.detail && <p className={styles.detail}>{e.detail}</p>}</div>
+            <span className={styles.stop} />
+            <div className={styles.text}>{e.text}{e.detail && <p className={styles.detail}>{e.detail}</p>}</div>
+            <span className={styles.from}>{e.from === 'tms' ? 'TMS' : 'Our app'}</span>
           </div>
         </li>
       ))}

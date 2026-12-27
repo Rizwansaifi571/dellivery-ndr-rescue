@@ -70,7 +70,9 @@ export function Chat<T extends ChatView>({ id, readUrl = `/api/chat/${id}`, onDa
   if (!view) {
     return (
       <section className={styles.chat} aria-label="Chat">
-        <p className={styles.empty} role={problem ? 'alert' : 'status'}>{problem ?? 'Opening the chat…'}</p>
+        {problem ? <p className={styles.empty} role="alert"><Icon name="alert" size={28} />{problem}</p> : (
+          <div className={styles.loading} role="status"><span className="visually-hidden">Opening the chat…</span><div className="skeleton" /><div className="skeleton" /><div className="skeleton" /></div>
+        )}
       </section>
     );
   }

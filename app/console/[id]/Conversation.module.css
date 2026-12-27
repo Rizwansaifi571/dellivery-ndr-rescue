@@ -1,35 +1,41 @@
-.page { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr); height: calc(100dvh - 3.3rem); }
-.title { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; padding: 0.6rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--surface); }
-.title h1 { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
-.back { display: inline-flex; align-items: center; gap: 0.2rem; }
+.page { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr); height: calc(100dvh - 3.75rem); }
+.title { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; padding: 0.75rem 1.5rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+.title h1 { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .chat { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--surface); }
-.chat > :global(.notice) { margin: 0.6rem 1.25rem 0; }
-.messages { position: relative; flex: 1; min-height: 8rem; overflow-y: auto; padding: 1rem 1.25rem; background: var(--bg); }
+.chat > :global(.notice) { margin: 0.75rem 1.5rem 0; }
+.messages { position: relative; flex: 1; min-height: 8rem; overflow-y: auto; padding: 1.25rem 1.5rem; background: var(--bg); }
 .messages:focus-visible { outline-offset: -2px; }
-.message { width: fit-content; max-width: 78%; margin-bottom: 0.6rem; }
-.message small { display: block; margin-bottom: 0.1rem; color: var(--muted); font-size: 0.75rem; }
-.message p { padding: 0.45rem 0.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; }
+.message { width: fit-content; max-width: min(36rem, 80%); margin-bottom: 0.8rem; }
+.message small { display: block; margin-bottom: 0.2rem; color: var(--muted); font-size: 0.875rem; }
+.message p { padding: 0.55rem 0.9rem; border-radius: 16px 16px 16px 5px; background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; }
 .agent, .human { margin-left: auto; }
 .agent small, .human small { text-align: right; }
-.agent p { background: #dbe7fa; border-color: #bdd1f0; }
-.human p { background: var(--ok-soft); border-color: #b5dcc7; }
-.desk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.7rem 1.25rem; border-top: 1px solid var(--line); }
+.agent p { border-radius: 16px 16px 5px 16px; background: var(--ink); color: #fff; }
+.human p { border-radius: 16px 16px 5px 16px; background: #cbe9d9; }
+.desk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.85rem 1.5rem; border-top: 1px solid var(--line); }
 .desk > p { flex: 1 1 12rem; }
-.side { overflow-y: auto; padding: 1rem 1.25rem 2rem; }
-.side section + section { margin-top: 1.5rem; }
-.side h2 { margin-bottom: 0.4rem; font-size: 1rem; }
-.facts { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.2rem 0.75rem; }
+.side { overflow-y: auto; padding: 0 1.5rem 2rem; background: var(--surface); }
+.side section { padding: 1.25rem 0; }
+.side section + section { border-top: 1px solid var(--line); }
+.side section > button { margin-top: 0.9rem; }
+.side h2 { margin-bottom: 0.7rem; font-size: 1.1875rem; }
+.facts { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.35rem 0.9rem; }
 .facts > div { display: contents; }
 .facts dt { color: var(--muted); }
-.facts dd { overflow-wrap: anywhere; }
+.facts dd { font-weight: 500; overflow-wrap: anywhere; }
 .muted { color: var(--muted); }
-.loading { display: grid; justify-items: center; gap: 0.75rem; padding: 4rem 1rem; }
+.loading { display: grid; justify-items: center; gap: 1rem; padding: 18vh 1.5rem; font-size: 1.125rem; text-align: center; }
+.waiting { composes: page; }
+.waiting > div { margin: 1.5rem; border-radius: 16px; }
+.waiting > div:first-of-type { grid-column: 1 / -1; height: 1.8rem; margin: 0.9rem 1.5rem; }
 @media (max-width: 56rem) {
   .page { display: block; height: auto; }
-  .title { padding: 0.6rem 0.75rem; }
+  .title { padding: 0.75rem 1rem; }
   .chat { border: 0; border-bottom: 1px solid var(--line); }
-  .messages { max-height: 60dvh; padding: 0.75rem; }
+  .chat > :global(.notice) { margin-inline: 1rem; }
+  .messages { max-height: 60dvh; padding: 1rem; }
   .message { max-width: 88%; }
-  .desk { padding: 0.7rem 0.75rem; }
-  .side { padding: 1rem 0.75rem 2rem; }
+  .desk { padding: 0.75rem 1rem; }
+  .side { padding: 0 1rem 2rem; }
+  .waiting > div { height: 45dvh; margin: 1rem; }
 }

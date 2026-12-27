@@ -49,10 +49,11 @@ export function Conversation({ id }: { id: string }) {
   };
   const click = (action: ConsoleAction) => act(action).catch((error) => setProblem(errorText(error)));
 
+  if (!data && !problem) return <main className={styles.waiting} role="status"><span className="visually-hidden">Loading the conversation…</span><div className="skeleton" /><div className="skeleton" /><div className="skeleton" /></main>;
   if (!data) {
     return (
       <main className={styles.loading}>
-        <p role={problem ? 'alert' : 'status'}>{problem ?? 'Loading the conversation…'}</p>
+        <p role="alert">{problem}</p>
         <Link href="/console">Back to the list</Link>
       </main>
     );
@@ -60,7 +61,7 @@ export function Conversation({ id }: { id: string }) {
   return (
     <main className={styles.page}>
       <div className={styles.title}>
-        <Link href="/console" className={styles.back}><Icon name="back" /> All chats</Link>
+        <Link href="/console" className="back"><Icon name="back" /> All chats</Link>
         <h1>{data.awb}</h1>
         <span>{data.brand}, {REASONS[data.reason] ?? wordsFor(data.reason)}, {LANGUAGE_NAMES[data.language] ?? data.language}</span>
         <SourceTag source={data.source} />

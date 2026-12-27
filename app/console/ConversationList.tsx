@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ListRow, Overview } from '@/src/console/queries';
 import { LANGUAGE_NAMES, REASONS, wordsFor } from '@/src/console/labels';
-import { NeedsPerson, SourceTag, StatusBadge } from '@/app/_ui/Badges';
+import { SourceTag, StatusBadge } from '@/app/_ui/Badges';
 import { Icon } from '@/app/_ui/Icon';
 import { since } from '@/app/_ui/time';
 import styles from './ConversationList.module.css';
@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function ConversationList({ data, page, filtered, change }: Props) {
-  if (!data) return <div className={styles.loading} role="status">Loading conversations…</div>;
+  if (!data) return <div className={styles.loading} role="status"><span className="visually-hidden">Loading conversations…</span>{Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton" />)}</div>;
   if (!data.rows.length) {
     return (
       <div className={styles.empty}>
@@ -23,14 +23,17 @@ export function ConversationList({ data, page, filtered, change }: Props) {
       </div>
     );
   }
+  const urgent = data.rows.filter((row) => row.needsHuman);
+  const others = data.rows.filter((row) => !row.needsHuman);
   const pages = Math.ceil(data.total / data.pageSize);
   return (
     <>
       <table className={styles.table}>
         <thead>
-          <tr><th>Shipment</th><th>Status</th><th>Reason</th><th>Language</th><th>Last message</th><th>Waiting</th><th>Source</th></tr>
+          <tr><th>Shipment</th><th>Status</th><th>Reason</th><th>Last message</th><th>Waiting</th><th>Source</th></tr>
         </thead>
-        <tbody>{data.rows.map((row) => <Row key={row.id} row={row} />)}</tbody>
+        {urgent.length > 0 && <Group name="Needs a person" rows={urgent} />}
+        {others.length > 0 && <Group name={urgent.length > 0 ? 'Everything else' : 'All conversations'} rows={others} />}
       </table>
       <nav className={styles.pages} aria-label="Pages">
         <span>{data.total} conversation{data.total === 1 ? '' : 's'}, page {page} of {pages}</span>
@@ -43,12 +46,18 @@ export function ConversationList({ data, page, filtered, change }: Props) {
 
 const SENDERS: Record<string, string> = { customer: 'Customer', agent: 'Agent', human: 'Desk' };
 
+const Group = ({ name, rows }: { name: string; rows: ListRow[] }) => (
+  <tbody>
+    <tr className={styles.group}><th colSpan={6} scope="rowgroup">{name}</th></tr>
+    {rows.map((row) => <Row key={row.id} row={row} />)}
+  </tbody>
+);
+
 const Row = ({ row }: { row: ListRow }) => (
   <tr className={row.needsHuman ? styles.urgent : undefined}>
     <td className={styles.shipment}><Link prefetch={false} href={`/console/${row.id}`}>{row.awb}</Link><span>{row.brand}</span></td>
-    <td className={styles.status}>{row.needsHuman && <NeedsPerson />}<StatusBadge status={row.status} outcome={row.outcome} /></td>
-    <td className={styles.reason}>{REASONS[row.reason] ?? wordsFor(row.reason)}</td>
-    <td>{LANGUAGE_NAMES[row.language] ?? row.language}</td>
+    <td className={styles.status}><StatusBadge status={row.status} outcome={row.outcome} /></td>
+    <td className={styles.reason}>{REASONS[row.reason] ?? wordsFor(row.reason)}<span>{LANGUAGE_NAMES[row.language] ?? row.language}</span></td>
     <td className={styles.last}>{row.lastMessage ? <p><b>{SENDERS[row.lastMessage.from]}:</b> {row.lastMessage.text}</p> : 'No message was sent'}</td>
     <td className={styles.waiting}>{waiting(row)}</td>
     <td><SourceTag source={row.source} /></td>

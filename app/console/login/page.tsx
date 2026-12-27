@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getContext } from '@/src/runtime';
+import { Brand } from '@/app/_ui/Brand';
 import { Icon } from '@/app/_ui/Icon';
 import { LoginForm } from './LoginForm';
 import styles from './login.module.css';
@@ -14,9 +15,17 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const target = /^\/console(\/[0-9a-f-]{36})?$/.test(next) ? next : '/console';
   return (
     <main className={styles.page}>
-      <Link href="/" className={styles.back}><Icon name="back" /> Start page</Link>
-      <h1>NDR ops console</h1>
-      <LoginForm target={target} demoAccess={config.console.demoAccess} hasPassword={Boolean(config.console.password)} />
+      <div className={`on-ink ${styles.intro}`}>
+        <Brand name="NDR desk" />
+        <div>
+          <h1>NDR ops console</h1>
+          <p>Every chat, every TMS booking, and the ones that need a person.</p>
+        </div>
+        <Link href="/" className="back"><Icon name="back" /> Start page</Link>
+      </div>
+      <div className={styles.ways}>
+        <LoginForm target={target} demoAccess={config.console.demoAccess} hasPassword={Boolean(config.console.password)} />
+      </div>
     </main>
   );
 }
