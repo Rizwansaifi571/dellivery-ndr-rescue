@@ -207,8 +207,8 @@ flowchart TB
   ok -->|refused| rej([Customer<br/>chooses again]):::warn
   ok -->|lost, or 5xx| read[Read the<br/>shipment]:::ink
   read -->|booked| conf
-  read -->|not booked| again[Send again,<br/>SAME key]:::ink
-  again --> ok
+  read -->|not booked| again[Send again,<br/>SAME key,<br/>check again]:::ink
+  again --> conf
   read -->|no answer| wait([Next job<br/>continues]):::soft
   classDef ink fill:#0f1b2d,stroke:#788697,color:#ffffff
   classDef gold fill:#f7a823,stroke:#b8740a,color:#0f1b2d
