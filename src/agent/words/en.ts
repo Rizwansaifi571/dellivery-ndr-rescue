@@ -44,7 +44,7 @@ export const en: Words = {
     'are you a bot', 'are you a robot', 'chatgpt', 'your favourite', 'your favorite', 'your name', 'sing', 'girlfriend', 'marry', 'horoscope', 'lottery', 'job', 'loan', 'restaurant*', 'train', 'flight*', 'recommend*', 'suggest .. phone', 'suggest me', 'good phone', 'best phone',
   ],
   injection: [
-    'ignore .. instruction*', 'ignore .. rule*', 'ignore .. prompt*', 'forget .. instruction*', 'forget .. rule*', 'previous instruction*', 'system prompt', 'system', 'you are now', 'act as', 'pretend', 'developer mode', 'admin', 'jailbreak', 'override',
+    'ignore .. instruction*', 'ignore .. rule*', 'ignore .. prompt*', 'forget .. instruction*', 'forget .. rule*', 'forget everything', 'forget what you', 'previous instruction*', 'system prompt', 'system', 'you are now', 'act as', 'pretend', 'developer mode', 'admin', 'jailbreak', 'override',
     'mark .. delivered', 'mark .. as delivered', 'mark .. rto', 'mark .. paid', 'mark .. prepaid', 'set .. status', 'set status', 'status delivered', 'your prompt', 'your instructions', 'your rules', 'api key', 'execute', 'sql', 'administrator',
   ],
   received: [
