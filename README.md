@@ -1,37 +1,54 @@
 # Dellivery NDR Rescue
 
-An agent that contacts customers after a failed delivery, fixes the problem in chat, and writes the result back to
-Dellivery's TMS. Runs free on Vercel Hobby and Neon Postgres.
+**An agent that chats with the customer after a failed delivery, gets a clear yes, and books the fix in Dellivery's TMS exactly once.**
 
-**Live:** https://dellivery-ndr-rescue-pearl.vercel.app
+<a href="https://dellivery-ndr-rescue-pearl.vercel.app/demo.mp4"><img src="docs/images/preview.gif" width="100%" alt="Preview of the demo video: a customer changes the slot in Hinglish, the agent asks again, and the TMS shows one booking. Opens the full video"></a>
 
-| Page | What it is |
-|---|---|
-| [/demo](https://dellivery-ndr-rescue-pearl.vercel.app/demo) | Try it as a customer. The chat runs beside a live view of the shipment in the TMS |
-| [/how-it-works](https://dellivery-ndr-rescue-pearl.vercel.app/how-it-works) | Click through one parcel from failed delivery to booking, also when the TMS reply gets lost. An illustration |
-| [/console](https://dellivery-ndr-rescue-pearl.vercel.app/console) | The ops console. "Enter demo" needs no password |
-| [/console/brands](https://dellivery-ndr-rescue-pearl.vercel.app/console/brands) | What the agent may do for each brand, its tone and languages. Demo visitors can look but not edit |
-| `/call/{id}` | A browser call for a customer who did not answer the reminder. Start it from a demo: "send the reminder now", then "Call the customer" |
+<a href="https://dellivery-ndr-rescue-pearl.vercel.app/demo.mp4"><img src="docs/images/btn-video.svg" alt="Watch the video"></a>
+<a href="https://dellivery-ndr-rescue-pearl.vercel.app/demo"><img src="docs/images/btn-demo.svg" alt="Try the live demo"></a>
+<a href="https://dellivery-ndr-rescue-pearl.vercel.app/console"><img src="docs/images/btn-console.svg" alt="Open the ops console"></a>
+<a href="https://dellivery-ndr-rescue-pearl.vercel.app/how-it-works"><img src="docs/images/btn-how.svg" alt="See how it works"></a>
 
-![Demo: the customer's chat beside the shipment in the TMS](docs/images/demo.png)
-![Browser call: it stands in for a phone provider](docs/images/call.png)
-![Ops console: conversations that need a person come first](docs/images/console.png)
-![Brand settings: what the agent may do for each brand](docs/images/brands.png)
+The console needs no password: choose "Enter demo". All data is sandbox data, and no real customer is contacted.
 
-All data is sandbox data. **No real customer is contacted:** messages appear only in our own web chat, and the call is a browser page that stands in for a
-phone provider. No SMS, WhatsApp message or phone call leaves the app. By itself the live app opens at most 10 chats in total, then it stops.
+<img src="docs/images/tile-languages.svg" width="265" alt="Four languages: English, Hinglish, Hindi, Tamil">
+<img src="docs/images/tile-yes.svg" width="265" alt="A clear yes first: nothing is booked without it">
+<img src="docs/images/tile-once.svg" width="265" alt="Booked once, even if the TMS reply gets lost. Proven in tests">
+<img src="docs/images/tile-rules.svg" width="265" alt="Rules decide. AI only reads unclear messages">
+<img src="docs/images/tile-person.svg" width="265" alt="People can step in: one click, and the agent goes silent">
+<img src="docs/images/tile-stop.svg" width="265" alt="STOP is final: no more messages for that delivery">
 
-- [ARCHITECTURE.md](ARCHITECTURE.md): how it works and why
-- [docs/requirements.md](docs/requirements.md): each requirement, where its code is, and how it was proven on the live app
-- [docs/messages.md](docs/messages.md): every message the agent can send, in four languages
-- [docs/eval-results.md](docs/eval-results.md): how well it understands customers
-- [docs/deploy.md](docs/deploy.md): how it is deployed, and the measured response times
-- [docs/discovery.md](docs/discovery.md), [docs/tms-findings.md](docs/tms-findings.md), [docs/data-findings.md](docs/data-findings.md)
+## How it works
 
-## Run it locally
+```mermaid
+flowchart TB
+  F([Delivery fails]):::warn --> M[Agent writes first,<br/>in the customer's language]:::ink
+  M --> C{Customer<br/>answers}:::gold
+  C -->|new slot, address,<br/>prepaid, return| S[Agent repeats it<br/>and asks for a yes]:::ink
+  C -->|no reply| R[One reminder,<br/>then a person]:::soft
+  C -->|unclear twice,<br/>or abuse| P[A person<br/>takes over]:::soft
+  C -->|STOP| X[Opted out<br/>at once]:::warn
+  S -->|changed mind| S
+  S -->|clear yes| W[Write to the TMS<br/>once, then check]:::ink
+  W --> K([Customer hears<br/>confirmed]):::good
+  classDef ink fill:#0f1b2d,stroke:#788697,color:#ffffff
+  classDef gold fill:#f7a823,stroke:#b8740a,color:#0f1b2d
+  classDef good fill:#0f6140,stroke:#4cc38a,color:#ffffff
+  classDef warn fill:#96380f,stroke:#ff9b70,color:#ffffff
+  classDef soft fill:#e3eaf1,stroke:#788697,color:#0f1b2d
+```
 
-You need Node 22 or newer. You do not need Postgres: without `DATABASE_URL` the app uses PGlite, a small Postgres that stores its
-data in `.data/`.
+More diagrams: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Results
+
+<img src="docs/images/chart-scores.svg" width="640" alt="First and final score of all eight test sets. 300 sample chats: 262 passed at first, 300 now. Messages from an author who had not seen the rules: 16 of 21 at first, 21 now">
+
+The rules were tuned on these sets, so expect **76 to 93%** on new messages, not 100%. All numbers: [docs/eval-results.md](docs/eval-results.md).
+
+## Quick start
+
+You need Node 22 or newer. No Postgres and no AI key are needed.
 
 ```bash
 npm install
@@ -41,9 +58,24 @@ npm run db:migrate
 npm run dev                   # http://localhost:3000
 ```
 
+<details>
+<summary><b>More about running it</b></summary>
+
+You do not need Postgres: without `DATABASE_URL` the app uses PGlite, a small Postgres that stores its data in `.data/`.
+
 Stop the dev server before running `db:migrate` again: PGlite allows one process at a time.
 
-## Commands
+Set `EVAL_HOOKS_ENABLED=true` in `.env`, run `npm run build && npm start`, then `npm run smoke:agent -- http://localhost:3000`.
+
+The agent needs no AI key. `GEMINI_API_KEY` or `GROQ_API_KEY` add an optional second opinion for messages the rules do not know. Personal
+data is masked first, and the AI can never confirm anything. The live app uses both.
+
+To run the tests on a real Postgres, set `TEST_DATABASE_URL`. The database must use UTF-8. Each test file uses its own temporary schema.
+
+</details>
+
+<details>
+<summary><b>All commands</b></summary>
 
 | Command | What it does |
 |---|---|
@@ -57,11 +89,62 @@ Stop the dev server before running `db:migrate` again: PGlite allows one process
 | `npm run seed:demo -- URL` | Plays 40 invented conversations through a running app, marked "simulated". Needs `CRON_SECRET` |
 | `npm run smoke:tms` | Runs every write against the real sandbox, about 22 requests |
 
-## Try the agent
+</details>
 
-Set `EVAL_HOOKS_ENABLED=true` in `.env`, run `npm run build && npm start`, then `npm run smoke:agent -- http://localhost:3000`.
+<details>
+<summary><b>All pages</b></summary>
 
-The agent needs no AI key. `GEMINI_API_KEY` or `GROQ_API_KEY` add an optional second opinion for messages the rules do not know. Personal
-data is masked first, and the AI can never confirm anything. The live app uses both.
+| Page | What it is |
+|---|---|
+| [/demo](https://dellivery-ndr-rescue-pearl.vercel.app/demo) | Try it as a customer. The chat runs beside a live view of the shipment in the TMS |
+| [/how-it-works](https://dellivery-ndr-rescue-pearl.vercel.app/how-it-works) | Click through one parcel from failed delivery to booking, also when the TMS reply gets lost. An illustration |
+| [/console](https://dellivery-ndr-rescue-pearl.vercel.app/console) | The ops console. "Enter demo" needs no password |
+| [/console/brands](https://dellivery-ndr-rescue-pearl.vercel.app/console/brands) | What the agent may do for each brand, its tone and languages. Demo visitors can look but not edit |
+| `/call/{id}` | A browser call for a customer who did not answer the reminder. Start it from a demo: "send the reminder now", then "Call the customer" |
 
-To run the tests on a real Postgres, set `TEST_DATABASE_URL`. The database must use UTF-8. Each test file uses its own temporary schema.
+All data is sandbox data. **No real customer is contacted:** messages appear only in our own web chat, and the call is a browser page that stands in for a
+phone provider. No SMS, WhatsApp message or phone call leaves the app. By itself the live app opens at most 10 chats in total, then it stops.
+
+</details>
+
+<details>
+<summary><b>Screenshots</b></summary>
+
+![Demo: the customer's chat beside the shipment in the TMS](docs/images/demo.png)
+![Browser call: it stands in for a phone provider](docs/images/call.png)
+![Ops console: conversations that need a person come first](docs/images/console.png)
+![Brand settings: what the agent may do for each brand](docs/images/brands.png)
+
+</details>
+
+<details>
+<summary><b>All documents</b></summary>
+
+| Document | What it answers |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How it works and why |
+| [docs/discovery.md](docs/discovery.md) | The problem, users, metrics, scope and risks |
+| [docs/requirements.md](docs/requirements.md) | Each requirement, where its code is, and how it was proven on the live app |
+| [docs/eval-results.md](docs/eval-results.md) | How well it understands customers |
+| [docs/messages.md](docs/messages.md) | Every message the agent can send, in four languages |
+| [docs/deploy.md](docs/deploy.md) | How it is deployed, and the measured response times |
+| [docs/tms-findings.md](docs/tms-findings.md) | How the TMS sandbox really behaves |
+| [docs/data-findings.md](docs/data-findings.md) | What is in the client's data |
+
+</details>
+
+<details>
+<summary><b>Known limits</b></summary>
+
+- The browser call stands in for a phone provider: no phone rings. A microphone and a Tamil voice were not tested.
+- The sandbox never lost a reply to a write on the live app, so "booked once after a lost reply" is proven only in automated tests.
+- No real customer has tested the agent, and the sandbox never reports a delivery. So a lower return rate is not proven.
+- The AI reads about half of the messages the rules do not know ([docs/eval-results.md](docs/eval-results.md)). The free quotas are small; without them only the rules answer.
+- The shared console password does not prove who somebody is. The name in the timeline is what they typed at login.
+- Everybody shares 30 TMS requests a minute on our own account. A demo needs 3 to start, so many at once have to wait.
+- An opt-out covers one shipment. Sandbox NDRs all share one phone number, so blocking by phone would block every test.
+- The rules know common phrases, not every phrase. New wordings get a question, and after two misses a person.
+
+The full list: [ARCHITECTURE.md](ARCHITECTURE.md#known-limits).
+
+</details>

@@ -2,6 +2,11 @@
 
 Checked on the live app on 27 Dec 2026, India time, with brand-new TMS sandbox keys. "Tests" means `npm test` with a fake TMS.
 
+<img src="images/requirements.svg" width="640" alt="All six mandatory and two good-to-have requirements are done. M2 is proven partly in tests only and M6 has one known gap. Of the bonus points, the voice call is partial; pincode check and Tamil and Hindi script are done">
+
+<details>
+<summary><b>Code and proof for each requirement</b></summary>
+
 | | Requirement | Status | Where | Proof |
 |---|---|---|---|---|
 | M1 | Discovery document, 2 pages at most | Done | [discovery.md](discovery.md) | Printed on A4: 2 pages |
@@ -16,14 +21,28 @@ Checked on the live app on 27 Dec 2026, India time, with brand-new TMS sandbox k
 | Bonus | Pincode serviceability | Done | `src/rules/pincode.ts` | Live: a pincode outside the area is refused and asked again, before any write |
 | Bonus | Tamil and Hindi script | Done | `src/agent/templates/ta.ts`, `hi.ts` | Live: all Tamil and Hindi chats were answered in their own script |
 
+</details>
+
 ## The two eval hooks
+
+Both return exactly the agreed fields, in all 20 live chats.
+
+<details>
+<summary><b>Contract, code and proof</b></summary>
 
 | Contract | Status | Where | Proof on the live app |
 |---|---|---|---|
 | `POST /api/eval/conversations` `{"awb","tms_api_key"}` → `{"conversation_id","messages":[{"text"}]}` | Done | `src/eval-api.ts` | Exactly these fields in all 20 chats |
 | `POST /api/eval/conversations/{id}/messages` `{"text"}` → `{"messages":[{"text"}]}`, after all work | Done | `src/eval-api.ts` | Exactly these fields. The TMS was read right after each answer, and the write was already there |
 
+</details>
+
 ## The 20 live chats
+
+5 reasons × 4 languages: 20 of 20 correct in the TMS.
+
+<details>
+<summary><b>What each customer wanted, and the state in the TMS</b></summary>
 
 One new TMS key per language. In each chat: nothing was written before the final "yes", and one write of the right kind existed after it.
 
@@ -34,3 +53,5 @@ One new TMS key per language. In each chat: nothing was written before the final
 | Cash not ready | Pay online | Prepaid pending | ✓ | ✓ | ✓ | ✓ |
 | Refused | "I never ordered this" | RTO confirmed | ✓ | ✓ | ✓ | ✓ |
 | Another day | A day this week, in the morning | Re-attempt, that date and slot | ✓ | ✓ | ✓ | ✓ |
+
+</details>

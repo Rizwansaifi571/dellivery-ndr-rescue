@@ -1,9 +1,23 @@
 # Data findings: pilot pack v1.1
 
+**The files are clean, but their meaning is not.** 2,000 failed deliveries and 300 sample chats.
+
+<img src="images/chart-reasons.svg" width="600" alt="Why 2,000 deliveries failed: not reachable 757, address problem 462, asked for another day 270, refused 266, cash not ready 245">
+
+<img src="images/chart-data-language.svg" width="600" alt="Preferred language: Hindi 675, not given 613, English 452, Tamil 260">
+
+| What we found | What the agent does |
+|---|---|
+| 31% have no language, and Hinglish does not exist as a value | Reads the language from the customer's reply |
+| The stored address does not show its own fault | Trusts the reason, and asks the customer |
+| 45% of the attempts fall between 21:00 and 08:00 | Opens no chat at night |
+| The samples have no wrong person, no change of mind and no Sunday | We wrote our own cases for these |
+
+<details>
+<summary><b>1. Files</b></summary>
+
 Produced with `scripts/probe/profile_events.py`, `profile_conversations.py` and `profile_extra.py`.
 Names, phones and addresses below are made up or masked.
-
-## 1. Files
 
 | File | What it is |
 |---|---|
@@ -15,7 +29,10 @@ Names, phones and addresses below are made up or masked.
 
 None of the files contained text that tried to instruct the reader.
 
-## 2. NDR events (2,000)
+</details>
+
+<details>
+<summary><b>2. NDR events: fields, counts and dirty data</b></summary>
 
 ```json
 {"ndr_id":"NDRSAMPLE0xxxx","awb":"DLVSAMPLE1xxxxx","brand":"Wakefit","reason_code":"CUSTOMER_NOT_REACHABLE",
@@ -52,7 +69,10 @@ ask for one shipment with `?awb=`.
 - 401 attempts fall on a Sunday, although there are no Sunday deliveries. The timestamps are synthetic.
 - The file is not sorted by time, so do not assume feed order.
 
-## 3. Sample conversations (300)
+</details>
+
+<details>
+<summary><b>3. Sample conversations: format and outcomes</b></summary>
 
 ```json
 {"conversation_id":"CONV000","reason_code":"ADDRESS_ISSUE","language":"en","city":"Bengaluru","brand":"Bewakoof",
@@ -79,7 +99,10 @@ Only customer turns are present; there are no agent replies. There is no AWB, so
 - **Every write except opt-out follows a confirming "yes" turn.** Writing before that "yes" is wrong.
 - Discount requests occur under both CUSTOMER_REFUSED (11) and COD_NOT_READY (6).
 
-### Edge cases
+</details>
+
+<details>
+<summary><b>Edge cases in the samples</b></summary>
 
 | Edge case | In the samples? |
 |---|---|
@@ -97,10 +120,15 @@ Only customer turns are present; there are no agent replies. There is no AWB, so
 
 The bottom two rows never occur, so a perfect score on this set says nothing about them. We need our own cases.
 
-### Things the eval must allow for
+</details>
+
+<details>
+<summary><b>Things the eval must allow for</b></summary>
 
 - `kal` and `parso` can also mean yesterday and the day before. Here they always mean the future.
 - `day_offset` is relative to the run date. On a Saturday +1 is a Sunday, and on a Friday +2 is. The TMS rejects both, so
   the gold cannot be met on those days. Run the eval against a fixed test date.
 - The address text is Latin script even in Hindi and Tamil messages. Every gold pincode fits its city.
 - Only 5 of the 10 event brands appear in the conversations.
+
+</details>

@@ -1,6 +1,7 @@
 # Discovery: Dellivery NDR Rescue
 
-27 Dec 2026. Sources: client brief, kick-off transcript, pilot pack, live TMS sandbox tests.
+> **Goal:** fix a failed delivery in one short chat, before the parcel goes back, and never book twice.<br>
+> 27 Dec 2026. Sources: client brief, kick-off transcript, pilot pack, live TMS sandbox tests.
 
 ## Problem
 
@@ -20,9 +21,9 @@ brands are leaving over RTO rates.
 
 ## Today and with the agent
 
-- **Today:** attempt fails → row in a spreadsheet → an agent calls, often too late → most of the rest return.
-- **With the agent:** attempt fails → chat opens in the customer's language → the agent collects one outcome, checks it and asks for a clear yes →
-  the outcome is written to the TMS once and checked → the courier sees it on the next run.
+<img src="images/discovery-flow.svg" width="470" alt="Today: a delivery fails, a row goes into a spreadsheet, the call often comes too late and reaches about 35%, most of the rest return. With the agent: a delivery fails, a chat opens in the customer’s language, the answer is checked and needs a clear yes, and it is written to the TMS once">
+
+- **The outcome** is one of: new slot, corrected address, prepaid, return, opt-out. The courier sees it on the next run.
 - **To the desk:** no reply after one reminder, abuse, a wrong person, or anything the agent cannot settle.
 
 ## Success metrics (4 weeks)

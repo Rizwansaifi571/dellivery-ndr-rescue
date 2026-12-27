@@ -1,9 +1,68 @@
 # Architecture
 
-**Core principle: the AI only interprets messages. Our code decides every action, date, check and TMS write.**
+> **The AI only interprets messages. Our code decides every action, date, check and TMS write.**
+
+| Diagram | The one idea |
+|---|---|
+| [1. The system](#1-the-system) | One Next.js app and one database, both free |
+| [2. The conversation](#2-the-conversation) | Rules first. No write without a clear yes |
+| [3. The exactly-once write](#3-the-exactly-once-write) | Look before you send again |
+| [4. Human takeover](#4-human-takeover) | Person and agent never answer at the same time |
+| [Decisions and trade-offs](#decisions-and-trade-offs) | Why, and what each choice costs |
+
+## 1. The system
+
+Everything ends in one place: only the write-back service may change a shipment.
+
+```mermaid
+flowchart TB
+  customer([Customer chat<br/>and test hooks]):::gold --> agent[Conversation agent<br/>rules first]:::ink
+  desk([Person at the<br/>ops console]):::gold --> wb
+  cron([25 daily<br/>Vercel crons]):::soft --> tick[Background job]:::ink
+  agent -. only if unsure .-> llm[Gemini or Groq<br/>optional]:::soft
+  agent --> wb[Write-back<br/>exactly once]:::good
+  tick -->|reminders,<br/>first messages| agent
+  tick -->|unfinished<br/>writes| wb
+  tick --> imp[Import of<br/>failed deliveries]:::ink
+  wb --> client[TMS client<br/>retries, rate limit]:::ink
+  imp --> client
+  client <--> tms[(Dellivery<br/>TMS)]:::warn
+  tms -->|webhook,<br/>only a hint| imp
+  classDef ink fill:#0f1b2d,stroke:#788697,color:#ffffff
+  classDef gold fill:#f7a823,stroke:#b8740a,color:#0f1b2d
+  classDef good fill:#0f6140,stroke:#4cc38a,color:#ffffff
+  classDef warn fill:#96380f,stroke:#ff9b70,color:#ffffff
+  classDef soft fill:#e3eaf1,stroke:#788697,color:#0f1b2d
+```
+
+Agent, write-back, import and rate limiter keep all their state in Neon Postgres. Nothing is kept in memory.
+
+<details>
+<summary><b>The parts, and where their code is</b></summary>
 
 One Next.js project on Vercel Hobby, one Postgres database on Neon, both free. All business logic is in `src/` and knows
 nothing about Next.js. The route handlers in `app/api/` only check the request and call it.
+
+| Part | Where | Job |
+|---|---|---|
+| Pages | `app/` | Start page, `/how-it-works` (an illustration, it calls nothing), `/demo`, `/chat/[id]`, `/console`. They show data and call our API, nothing else. Colours and fonts are CSS variables in `app/globals.css` |
+| Routes | `app/api/` | Health, tick, webhook, eval hooks, chat, demo, console |
+| Customer chat | `src/chat-api.ts` | What a customer may see and send |
+| Demo | `src/demo.ts` | Fresh sandbox shipments for judges and for the seed script |
+| Ops console | `src/console/` | Login, list, conversation, metrics, and what a person may do |
+| Agent | `src/agent/` | Understands a message, decides, answers. See below |
+| Write-back | `src/writeback/` | Gets each customer decision into the TMS exactly once |
+| TMS client | `src/tms/` | Typed calls, errors, retries for reads, shared rate limiter |
+| Rules | `src/rules/` | Dates, slots and pincodes. No side effects |
+| Import | `src/ndr/` | Sweep of open NDRs, single lookups, webhook parsing |
+| Jobs | `src/jobs/` | The tick: settle writes, reminders, sweep, outreach |
+| Database | `src/db/` | Connection, migrations, leases |
+| Logger | `src/logger.ts` | Prints only fields on an allow list and masks the rest |
+
+</details>
+
+<details>
+<summary><b>The full system diagram, with routes and triggers</b></summary>
 
 ```mermaid
 flowchart LR
@@ -29,25 +88,135 @@ flowchart LR
   console[Ops console<br/>/console] --> desk[Desk actions] --> wb
 ```
 
-## Components
+</details>
 
-| Part | Where | Job |
-|---|---|---|
-| Pages | `app/` | Start page, `/how-it-works` (an illustration, it calls nothing), `/demo`, `/chat/[id]`, `/console`. They show data and call our API, nothing else. Colours and fonts are CSS variables in `app/globals.css` |
-| Routes | `app/api/` | Health, tick, webhook, eval hooks, chat, demo, console |
-| Customer chat | `src/chat-api.ts` | What a customer may see and send |
-| Demo | `src/demo.ts` | Fresh sandbox shipments for judges and for the seed script |
-| Ops console | `src/console/` | Login, list, conversation, metrics, and what a person may do |
-| Agent | `src/agent/` | Understands a message, decides, answers. See below |
-| Write-back | `src/writeback/` | Gets each customer decision into the TMS exactly once |
-| TMS client | `src/tms/` | Typed calls, errors, retries for reads, shared rate limiter |
-| Rules | `src/rules/` | Dates, slots and pincodes. No side effects |
-| Import | `src/ndr/` | Sweep of open NDRs, single lookups, webhook parsing |
-| Jobs | `src/jobs/` | The tick: settle writes, reminders, sweep, outreach |
-| Database | `src/db/` | Connection, migrations, leases |
-| Logger | `src/logger.ts` | Prints only fields on an allow list and masks the rest |
+<details>
+<summary><b>The scheduler: why 25 crons</b></summary>
 
-## Write-back
+The free Vercel plan starts each cron once a day, at any minute of the planned hour. So `vercel.json` lists 25 daily crons, two for each hour of the
+day. Vercel keeps one cron per path, therefore each has its own `?utc=` text, which the code does not read. GitHub Actions is a second trigger only: in the first 11 hours
+it started no scheduled run at all. A tick takes one lease, so two triggers at the same moment do no harm.
+
+</details>
+
+## 2. The conversation
+
+A booking needs a clear yes to the last summary. If the answer changes anything, the agent asks again.
+
+```mermaid
+flowchart TB
+  msg([Customer message]):::gold --> stop{STOP?}:::ink
+  stop -->|yes| out[Opt out at once]:::warn
+  stop -->|no| rules[Rules read day, slot,<br/>address, intent]:::ink
+  rules -->|nothing found| ai[AI reads the<br/>masked text]:::soft
+  ai --> decide
+  rules -->|found| decide{Clear yes to our<br/>last summary?}:::ink
+  decide -->|yes| write[Write to the TMS]:::good
+  decide -->|new wish:<br/>haan but shaam ko| sum[Check it, send a<br/>new summary]:::ink
+  decide -->|still unclear| ask[Ask again. After<br/>two misses: a person]:::soft
+  write --> done([Confirmed, or saved<br/>and still checking]):::good
+  classDef ink fill:#0f1b2d,stroke:#788697,color:#ffffff
+  classDef gold fill:#f7a823,stroke:#b8740a,color:#0f1b2d
+  classDef good fill:#0f6140,stroke:#4cc38a,color:#ffffff
+  classDef warn fill:#96380f,stroke:#ff9b70,color:#ffffff
+  classDef soft fill:#e3eaf1,stroke:#788697,color:#0f1b2d
+```
+
+<details>
+<summary><b>Why a wrong write is hard to cause</b></summary>
+
+- A write needs a clear yes to the exact summary we sent last. If a message changes anything, a new summary is sent instead.
+  So "haan but shaam ko" and "parso subah theek hai" never confirm the old slot.
+- STOP is the only write without a yes. Our own record is saved first, so it holds even if the TMS is down.
+- "Confirmed" is said only when `performDecision()` returns `confirmed`. Otherwise the customer reads that the choice is saved,
+  and hears the result with the next message.
+- The LLM can only name an intent, a day and a slot. "Yes" and "stop" do not exist in its answer format, so it can never cause a write.
+
+</details>
+
+<details>
+<summary><b>How one message runs through the code</b></summary>
+
+```mermaid
+flowchart LR
+  text[Customer message] --> lease[Lease: one message<br/>at a time] --> settle[Finish old<br/>unfinished writes]
+  settle --> understand["understand()<br/>word lists, dates, address"]
+  understand --> decide["decide()<br/>rules, next question"]
+  understand -. nothing recognised .-> llm[Optional LLM<br/>masked text, JSON] -.-> decide
+  decide -- clear yes to our summary, or STOP --> write["performDecision()"]
+  write --> after["afterWrite()<br/>confirmed, saved or rejected"]
+  decide -- anything else --> reply
+  after --> reply[Template in the<br/>customer's language]
+```
+
+| File in `src/agent/` | Job |
+|---|---|
+| `text.ts`, `words/` | One spelling for each word; one word list per language |
+| `when.ts`, `address.ts`, `language.ts` | Find a day and slot, address parts, and the language |
+| `understand.ts` | Turns a message into plain facts. Pure |
+| `decide.ts` | Turns facts and state into a new state, replies and at most one decision. Pure |
+| `state.ts` | What we remember: collected fields, the summary waiting for a yes, the open question |
+| `templates/` | Every sentence the agent can send. Listed in [docs/messages.md](docs/messages.md) |
+| `service.ts` | Loads, calls the above, writes to the TMS, saves |
+| `llm/` | Optional second opinion for messages the rules do not know |
+
+</details>
+
+<details>
+<summary><b>The AI is optional: when it is asked, and what it never sees</b></summary>
+
+**The LLM is optional.** With no key the agent works the same. It is asked only when the rules recognise nothing, never while we collect an address
+and never for a text with an address word or a long number. Names, numbers, emails and places are masked, because Google's free plan may use the text
+for training. Limit: a rare name in small letters, in a sentence with no hint that it is a name, cannot be recognised. Gemini is asked first, then Groq,
+with one try of 2.5 seconds each, and at most 5 times a day for one chat, so that one visitor cannot use up the free quota. A slow or broken provider is skipped for a minute; after a quota error, for as long as it asks (10 minutes if it does
+not say). Tokens are stored in `llm_calls`, and the timeline shows what the AI read and what it cost.
+
+</details>
+
+<details>
+<summary><b>Delivery notes, reminders and first messages</b></summary>
+
+**Delivery notes.** "Leave it with my neighbour" or "call before coming" is saved as a short note without phone numbers, repeated in the summary, and
+sent in the TMS `note` field of a confirmed re-attempt. A note never triggers a write alone and is not part of the comparison "is it already booked?",
+so it cannot cause a second booking ([docs/tms-findings.md](docs/tms-findings.md)).
+
+**Reminders and outreach** run in the tick. One reminder after 30 minutes without an answer, then a person after 30 more; both wait for the next tick, so
+each can come up to about an hour later. Outreach opens
+at most `OUTREACH_PER_TICK` chats per tick (2 on live), 08:00 to 21:00 IST, for our own tenant only, and stops for good after `OUTREACH_TOTAL` chats (10 on
+live). Counting and opening run under one lease, so two ticks at the same moment cannot go over the total.
+
+**No real customer is ever contacted.** The shipments are sandbox data, and our messages appear only in our own web chat. No SMS, WhatsApp
+message, email or phone call leaves the app. A real rollout would send the chat link through a messaging provider.
+
+</details>
+
+Scores: [docs/eval-results.md](docs/eval-results.md).
+
+## 3. The exactly-once write
+
+If the TMS reply gets lost, we read the shipment first, and send again only if the booking is not there.
+
+```mermaid
+flowchart TB
+  yes([Clear yes]):::gold --> save[Save the decision<br/>with its own key]:::ink
+  save --> send[Count the attempt,<br/>then send]:::ink
+  send --> ok{Did the right<br/>answer arrive?}:::gold
+  ok -->|yes| conf([Confirmed]):::good
+  ok -->|refused, 4xx| rej([Rejected: customer<br/>chooses again]):::warn
+  ok -->|lost, timeout<br/>or 5xx| read[Read the<br/>shipment]:::ink
+  read -->|booking is there| conf
+  read -->|not there| again[Send again,<br/>SAME key]:::ink
+  again --> ok
+  read -->|cannot read, or<br/>out of time| wait([Saved as unknown.<br/>The next job continues]):::soft
+  classDef ink fill:#0f1b2d,stroke:#788697,color:#ffffff
+  classDef gold fill:#f7a823,stroke:#b8740a,color:#0f1b2d
+  classDef good fill:#0f6140,stroke:#4cc38a,color:#ffffff
+  classDef warn fill:#96380f,stroke:#ff9b70,color:#ffffff
+  classDef soft fill:#e3eaf1,stroke:#788697,color:#0f1b2d
+```
+
+<details>
+<summary><b>The same as a sequence, step by step in the code</b></summary>
 
 ```mermaid
 sequenceDiagram
@@ -81,117 +250,11 @@ sequenceDiagram
 `attempts` is raised **before** sending. So 0 means "certainly never sent", and anything else means "look before you send".
 That one rule makes a crash at any point recoverable, and normal use, retries and the background job share one code path.
 
-## The scheduler
+</details>
 
-The free Vercel plan starts each cron once a day, at any minute of the planned hour. So `vercel.json` lists 25 daily crons, two for each hour of the
-day. Vercel keeps one cron per path, therefore each has its own `?utc=` text, which the code does not read. GitHub Actions is a second trigger only: in the first 11 hours
-it started no scheduled run at all. A tick takes one lease, so two triggers at the same moment do no harm.
+## 4. Human takeover
 
-## Decisions and trade-offs
-
-| Decision | Why | Cost |
-|---|---|---|
-| New random key per decision, saved first | TMS keys are account-wide and replay old answers, so A → B → A with a reused key would stay on B | One extra database write |
-| Trust a 200 only if the answer matches | A stale replay is also a 200 | None. We skip the extra GET, because tests share the 30/min limit |
-| Never re-send without a successful GET first | The TMS may have applied the write and forgotten the key | If reads fail too, the write waits as "unknown" |
-| Settle older writes before newer ones | An old retry must not overwrite a newer choice | A stuck old write delays the new one |
-| Leases as rows with an expiry | Neon's pooler makes session locks unsafe; a dead function's lease runs out by itself | A shipment can wait up to 75 seconds after a crash |
-| Rate limiter in Postgres | Vercel may run many instances | About 5 short queries per TMS request |
-| 25 requests per 60 s, polling only below 15 | Leaves 5 for others using the key and 10 for live chats | A full sweep of 41 pages takes about 2 minutes |
-| No transaction open during a TMS call | It would hold a pooled connection for seconds | State changes happen in small steps |
-| Only our own tenant is polled | Eval tests bring keys whose quota we must not use up | Other tenants are read on demand |
-| The webhook is only a hint | It drops events and is not signed | One extra read |
-
-## The conversation agent
-
-```mermaid
-flowchart LR
-  text[Customer message] --> lease[Lease: one message<br/>at a time] --> settle[Finish old<br/>unfinished writes]
-  settle --> understand["understand()<br/>word lists, dates, address"]
-  understand --> decide["decide()<br/>rules, next question"]
-  understand -. nothing recognised .-> llm[Optional LLM<br/>masked text, JSON] -.-> decide
-  decide -- clear yes to our summary, or STOP --> write["performDecision()"]
-  write --> after["afterWrite()<br/>confirmed, saved or rejected"]
-  decide -- anything else --> reply
-  after --> reply[Template in the<br/>customer's language]
-```
-
-| File in `src/agent/` | Job |
-|---|---|
-| `text.ts`, `words/` | One spelling for each word; one word list per language |
-| `when.ts`, `address.ts`, `language.ts` | Find a day and slot, address parts, and the language |
-| `understand.ts` | Turns a message into plain facts. Pure |
-| `decide.ts` | Turns facts and state into a new state, replies and at most one decision. Pure |
-| `state.ts` | What we remember: collected fields, the summary waiting for a yes, the open question |
-| `templates/` | Every sentence the agent can send. Listed in [docs/messages.md](docs/messages.md) |
-| `service.ts` | Loads, calls the above, writes to the TMS, saves |
-| `llm/` | Optional second opinion for messages the rules do not know |
-
-**Why a wrong write is hard to cause**
-
-- A write needs a clear yes to the exact summary we sent last. If a message changes anything, a new summary is sent instead.
-  So "haan but shaam ko" and "parso subah theek hai" never confirm the old slot.
-- STOP is the only write without a yes. Our own record is saved first, so it holds even if the TMS is down.
-- "Confirmed" is said only when `performDecision()` returns `confirmed`. Otherwise the customer reads that the choice is saved,
-  and hears the result with the next message.
-- The LLM can only name an intent, a day and a slot. "Yes" and "stop" do not exist in its answer format, so it can never cause a write.
-
-**The LLM is optional.** With no key the agent works the same. It is asked only when the rules recognise nothing, never while we collect an address
-and never for a text with an address word or a long number. Names, numbers, emails and places are masked, because Google's free plan may use the text
-for training. Limit: a rare name in small letters, in a sentence with no hint that it is a name, cannot be recognised. Gemini is asked first, then Groq,
-with one try of 2.5 seconds each, and at most 5 times a day for one chat, so that one visitor cannot use up the free quota. A slow or broken provider is skipped for a minute; after a quota error, for as long as it asks (10 minutes if it does
-not say). Tokens are stored in `llm_calls`, and the timeline shows what the AI read and what it cost.
-
-**Delivery notes.** "Leave it with my neighbour" or "call before coming" is saved as a short note without phone numbers, repeated in the summary, and
-sent in the TMS `note` field of a confirmed re-attempt. A note never triggers a write alone and is not part of the comparison "is it already booked?",
-so it cannot cause a second booking ([docs/tms-findings.md](docs/tms-findings.md)).
-
-**Reminders and outreach** run in the tick. One reminder after 30 minutes without an answer, then a person after 30 more; both wait for the next tick, so
-each can come up to about an hour later. Outreach opens
-at most `OUTREACH_PER_TICK` chats per tick (2 on live), 08:00 to 21:00 IST, for our own tenant only, and stops for good after `OUTREACH_TOTAL` chats (10 on
-live). Counting and opening run under one lease, so two ticks at the same moment cannot go over the total.
-
-**No real customer is ever contacted.** The shipments are sandbox data, and our messages appear only in our own web chat. No SMS, WhatsApp
-message, email or phone call leaves the app. A real rollout would send the chat link through a messaging provider.
-
-Scores: [docs/eval-results.md](docs/eval-results.md).
-
-## Settings per brand
-
-Edited at `/console/brands`, stored in `brand_settings`. A brand without a row uses the default: friendly, everything allowed, all four languages.
-
-- **Allowed actions are enforced in code,** in `nextQuestion()`. Every write except STOP needs a summary, and all summaries come from there. A request that
-  is switched off gets no summary, so it can never become a write. The chat goes to a person, who may still do everything. The check runs again
-  at the "yes", so a change in between counts, too.
-- **STOP is not a setting.** It is not in the list of actions, and the API and the database refuse it there.
-- **Tone** swaps the greeting and a few sentences. **Languages** limit the replies; all four are always understood.
-- **Eval hook chats never read the table** (`settingsFor()`), so a setting cannot break a hidden test.
-- Each change is saved with its author in `brand_changes`, in the same transaction. Demo visitors can look but not edit.
-
-## The web chat
-
-- The conversation id is a random UUID, and it is the only key to a chat. `getChat()` picks each field that the customer may see, so
-  internal state, phone, address and account data cannot slip into the answer.
-- The browser gives every message its own id. A unique index stores it once, so a double click or a retry is never handled twice. If the first
-  try died half-way, the retry finishes it (`messages.handled`).
-- Quick-reply buttons come from the open question in the agent's state. A button sends normal text through the same rules. A test
-  checks that the agent understands every button in all four languages.
-- At most 20 messages a minute per conversation and 1,000 characters per message. One visitor can start 10 demos an hour, everybody together 30.
-
-## The browser call (bonus)
-
-For a customer who did not answer the reminder. It is a page at `/call/{id}`, or the left side of a demo, that rings, reads the agent's sentences aloud and
-takes answers by voice, keypad or text. **It stands in for a phone provider: no phone rings and no number is dialled.** The page and the timeline say so.
-
-- **One brain.** Every answer becomes text for the same `/api/chat` route. So the agent, the lease, the summary, the clear yes, STOP and the exactly-once write
-  are the same code. `src/call.ts` adds only the steps ring, answer, miss and end, as events in the timeline.
-- **It never ends in silence.** A call that is missed or ends without a result goes to a person. If the browser is just closed, the wait after the reminder does that.
-- **Keypad.** 1 to 3 choose what the chat shows as buttons, 0 calls a person, 9 sends STOP. When a pincode is wanted, the keys type digits.
-- **Voice comes from the browser.** Without a Hindi or Tamil voice on the device, the page says so and shows the text in large letters. Speech input needs
-  Chrome, Edge or Safari, and starts only with a button. Such a browser may send the sound to its own maker to turn it into text; we only get the text.
-- A real provider would replace the page: its webhook would call the same steps and `receiveMessage()`.
-
-## The ops console and human takeover
+One lock per chat: a person's action waits until the agent has finished, and then the agent is silent.
 
 ```mermaid
 sequenceDiagram
@@ -209,6 +272,9 @@ sequenceDiagram
   P->>L: "Hand back to the agent"
 ```
 
+<details>
+<summary><b>Details: lock, STOP, access and login</b></summary>
+
 - **One lease for both.** The agent's answer and every action of a person run under `conversation:<id>`. They can never answer at the same time.
 - **Taking over clears the open question.** A "yes" meant for the person can therefore never confirm what the agent asked before.
 - **STOP always counts,** also while a person has the chat. After it, replies and decisions are refused.
@@ -218,12 +284,86 @@ sequenceDiagram
   knows a chat only by its `console_id`: the real id would let a visitor write as that customer. **A real rollout would use the
   company login (SSO)**, with a named account and a role for each agent, and would switch demo access off.
 
-### Browser safety
+</details>
+
+## Decisions and trade-offs
+
+Every choice has a price. This table names both.
+
+<details>
+<summary><b>All decisions, why, and what they cost</b></summary>
+
+| Decision | Why | Cost |
+|---|---|---|
+| New random key per decision, saved first | TMS keys are account-wide and replay old answers, so A → B → A with a reused key would stay on B | One extra database write |
+| Trust a 200 only if the answer matches | A stale replay is also a 200 | None. We skip the extra GET, because tests share the 30/min limit |
+| Never re-send without a successful GET first | The TMS may have applied the write and forgotten the key | If reads fail too, the write waits as "unknown" |
+| Settle older writes before newer ones | An old retry must not overwrite a newer choice | A stuck old write delays the new one |
+| Leases as rows with an expiry | Neon's pooler makes session locks unsafe; a dead function's lease runs out by itself | A shipment can wait up to 75 seconds after a crash |
+| Rate limiter in Postgres | Vercel may run many instances | About 5 short queries per TMS request |
+| 25 requests per 60 s, polling only below 15 | Leaves 5 for others using the key and 10 for live chats | A full sweep of 41 pages takes about 2 minutes |
+| No transaction open during a TMS call | It would hold a pooled connection for seconds | State changes happen in small steps |
+| Only our own tenant is polled | Eval tests bring keys whose quota we must not use up | Other tenants are read on demand |
+| The webhook is only a hint | It drops events and is not signed | One extra read |
+
+</details>
+
+## More details
+
+<details>
+<summary><b>Settings per brand</b></summary>
+
+Edited at `/console/brands`, stored in `brand_settings`. A brand without a row uses the default: friendly, everything allowed, all four languages.
+
+- **Allowed actions are enforced in code,** in `nextQuestion()`. Every write except STOP needs a summary, and all summaries come from there. A request that
+  is switched off gets no summary, so it can never become a write. The chat goes to a person, who may still do everything. The check runs again
+  at the "yes", so a change in between counts, too.
+- **STOP is not a setting.** It is not in the list of actions, and the API and the database refuse it there.
+- **Tone** swaps the greeting and a few sentences. **Languages** limit the replies; all four are always understood.
+- **Eval hook chats never read the table** (`settingsFor()`), so a setting cannot break a hidden test.
+- Each change is saved with its author in `brand_changes`, in the same transaction. Demo visitors can look but not edit.
+
+</details>
+
+<details>
+<summary><b>The web chat</b></summary>
+
+- The conversation id is a random UUID, and it is the only key to a chat. `getChat()` picks each field that the customer may see, so
+  internal state, phone, address and account data cannot slip into the answer.
+- The browser gives every message its own id. A unique index stores it once, so a double click or a retry is never handled twice. If the first
+  try died half-way, the retry finishes it (`messages.handled`).
+- Quick-reply buttons come from the open question in the agent's state. A button sends normal text through the same rules. A test
+  checks that the agent understands every button in all four languages.
+- At most 20 messages a minute per conversation and 1,000 characters per message. One visitor can start 10 demos an hour, everybody together 30.
+
+</details>
+
+<details>
+<summary><b>The browser call (bonus)</b></summary>
+
+For a customer who did not answer the reminder. It is a page at `/call/{id}`, or the left side of a demo, that rings, reads the agent's sentences aloud and
+takes answers by voice, keypad or text. **It stands in for a phone provider: no phone rings and no number is dialled.** The page and the timeline say so.
+
+- **One brain.** Every answer becomes text for the same `/api/chat` route. So the agent, the lease, the summary, the clear yes, STOP and the exactly-once write
+  are the same code. `src/call.ts` adds only the steps ring, answer, miss and end, as events in the timeline.
+- **It never ends in silence.** A call that is missed or ends without a result goes to a person. If the browser is just closed, the wait after the reminder does that.
+- **Keypad.** 1 to 3 choose what the chat shows as buttons, 0 calls a person, 9 sends STOP. When a pincode is wanted, the keys type digits.
+- **Voice comes from the browser.** Without a Hindi or Tamil voice on the device, the page says so and shows the text in large letters. Speech input needs
+  Chrome, Edge or Safari, and starts only with a button. Such a browser may send the sound to its own maker to turn it into text; we only get the text.
+- A real provider would replace the page: its webhook would call the same steps and `receiveMessage()`.
+
+</details>
+
+<details>
+<summary><b>Browser safety</b></summary>
 
 React prints messages, names and notes as text, never as HTML. `next.config.ts` adds security headers to every page: a content policy that loads nothing from other sites,
 no framing, no type guessing, no full address in links to other sites, and the microphone for our own pages only.
 
-### Metrics
+</details>
+
+<details>
+<summary><b>Metrics: every formula</b></summary>
 
 Every number counts conversations opened in the chosen period, from the chosen source. The SQL is in `src/console/metrics.ts`, and each number on
 screen shows its formula.
@@ -243,7 +383,14 @@ Rescued is a **leading indicator**: the sandbox never reports whether a parcel w
 
 Each conversation has a source: pilot, demo, test hook or simulated. If the numbers mix sources, the console says how many of each.
 
+</details>
+
 ## Staying free
+
+<img src="docs/images/chart-free.svg" width="600" alt="Estimate for January. Neon: 26 of 100 CU-hours with Vercel crons only, 53 with GitHub runs. Vercel: 78 to 160 of 360 GB-hours">
+
+<details>
+<summary><b>How these numbers were calculated</b></summary>
 
 | Limit (checked 27 Dec 2026) | Our use |
 |---|---|
@@ -261,7 +408,12 @@ console still keeps the database awake: 0.25 CU-hours for each hour of use. Four
 This only holds if the Neon compute is **fixed at 0.25 CU** (it can scale up by default), so there are no background loops, no
 keep-alive pings and no constant queries. The health check must not be called by an uptime monitor.
 
+</details>
+
 ## Known limits
+
+<details>
+<summary><b>The full list</b></summary>
 
 - The AI reads about half of the messages the rules do not know ([docs/eval-results.md](docs/eval-results.md)). The free quotas are small; without them only the rules answer.
 - Speech in the browser call depends on the device. We tested the voice in English, the text fallback in Hindi, the keypad and typing, but not a microphone.
@@ -278,3 +430,5 @@ keep-alive pings and no constant queries. The health check must not be called by
 - A delivery note that arrives after the booking is shown in the console but does not reach the TMS: a second booking would be needed for it.
 - If a function dies in the middle of a message, that conversation waits up to 2 minutes for its lease to run out.
 - A change of the same shipment made outside our app is not noticed until we read the shipment again.
+
+</details>

@@ -1,9 +1,37 @@
 # TMS findings
 
+**The TMS does not protect us from double bookings. Our client has to.** Tested with 360 real requests on the live sandbox.
+
+```mermaid
+flowchart TB
+  k{Same booking,<br/>sent twice}:::gold
+  k -->|same key,<br/>same content| a([One booking]):::good
+  k -->|two keys,<br/>or no key| b([Double booking]):::warn
+  k -->|same key,<br/>new content| c([Old answer comes back,<br/>new wish is lost]):::warn
+  a --> r[So: one new key per decision,<br/>saved before sending,<br/>reused only for retries]:::ink
+  b --> r
+  c --> r
+  classDef ink fill:#0f1b2d,stroke:#788697,color:#ffffff
+  classDef gold fill:#f7a823,stroke:#b8740a,color:#0f1b2d
+  classDef good fill:#0f6140,stroke:#4cc38a,color:#ffffff
+  classDef warn fill:#96380f,stroke:#ff9b70,color:#ffffff
+  classDef soft fill:#e3eaf1,stroke:#788697,color:#0f1b2d
+```
+
+| Finding | What we do |
+|---|---|
+| A 200 can be an old answer | Compare shipment and values with what we asked for |
+| It accepts slots that have passed, and a re-attempt after a return | Check these rules ourselves |
+| An address fix does not book a delivery | Only a re-attempt or a return closes the case |
+| After STOP every other write is refused | Remember the opt-out ourselves |
+| "Today" is counted in India time. No Sundays, at most 3 days ahead | All dates use Asia/Kolkata |
+| Reads fail about 1 time in 9 | Retry reads with a growing pause |
+
+<details>
+<summary><b>What this means for our client, in full</b></summary>
+
 Tested against the live sandbox from Sat 26 Dec 2026, 23:40 IST to Sun 27 Dec 2026, 00:01 IST. 360 requests on one key,
 never above 24 in a minute. Scripts are in `scripts/probe/`; raw logs stay local. Personal data below is masked.
-
-## What this means for our client
 
 1. **Create one random idempotency key per customer decision, save it before sending, and reuse it only for retries of that
    decision.** Never build the key from the AWB, the action or the body.
@@ -15,7 +43,12 @@ never above 24 in a minute. Scripts are in `scripts/probe/`; raw logs stay local
 4. **Address and prepaid writes do not close the NDR or book a delivery.** Only a re-attempt or an RTO closes it.
 5. **Do every other write before opt-out.** After opt-out all other writes return 409.
 
-## Endpoints
+</details>
+
+## Details
+
+<details>
+<summary><b>Endpoints</b></summary>
 
 | Call | Success |
 |---|---|
@@ -46,7 +79,10 @@ field, so those must come from `GET /v1/ndr?awb=`.
 | rto | `RTO_CONFIRMED` | the reason we sent |
 | opt-out | `CUSTOMER_OPTED_OUT` | empty |
 
-## a. Valid values and errors
+</details>
+
+<details>
+<summary><b>a. Valid values and errors</b></summary>
 
 `POST /v1/sandbox/ndr` does not validate. It accepted all five reason codes from the pilot pack and also `OTHER`; languages
 `en`, `hi`, `ta`, `hinglish`, `te` and `null`; and an empty body, which became CUSTOMER_NOT_REACHABLE with a null language.
@@ -63,7 +99,10 @@ All errors look like `{"error":{"code":"BAD_DATE","message":"..."}}`.
 | 422 | `BAD_DATE`, `SUNDAY`, `BAD_SLOT`, `BAD_PINCODE`, `NOT_SERVICEABLE`, `BAD_ADDRESS`, `BAD_MODE` |
 | 500 | `INTERNAL`: "Upstream timeout" (random, retry) or "Unexpected error" (always, for `per_page=abc`) |
 
-## b. Pagination
+</details>
+
+<details>
+<summary><b>b. Pagination</b></summary>
 
 - Maximum and default `per_page` is **50**. Larger values are silently cut to 50; 0 and negatives become 1.
 - A full read took 41 pages: 2,024 rows, 2,024 unique AWBs, **no duplicates**. At 24 requests/min that is about 1 min 45 s.
@@ -74,7 +113,10 @@ All errors look like `{"error":{"code":"BAD_DATE","message":"..."}}`.
 - **Rows can be skipped.** Closing one NDR on page 1 moved the first row of page 2 onto page 1. A reader already past
   page 1 misses it until the next full poll.
 
-## c. Re-attempt dates
+</details>
+
+<details>
+<summary><b>c. Re-attempt dates</b></summary>
 
 Each case used a fresh shipment. The sandbox had just passed midnight IST while UTC was still Saturday, and the allowed
 window moved, so **the TMS uses IST**.
@@ -92,7 +134,10 @@ window moved, so **the TMS uses IST**.
 - **Slots that have passed are accepted.** At 23:41 on Saturday, "today, morning" and "today, evening" both returned 200.
 - `night`, `Morning` (capital M) and a missing slot return 422 `BAD_SLOT`.
 
-## d. Idempotency
+</details>
+
+<details>
+<summary><b>d. Idempotency: the full key test</b></summary>
 
 | Case | Result |
 |---|---|
@@ -107,7 +152,10 @@ window moved, so **the TMS uses IST**.
 
 Keys are shared across the whole account. Replays carry no marker in the body, and we logged no replay header among those checked.
 
-## e. Confirming a write
+</details>
+
+<details>
+<summary><b>e. Confirming a write, and the note of a re-attempt</b></summary>
 
 A write's own answer has the same fields as `GET /v1/shipments/{awb}`, so the same check works on both:
 
@@ -130,7 +178,10 @@ Checked on 27 Dec 2026 with `scripts/probe/12-note.mjs`:
 - Same key, same body with a note: replayed, one entry. Hindi text and 300 characters are accepted.
 - A second booking of the same slot with another note is a second entry. So we never send a booking only because of a new note.
 
-## f. What is allowed when
+</details>
+
+<details>
+<summary><b>f. What is allowed when</b></summary>
 
 | After | reattempt | address | prepaid | rto | opt-out | NDR status |
 |---|---|---|---|---|---|---|
@@ -146,7 +197,10 @@ Checked on 27 Dec 2026 with `scripts/probe/12-note.mjs`:
 - `payment-mode` accepts only `prepaid`; `COD` returns 422 `BAD_MODE`. We found no way back to COD.
 - Opt-out leaves the NDR open, so polling keeps returning it. We must remember the opt-out ourselves.
 
-## g. Pincodes
+</details>
+
+<details>
+<summary><b>g. Pincodes</b></summary>
 
 | Pincode | Response |
 |---|---|
@@ -160,7 +214,10 @@ Check `serviceable`, not the status code. `valid` only means six digits. The add
 landmark or city. **Leaving out the landmark clears it to null**; leaving out the city kept Mumbai. It also accepted a Mumbai
 pincode with city Chennai.
 
-## h. Do errors hide a write that landed?
+</details>
+
+<details>
+<summary><b>h. Do errors hide a write that landed?</b></summary>
 
 **Not seen here.** All 162 shipment writes were answered: none returned a 5xx or dropped its connection. In the dedicated
 test, 90 writes in a row all returned 200 and the timeline held exactly 90 new entries. Random 500s hit only reads:
@@ -168,15 +225,10 @@ test, 90 writes in a row all returned 200 and the timeline held exactly 90 new e
 
 The brief says the hidden TMS does lose responses to writes, so we must simulate that ourselves in tests.
 
-## Not tested
+</details>
 
-- **429 and Retry-After:** we stayed under the limit on purpose.
-- **Webhook retries and signature.** We did not make a delivery fail on purpose, and we did not look at the headers.
-- **A lost response to a write**, and whether a key is stored when the write itself returns a 5xx. Neither occurred.
-- How long keys are remembered, and how two simultaneous writes behave.
-- What happens when the customer pays the link, or after a delivery. The sandbox showed no such event.
-
-## Webhook delivery (checked 27 Dec 2026 on the live app)
+<details>
+<summary><b>Webhook delivery</b></summary>
 
 - `POST /v1/webhooks` with our URL returned 200.
 - We created 6 sandbox NDRs in two batches of 3. **6 of 6 webhooks arrived**, each within about a second.
@@ -185,3 +237,20 @@ The brief says the hidden TMS does lose responses to writes, so we must simulate
 - The app then read each NDR from the TMS and saved it, after 26 seconds in one batch and 42 in the other. That wait is ours: a full sweep
   had just used up the 15 polling requests a minute, and webhook reads share that limit.
 - Six deliveries are too few to say how often webhooks get lost. Polling stays the safety net.
+
+</details>
+
+## Not tested
+
+We never saw a lost answer to a write, and we stayed under the rate limit on purpose.
+
+<details>
+<summary><b>The full list</b></summary>
+
+- **429 and Retry-After:** we stayed under the limit on purpose.
+- **Webhook retries and signature.** We did not make a delivery fail on purpose, and we did not look at the headers.
+- **A lost response to a write**, and whether a key is stored when the write itself returns a 5xx. Neither occurred.
+- How long keys are remembered, and how two simultaneous writes behave.
+- What happens when the customer pays the link, or after a delivery. The sandbox showed no such event.
+
+</details>
