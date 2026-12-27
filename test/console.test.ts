@@ -235,6 +235,32 @@ describe('lists and details', () => {
     expect((await list({ status: 'nonsense', page: '-1' })).total).toBeGreaterThan(1);
   });
 
+  it('sorts by the last message and counts the tabs, but only if asked', async () => {
+    const urgent = await start('simulated');
+    const calm = await start('simulated');
+    const done = await start('simulated');
+    const silent = await start('simulated');
+    await customer(urgent.id, 'I want to talk to a person');
+    await customer(done.id, 'tomorrow evening');
+    await customer(done.id, 'yes');
+    await customer(calm.id, 'tomorrow evening');
+    for (const [i, chat] of [silent, urgent, done, calm].entries()) await db.query(`update messages set created_at = now() + ($2 || ' minutes')::interval where conversation_id = $1`, [chat.id, String(i)]);
+    const mine = (o: { rows: { awb: string }[] }) => o.rows.map((r) => r.awb).filter((awb) => [urgent, calm, done, silent].some((c) => c.awb === awb));
+
+    const plain = await list({ source: 'simulated' });
+    expect(plain).not.toHaveProperty('tabs');
+    expect(mine(plain)[0]).toBe(urgent.awb);
+    const inbox = await list({ source: 'simulated', sort: 'newest', tabs: '1' });
+    expect(mine(inbox)).toEqual([calm.awb, done.awb, urgent.awb, silent.awb]);
+    for (const [tab, filter] of [['all', {}], ['needs', { needs: '1' }], ['talking', { status: 'talking' }], ['resolved', { status: 'resolved' }]] as const) {
+      expect(`${tab} ${inbox.tabs![tab]}`).toBe(`${tab} ${(await list({ source: 'simulated', ...filter })).total}`);
+    }
+    // The tabs keep their counts while one of them is open.
+    expect((await list({ source: 'simulated', tabs: '1', needs: '1' })).tabs).toEqual(inbox.tabs);
+    expect((await list({ awb: done.awb, tabs: '1' })).tabs).toEqual({ all: 1, needs: 0, talking: 0, resolved: 1 });
+    expect((await list({ sort: 'id; drop table events', awb: done.awb })).total).toBe(1);
+  });
+
   it('never shows the conversation id, because whoever has it can write as the customer', async () => {
     const { id, awb } = await start('test_hook');
     const on = w.instance({ config: { ...ctx.config, console: { password: 'a long test password', demoAccess: true } } });

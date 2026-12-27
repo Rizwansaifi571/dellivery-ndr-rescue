@@ -23,6 +23,10 @@ export const filterSchema = z.object({
   brand: optional(z.string().max(100)),
   language: optional(z.enum(['en', 'hinglish', 'hi', 'ta'])),
   awb: optional(z.string().trim().max(40)),
+  /** Without it, chats that need a person come first, the longest wait at the top. "newest" is the time of the last message. */
+  sort: optional(z.literal('newest')),
+  /** Also counts the chats of each tab of the inbox. */
+  tabs: optional(z.literal('1')),
   page: z.coerce.number().int().min(1).max(10_000).catch(1),
 });
 export type Filters = z.infer<typeof filterSchema>;
@@ -57,6 +61,8 @@ export interface Overview {
   metrics: Metrics;
   /** How many conversations of each source are in the numbers, so that a mix is never silent. */
   mix: Partial<Record<Source, number>>;
+  /** Only if asked for. The counts follow every filter except the tabs' own ones, status and "needs a person". */
+  tabs?: Record<'all' | 'needs' | 'talking' | 'resolved', number>;
 }
 
 // "Resolved" needs a result other than STOP. The order decides which one is shown if several fit.
@@ -71,30 +77,36 @@ const STATUS_SQL = `case
 export async function getOverview(ctx: Context, filters: Filters): Promise<Overview> {
   const since = periodStart(ctx.now(), filters.period);
   const source = filters.source ?? null;
-  const [rows, metrics, mix, brands] = await Promise.all([
+  // The order is one of two fixed texts, never something from the request.
+  const order = (from: string) => filters.sort === 'newest' ? `${from}active_at desc, ${from}id` : `${from}needs_human desc, ${from}needs_human_since, ${from}updated_at desc, ${from}id`;
+  const chats = `select c.id, c.console_id, c.awb, c.language, c.outcome, c.source, c.needs_human, c.needs_human_since, c.updated_at,
+                        coalesce((select max(m.created_at) from messages m where m.conversation_id = c.id), c.updated_at) as active_at,
+                        n.brand, n.reason_code, ${STATUS_SQL} as status
+                 from conversations c join ndrs n on n.tenant_id = c.tenant_id and n.ndr_id = c.ndr_id
+                 where ($1::text is null or c.source = $1) and ($2::timestamptz is null or c.created_at >= $2)
+                   and ($3::text is null or n.reason_code = $3) and ($4::text is null or n.brand = $4)
+                   and ($5::text is null or c.language = $5) and ($6::text is null or position(upper($6) in upper(c.awb)) > 0)`;
+  const wanted = [source, since, filters.reason ?? null, filters.brand ?? null, filters.language ?? null, filters.awb ?? null];
+  const [rows, metrics, mix, brands, tabs] = await Promise.all([
     ctx.db.query(
       `with found as (
-         select * from (
-           select c.id, c.console_id, c.awb, c.language, c.outcome, c.source, c.needs_human, c.needs_human_since, c.updated_at,
-                  n.brand, n.reason_code, ${STATUS_SQL} as status
-           from conversations c join ndrs n on n.tenant_id = c.tenant_id and n.ndr_id = c.ndr_id
-           where ($1::text is null or c.source = $1) and ($2::timestamptz is null or c.created_at >= $2)
-             and (not $3::boolean or c.needs_human) and ($4::text is null or n.reason_code = $4) and ($5::text is null or n.brand = $5)
-             and ($6::text is null or c.language = $6) and ($7::text is null or position(upper($7) in upper(c.awb)) > 0)
-         ) all_chats where $8::text is null or status = $8
+         select * from (${chats}) all_chats where (not $7::boolean or needs_human) and ($8::text is null or status = $8)
        ), page as (
          select *, (select count(*) from found)::int as total from found
-         order by needs_human desc, needs_human_since, updated_at desc, id limit $9 offset $10
+         order by ${order('')} limit $9 offset $10
        )
        select page.*, last.sender, left(last.body, 160) as body, last.created_at as said_at
        from page left join lateral (select sender, body, created_at from messages where conversation_id = page.id order by messages.id desc limit 1) last on true
-       order by page.needs_human desc, page.needs_human_since, page.updated_at desc, page.id`,
-      [source, since, filters.needs === '1', filters.reason ?? null, filters.brand ?? null, filters.language ?? null, filters.awb ?? null,
-        filters.status ?? null, PAGE_SIZE, (filters.page - 1) * PAGE_SIZE],
+       order by ${order('page.')}`,
+      [...wanted, filters.needs === '1', filters.status ?? null, PAGE_SIZE, (filters.page - 1) * PAGE_SIZE],
     ),
     getMetrics(ctx.db, ctx.config, { source, since }),
     ctx.db.query('select source, count(*)::int as n from conversations where ($1::text is null or source = $1) and ($2::timestamptz is null or created_at >= $2) group by source', [source, since]),
     ctx.db.query('select distinct n.brand from conversations c join ndrs n on n.tenant_id = c.tenant_id and n.ndr_id = c.ndr_id order by 1'),
+    filters.tabs && ctx.db.query(
+      `select count(*)::int as all, count(*) filter (where needs_human)::int as needs,
+              count(*) filter (where status = 'talking')::int as talking, count(*) filter (where status = 'resolved')::int as resolved
+       from (${chats}) all_chats`, wanted),
   ]);
   return {
     rows: rows.map((r) => ({
@@ -107,6 +119,7 @@ export async function getOverview(ctx: Context, filters: Filters): Promise<Overv
     brands: brands.map((b) => b.brand),
     metrics,
     mix: Object.fromEntries(mix.map((m) => [m.source, m.n])),
+    ...(tabs && { tabs: tabs[0] as Overview['tabs'] }),
   };
 }
 
