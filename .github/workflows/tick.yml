@@ -1,12 +1,13 @@
-# Calls the background job of the live app, because Vercel's free plan runs a cron only once a day.
+# A second trigger for the background job of the live app. The main one is the list of daily crons in vercel.json, because
+# GitHub does not promise to start scheduled runs: on 27 Dec 2026 it started none for the first 11 hours.
 # GitHub may start a run some minutes late. That is fine: every tick continues where the last one stopped.
 name: tick
 
 on:
-  schedule: # UTC. In India: 08:07 to 20:52, every 15 minutes, not on the busy full hour
-    - cron: '37,52 2 * * *'
-    - cron: '7,22,37,52 3-14 * * *'
-    - cron: '7,22 15 * * *'
+  schedule: # UTC. In India: 08:11 to 20:56, every 15 minutes, not on the busy full hour
+    - cron: '41,56 2 * * *'
+    - cron: '11,26,41,56 3-14 * * *'
+    - cron: '11,26 15 * * *'
   workflow_dispatch: # the "Run workflow" button
 
 permissions: {}
