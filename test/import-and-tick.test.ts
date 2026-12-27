@@ -148,3 +148,12 @@ describe('webhook and lookups', () => {
 
   it('migrations can run again', async () => expect(await migrate(db2)).toEqual([]));
 });
+
+it('vercel.json: every cron runs once a day and has a path of its own, because Vercel keeps only one cron per path', async () => {
+  const { crons } = JSON.parse((await import('node:fs')).readFileSync('vercel.json', 'utf8')) as { crons: { path: string; schedule: string }[] };
+  expect(new Set(crons.map((c) => c.path)).size).toBe(crons.length);
+  for (const { path, schedule } of crons) {
+    expect(path).toMatch(/^\/api\/jobs\/tick\?utc=\d{4}$/);
+    expect(schedule).toMatch(/^\d+ \d+ \* \* \*$/); // more often than daily would fail the deployment on the free plan
+  }
+});
