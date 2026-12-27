@@ -1,6 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
+import { langOf } from '../_ui/lang';
 import { errorText, request } from '../_ui/request';
 import styles from './page.module.css';
 
@@ -17,6 +18,12 @@ export function StartDemo() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!busy) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), 10_000);
+    return () => clearTimeout(timer);
+  }, [busy]);
 
   const start = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -51,7 +58,7 @@ export function StartDemo() {
         {LANGUAGES.map(([value, label], i) => (
           <label key={value} className={styles.choice}>
             <input type="radio" name="language" value={value} defaultChecked={i === 0} />
-            <span><strong>{label}</strong></span>
+            <span><strong lang={langOf(label)}>{label}</strong></span>
           </label>
         ))}
         </div>
@@ -59,6 +66,7 @@ export function StartDemo() {
       </fieldset>
       {problem && <p className="notice bad" role="alert">{problem}</p>}
       <button className="button primary" disabled={busy}>{busy ? 'Creating a test shipment…' : 'Start the chat'}</button>
+      {slow && <p className={`notice ${styles.slow}`} role="status">This takes longer than usual. The delivery system allows 30 requests a minute, so it can take up to a minute. <button type="button" className="button" onClick={() => location.reload()}>Try again</button></p>}
     </form>
   );
 }

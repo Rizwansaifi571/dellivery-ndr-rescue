@@ -73,14 +73,13 @@ export function Journey({ children }: { children: React.ReactNode }) {
       <div className={styles.stage}>
         <section className={styles.lane} data-active={step.travel.includes('customer')} aria-label="Customer">
           <h2><Icon name="person" /> Customer</h2>
-          <div className={styles.chat} lang="hi-Latn">
-            {since('message') && <p>Hum aapka Kurta dene aaye the, par aapse baat nahi ho payi. Kis din aur kis time aayein?</p>}
-            {since('understand') && <p className={styles.mine}>kal shaam ko</p>}
-            {since('check') && <p>Delivery kal, Mangalvaar 29 Dec, shaam. Book kar doon?</p>}
-            {since('yes') && <p className={styles.mine}>haan</p>}
-            {since('confirmed') && <p>Confirm ho gaya!</p>}
-            {!since('message') && <small lang="en">No message yet</small>}
-          </div>
+          <ol className={styles.chat}>
+            <Say when={since('message')}>Hum aapka Kurta dene aaye the, par aapse baat nahi ho payi. Kis din aur kis time aayein?</Say>
+            <Say when={since('understand')} mine>kal shaam ko</Say>
+            <Say when={since('check')}>Delivery kal, Mangalvaar 29 Dec, shaam. Book kar doon?</Say>
+            <Say when={since('yes')} mine>haan</Say>
+            <Say when={since('confirmed')}>Confirm ho gaya!</Say>
+          </ol>
         </section>
 
         <Wire key={`left ${step.id}`} travel={step.travel} side="customer" />
@@ -88,13 +87,13 @@ export function Journey({ children }: { children: React.ReactNode }) {
         <section className={styles.lane} data-active aria-label="Our app">
           <h2><Icon name="parcel" /> Our app</h2>
           <ul className={styles.work}>
-            {!since('understand') && <li>{since('message') ? 'Waiting for an answer' : 'New failed delivery'}</li>}
-            {since('understand') && <li className={styles.facts}><span><q>kal</q> Tue 29 Dec</span><span><q>shaam</q> evening</span></li>}
-            {since('check') && <Done>Not a Sunday, within 3 days, slot still open</Done>}
-            {since('yes') && <Done>Clear yes to exactly this slot</Done>}
-            {since('write') && <Done>Decision saved, sent 1 time</Done>}
-            {current === 'lost' && <li className={styles.unknown}><Icon name="alert" /> No reply. Booked or not?</li>}
-            {lost && since('read') && <Done>Read the shipment: already booked, not sent again</Done>}
+            <Work when>New failed delivery</Work>
+            <Work when={since('understand')}>“kal shaam” is Tue 29 Dec, evening</Work>
+            <Work when={since('check')}>Not a Sunday, within 3 days, slot still open</Work>
+            <Work when={since('yes')}>Clear yes to exactly this slot</Work>
+            <Work when={since('write')}>Decision saved, sent 1 time</Work>
+            {lost && <Work when={since('lost')} unknown={current === 'lost'}>{current === 'lost' ? 'No reply. Booked or not?' : 'The reply was lost'}</Work>}
+            {lost && <Work when={since('read')}>Read the shipment: already booked, not sent again</Work>}
           </ul>
         </section>
 
@@ -107,13 +106,24 @@ export function Journey({ children }: { children: React.ReactNode }) {
             <span>{since('write') ? 'Tue 29 Dec, evening' : 'Customer not reachable'}</span>
           </div>
           <p className={styles.count}><b>{since('write') ? 1 : 0}</b> booking{since('write') ? '' : 's'}</p>
+          <ul className={styles.work}>
+            <Work when>Delivery attempt failed</Work>
+            <Work when={since('write')}>Re-attempt scheduled, once</Work>
+          </ul>
         </section>
       </div>
     </div>
   );
 }
 
-const Done = ({ children }: { children: React.ReactNode }) => <li><Icon name="check" size={16} /> {children}</li>;
+/** What has not happened yet is already there as an outline, so a step fills its place and nothing moves. */
+const Later = () => <span className="visually-hidden">Not yet: </span>;
+const Say = ({ when, mine, children }: { when: boolean; mine?: boolean; children: string }) => (
+  <li className={mine ? styles.mine : undefined} data-later={!when}>{!when && <Later />}<span lang="hi-Latn">{children}</span></li>
+);
+const Work = ({ when, unknown, children }: { when: boolean; unknown?: boolean; children: React.ReactNode }) => (
+  <li data-later={!when} className={unknown ? styles.unknown : undefined}><Icon name={unknown ? 'alert' : when ? 'check' : 'clock'} size={16} /><span>{!when && <Later />}{children}</span></li>
+);
 
 /** The line between two lanes, with a parcel that moves once per step. */
 function Wire({ travel, side }: { travel: Travel; side: 'customer' | 'tms' }) {

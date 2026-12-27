@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Brand } from '../_ui/Brand';
 import { Icon } from '../_ui/Icon';
+import { SiteHeader } from '../_ui/SiteHeader';
 import { Journey } from './Journey';
 import styles from './page.module.css';
 
@@ -10,10 +9,7 @@ export const metadata: Metadata = { title: 'How it works' };
 export default function HowItWorksPage() {
   return (
     <main className={styles.page}>
-      <header className={`on-ink ${styles.top}`}>
-        <Brand />
-        <Link href="/demo">Try it as a customer</Link>
-      </header>
+      <SiteHeader current="/how-it-works" />
       <Journey>
         <div className={styles.head}>
           <h1>From failed delivery to one booking</h1>

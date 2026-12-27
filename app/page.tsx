@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { Brand } from './_ui/Brand';
 import { Icon } from './_ui/Icon';
+import { SiteHeader } from './_ui/SiteHeader';
 import styles from './page.module.css';
 
 /** The same question in the agent's own words. The sentences are the real templates from src/agent/templates/. */
@@ -14,37 +14,33 @@ const QUESTION = [
 export default function Home() {
   return (
     <main>
+      <SiteHeader />
       <div className={`on-ink ${styles.hero}`}>
-        <header className={styles.top}>
-          <Brand name="Dellivery NDR Rescue" />
-          <Link href="/how-it-works">How it works</Link>
-        </header>
         <div className={styles.intro}>
           <h1>A failed delivery, fixed in one chat.</h1>
           <p className={styles.lead}>The agent writes to the customer, waits for a clear yes, and books the new delivery exactly once.</p>
           <div className={styles.actions}>
             <Link className="button primary" href="/demo"><Icon name="chat" /> Try it as a customer</Link>
-            <Link className="button" href="/console"><Icon name="person" /> Open the ops console</Link>
+            <Link className="button" href="/console"><Icon name="inbox" /> Open the ops console</Link>
           </div>
           <p className={styles.note}><Icon name="info" /> All data here is sandbox data. No real customer is contacted.</p>
         </div>
 
         <figure className={styles.scene} aria-label="Example: a chat becomes a booking">
-          <div className={styles.chat}>
+          <div className={styles.phone}>
+            <p className={styles.who}><span><Icon name="parcel" size={16} /></span> Delivery assistant</p>
             <p className={styles.agent}>To check: delivery tomorrow, Tuesday 29 Dec, morning. Shall I book it? Please reply YES.</p>
             <p className={styles.customer} lang="hi-Latn">haan but shaam ko</p>
             <p className={styles.agent} lang="hi-Latn">Ek baar check kar lijiye: delivery kal, Mangalvaar 29 Dec, shaam. Book kar doon? Haan likhiye.</p>
             <p className={styles.customer} lang="hi-Latn">haan</p>
           </div>
-          <span className={styles.line} aria-hidden="true"><i /></span>
-          <figcaption className={styles.slip}>
-            <span className={styles.stamp}><Icon name="check" size={26} /></span>
-            <span className={styles.states}>
-              <span className={styles.before} aria-hidden="true"><b>Failed delivery</b><small>Waiting for the customer</small></span>
-              <span className={styles.after}><b>Re-attempt scheduled</b><small>Tue 29 Dec, evening. Booked once.</small></span>
-            </span>
-            <span className={styles.system}>Example of a booking in the delivery system (TMS)</span>
-          </figcaption>
+          <div className={styles.ticket}>
+            <p className={styles.confirmed}><Icon name="check" /> Confirmed in the TMS</p>
+            <p className={styles.date}>Tuesday<br />29 December</p>
+            <p className={styles.slot}>Evening</p>
+            <p className={styles.facts}><span>Cash on delivery</span><span>Booked once</span></p>
+          </div>
+          <figcaption>Example with an invented parcel</figcaption>
         </figure>
       </div>
 
