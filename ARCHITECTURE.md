@@ -2,15 +2,16 @@
 
 > **The AI only interprets messages. Our code decides every action, date, check and TMS write.**
 
-| Diagram | The one idea |
+| Part | The one idea |
 |---|---|
-| [1. The system](#1-the-system) | One Next.js app and one database, both free |
-| [2. The conversation](#2-the-conversation) | Rules first. No write without a clear yes |
-| [3. The exactly-once write](#3-the-exactly-once-write) | Look before you send again |
-| [4. Human takeover](#4-human-takeover) | Person and agent never answer at the same time |
-| [Decisions and trade-offs](#decisions-and-trade-offs) | Why, and what each choice costs |
+| [Diagram](#diagram) | One Next.js app and one database, both free |
+| [The conversation](#the-conversation) | Rules first. No write without a clear yes |
+| [The exactly-once write](#the-exactly-once-write) | Look before you send again |
+| [Human takeover](#human-takeover) | Person and agent never answer at the same time |
+| [Data model](#data-model) | Every decision is saved before it is sent |
+| [Trade-offs](#trade-offs) | Why, and what each choice costs |
 
-## 1. The system
+## Diagram
 
 Everything ends in one place: only the write-back service may change a shipment.
 
@@ -99,7 +100,7 @@ it started no scheduled run at all. A tick takes one lease, so two triggers at t
 
 </details>
 
-## 2. The conversation
+## The conversation
 
 A booking needs a clear yes to the last summary. If the answer changes anything, the agent asks again.
 
@@ -193,7 +194,7 @@ message, email or phone call leaves the app. A real rollout would send the chat 
 
 Scores: [docs/eval-results.md](docs/eval-results.md).
 
-## 3. The exactly-once write
+## The exactly-once write
 
 If the TMS reply gets lost, we read the shipment first, and send again only if the booking is not there.
 
@@ -256,7 +257,7 @@ That one rule makes a crash at any point recoverable, and normal use, retries an
 
 </details>
 
-## 4. Human takeover
+## Human takeover
 
 One lock per chat: a person's action waits until the agent has finished, and then the agent is silent.
 
@@ -315,12 +316,148 @@ sequenceDiagram
 
 </details>
 
-## Decisions and trade-offs
+## Data model
+
+From the migrations [001](src/db/migrations/001_init.sql) to [005](src/db/migrations/005_console_id.sql). It shows the columns that matter most. A dotted line means that
+the link may be empty.
+
+```mermaid
+erDiagram
+  tenants ||--o{ ndrs : has
+  tenants ||--o{ shipments : has
+  tenants ||--o{ opt_outs : has
+  tenants ||--o{ tms_requests : "uses quota"
+  tenants ||--o| ndr_sweeps : "is swept"
+  ndrs ||--o{ conversations : "is discussed in"
+  conversations ||--o{ messages : contains
+  conversations |o..o{ tms_writes : decides
+  conversations |o..o{ events : logs
+  conversations |o..o{ llm_calls : asks
+  tenants {
+    int id PK
+    text key_encrypted
+    text key_hash UK
+    boolean poll_enabled
+  }
+  ndrs {
+    int tenant_id PK, FK
+    text ndr_id PK
+    text awb
+    text reason_code
+    text status
+  }
+  conversations {
+    uuid id PK
+    uuid console_id UK
+    int tenant_id FK
+    text ndr_id FK
+    text awb
+    jsonb agent_state
+    boolean needs_human
+    boolean human_takeover
+    text source
+  }
+  messages {
+    bigint id PK
+    uuid conversation_id FK
+    text sender
+    text body
+    uuid client_id
+  }
+  tms_writes {
+    int seq PK
+    int tenant_id FK
+    uuid conversation_id FK
+    text awb
+    text action
+    text body
+    uuid idempotency_key UK
+    text status
+    int attempts
+  }
+  events {
+    bigint id PK
+    int tenant_id FK
+    uuid conversation_id FK
+    text awb
+    text source
+    text type
+  }
+  shipments {
+    int tenant_id PK, FK
+    text awb PK
+    text status
+    jsonb next_attempt
+  }
+  opt_outs {
+    int tenant_id PK, FK
+    text awb PK
+    text phone_hash
+  }
+  llm_calls {
+    bigint id PK
+    uuid conversation_id FK
+    text provider
+    int input_tokens
+  }
+  tms_requests {
+    int tenant_id FK
+    timestamptz sent_at
+  }
+  ndr_sweeps {
+    int tenant_id PK, FK
+    int next_page
+  }
+  brand_settings {
+    text brand PK
+    text tone
+    text_array actions
+    text_array languages
+  }
+  brand_changes {
+    bigint id PK
+    text brand
+    text changed_by
+  }
+  leases {
+    text name PK
+    timestamptz expires_at
+  }
+  action_counts {
+    text name PK
+    timestamptz window_start PK
+    int count
+  }
+  llm_pauses {
+    text provider PK
+    timestamptz paused_until
+  }
+```
+
+`conversations`, `tms_writes` and `events` also point to `tenants`. These lines are left out to keep the picture readable.
+
+| Table | What it is for |
+|---|---|
+| `tenants` | One row per TMS key. The key is encrypted, and found by its hash |
+| `ndrs` | Failed deliveries, as imported from the TMS |
+| `ndr_sweeps` | Where the current import has got to, so that the next job can go on |
+| `shipments` | Each shipment as the TMS last showed it |
+| `conversations` | One chat. A database rule allows only one open chat per shipment |
+| `messages` | Every message. A database rule allows only one reminder per chat |
+| `tms_writes` | One row per customer decision, saved **before** it is sent, with its own key |
+| `events` | The timeline, ours and the TMS's. Rows can only be added |
+| `opt_outs` | Our permanent record of STOP. The phone number is only a keyed hash |
+| `llm_calls` | Tokens, time and errors of each AI call. Never any text |
+| `llm_pauses` | Until when an AI provider without quota is skipped |
+| `brand_settings` | Tone, allowed actions and languages of a brand |
+| `brand_changes` | Who changed a brand setting, before and after |
+| `leases` | Short locks for chats, shipments and jobs. They expire by themselves |
+| `tms_requests` | Requests of the last minute, for the rate limit |
+| `action_counts` | Counters for limits, such as demos per hour |
+
+## Trade-offs
 
 Every choice has a price. This table names both.
-
-<details>
-<summary><b>All decisions, why, and what they cost</b></summary>
 
 | Decision | Why | Cost |
 |---|---|---|
@@ -334,8 +471,6 @@ Every choice has a price. This table names both.
 | No transaction open during a TMS call | It would hold a pooled connection for seconds | State changes happen in small steps |
 | Only our own tenant is polled | Eval tests bring keys whose quota we must not use up | Other tenants are read on demand |
 | The webhook is only a hint | It drops events and is not signed | One extra read |
-
-</details>
 
 ## More details
 
