@@ -43,7 +43,7 @@ export default function Home() {
               <span className={styles.before} aria-hidden="true"><b>Failed delivery</b><small>Waiting for the customer</small></span>
               <span className={styles.after}><b>Re-attempt scheduled</b><small>Tue 29 Dec, evening. Booked once.</small></span>
             </span>
-            <span className={styles.system}>Delivery system (TMS)</span>
+            <span className={styles.system}>Example of a booking in the delivery system (TMS)</span>
           </figcaption>
         </figure>
       </div>

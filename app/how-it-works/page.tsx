@@ -11,7 +11,7 @@ export default function HowItWorksPage() {
   return (
     <main className={styles.page}>
       <header className={`on-ink ${styles.top}`}>
-        <Brand name="Dellivery NDR Rescue" />
+        <Brand />
         <Link href="/demo">Try it as a customer</Link>
       </header>
       <Journey>

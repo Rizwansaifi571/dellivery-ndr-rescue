@@ -26,7 +26,7 @@
 .empty p { color: var(--muted); }
 .empty a { color: var(--ink); }
 .loading { display: grid; gap: 1px; overflow: hidden; border-radius: 16px; background: var(--surface); }
-.loading > div { height: 4rem; border-radius: 0; }
+.loading > div { height: 4rem; border-radius: 0; background: var(--sunken); }
 @media (max-width: 62rem) {
   .table, .table tbody { display: block; }
   .table thead { display: none; }
@@ -36,6 +36,9 @@
   .table tbody tr td { padding: 0; border: 0; background: none; }
   .table tbody .urgent, .table tbody .urgent:hover { background: var(--warn-soft); border-color: #f3cdb8; }
   .shipment { flex: 1 0 40%; }
+  .reason { flex: 1 0 100%; }
+  .reason span { display: inline; }
+  .reason span::before { content: ', '; }
   .last { order: 5; width: 100%; }
   .waiting strong::before { content: 'waiting '; font-weight: 400; }
   .pages { flex-wrap: wrap; }

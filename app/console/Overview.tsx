@@ -53,6 +53,7 @@ export function Overview() {
         </div>
       )}
       {(data || !problem) && <MetricsBar metrics={data?.metrics ?? null} />}
+      {!data && !problem && !params.source && <p className={styles.mix}>&nbsp;</p>}
       {data && mix.length > 0 && !params.source && (
         <p className={styles.mix}>
           <Icon name="info" />

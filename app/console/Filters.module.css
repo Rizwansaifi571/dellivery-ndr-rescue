@@ -1,6 +1,6 @@
 .bar { margin: 1.25rem 0 0.9rem; }
 .first { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
-.search { position: relative; flex: 0 1 15rem; }
+.search { position: relative; flex: 0 1 13rem; }
 .search svg { position: absolute; top: 50%; left: 0.7rem; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search input { padding-left: 2.3rem; }
 .check { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.95rem 0 0.8rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); font-weight: 600; white-space: nowrap; cursor: pointer; }

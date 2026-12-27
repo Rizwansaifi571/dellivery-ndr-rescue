@@ -73,11 +73,11 @@ input:focus-visible + .track { outline: 2px solid var(--ink); outline-offset: 3p
   .move .button { flex: 1; }
   .stage { grid-template-columns: minmax(0, 1fr); }
   .lane { min-height: 0; }
-  .lane:first-child { min-height: 18.5rem; }
-  .lane:nth-of-type(2) { min-height: 12.5rem; }
   .count { padding-top: 0.75rem; }
   .count b { font-size: 1.75rem; }
-  .wire { justify-self: center; width: 4px; height: 2.25rem; }
+  .chat { gap: 0.4rem; }
+  .chat p { padding: 0.4rem 0.75rem; }
+  .wire { justify-self: center; width: 4px; height: 1.75rem; }
   .wire i { top: 0; left: 50%; margin: 0 0 0 -0.55rem; }
   .wire[data-lost='true'] { background: linear-gradient(to top, var(--warn) 45%, transparent 45% 55%, var(--line) 55%); }
   @keyframes forward { from { top: 0; opacity: 1; } to { top: calc(100% - 1rem); opacity: 1; } }
