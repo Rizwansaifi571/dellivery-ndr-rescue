@@ -1,14 +1,14 @@
-.page { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; }
-.page h1 { font-size: 2rem; }
+.page { padding: 0.9rem 1.25rem 3rem; background: var(--surface); }
+.page > * { max-width: 68rem; }
+.page h1 { font-size: 1.375rem; }
 .about { max-width: 68ch; margin: 0.4rem 0 1rem; color: var(--muted); }
 .columns { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 2rem; margin-top: 1.5rem; align-items: start; }
 .list li + li { margin-top: 0.2rem; }
-.list button { width: 100%; min-height: 3rem; padding: 0.5rem 0.9rem; border: 0; border-radius: var(--radius); background: none; font-weight: 600; line-height: 1.35; text-align: left; cursor: pointer; transition: background 160ms var(--ease); }
-.list button:hover { background: var(--tint); }
-.list button[aria-current] { background: var(--ink); color: #fff; }
-.list button[aria-current] small { color: var(--on-ink-muted); }
+.list button { width: 100%; min-height: 3rem; padding: 0.5rem 0.9rem; border: 0; border-radius: var(--radius); background: none; font-weight: 600; line-height: 1.35; text-align: left; cursor: pointer; transition: background var(--fast) var(--ease); }
+.list button:hover { background: var(--hover); }
+.list button[aria-current] { background: var(--selected); }
 .list small, .panel label small { display: block; color: var(--muted); font-size: 0.9375rem; font-weight: 400; }
-.panel { padding: 1.5rem 1.75rem 1.75rem; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+.panel { padding-left: 2rem; border-left: 1px solid var(--line); }
 .panel h2 { font-size: 1.5rem; }
 .panel h3 { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 1.1875rem; }
 .panel form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; margin-top: 1rem; }
@@ -22,12 +22,12 @@
 .changes li { padding: 0.65rem 0; }
 .changes li + li { border-top: 1px solid var(--line); }
 .changes small { display: block; color: var(--muted); font-size: 0.9375rem; }
-.loading { height: 24rem; border-radius: 16px; }
+.loading { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 2rem; height: 26rem; margin-top: 5.5rem; }
 @media (max-width: 48rem) {
   .page { padding: 1.25rem 1rem 2.5rem; }
   .columns { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-  .list { max-height: 13rem; overflow-y: auto; border-radius: 12px; background: var(--surface); }
-  .panel { padding: 1.25rem; }
+  .list { max-height: 13rem; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius-panel); }
+  .panel { padding: 0; border: 0; }
   .panel form { grid-template-columns: minmax(0, 1fr); }
   .panel label { padding: 0.55rem 0; }
 }

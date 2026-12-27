@@ -1,9 +1,8 @@
 'use client';
-import Link from 'next/link';
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import type { BrandSettings, BrandView } from '@/src/brands';
 import { ACTIONS, LANGUAGE_NAMES, TONES } from '@/src/console/labels';
-import { Icon } from '@/app/_ui/Icon';
+import { Empty, Loading, Problem } from '@/app/_ui/States';
 import { errorText, request } from '@/app/_ui/request';
 import { clock, dayName } from '@/app/_ui/time';
 import styles from './Brands.module.css';
@@ -18,11 +17,13 @@ export function Brands() {
   const [message, setMessage] = useState<{ text: string; bad: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setMessage(null);
     request<Data>('/api/console/brands').then(setData, (error) => setMessage({ text: errorText(error), bad: true }));
   }, []);
+  useEffect(load, [load]);
 
-  if (!data) return <main className={styles.page}>{message ? <p className="notice bad" role="alert">{message.text}</p> : <div className={`skeleton ${styles.loading}`} role="status"><span className="visually-hidden">Loading the brands…</span></div>}</main>;
+  if (!data) return <main className={styles.page}><h1>Brand settings</h1>{message ? <Problem text={message.text} retry={load} /> : <Loading label="Loading the brands…" retry={load} className={styles.loading}><i className="skeleton" /><i className="skeleton" /></Loading>}</main>;
   const brand = data.brands.find((b) => b.brand === chosen) ?? data.brands[0];
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
@@ -43,11 +44,10 @@ export function Brands() {
 
   return (
     <main className={styles.page}>
-      <Link href="/console" className="back"><Icon name="back" /> All conversations</Link>
       <h1>Brand settings</h1>
       <p className={styles.about}>What the agent may do for each brand. Anything that is switched off goes to a person, who can still do everything. Chats of the test hooks always use the default.</p>
       {!data.mayEdit && <p className="notice">You can look at the settings. Changing them needs the desk login.</p>}
-      {!brand ? <p>No brand yet. Brands appear with their first failed delivery.</p> : (
+      {!brand ? <Empty icon="sliders" title="No brand yet">Brands appear with their first failed delivery.</Empty> : (
         <div className={styles.columns}>
           <nav aria-label="Brands">
             <ul className={styles.list}>

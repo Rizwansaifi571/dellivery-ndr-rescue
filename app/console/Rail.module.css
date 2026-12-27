@@ -1,0 +1,33 @@
+.frame { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); height: 100dvh; }
+.frame > :not(.rail) { min-width: 0; min-height: 0; overflow: auto; }
+.rail { z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 0.75rem 0; }
+.rail nav { display: grid; gap: 0.35rem; }
+.mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius); background: var(--accent); color: var(--ink); }
+.rail nav a, .me { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 0; border-radius: var(--radius); background: none; color: var(--on-ink-muted); cursor: pointer; transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
+.rail nav a:hover, .me:hover { background: var(--ink-raised); color: #fff; }
+.rail nav a[aria-current] { background: var(--ink-raised); color: #fff; }
+.me { margin-top: auto; }
+/* The name of an icon, for the mouse and the keyboard. Screen readers use the label. */
+.rail [data-name]::after { content: attr(data-name); position: absolute; left: calc(100% + 0.5rem); padding: 0.25rem 0.6rem; border-radius: var(--radius); background: var(--ink); color: #fff; font-size: 0.875rem; white-space: nowrap; visibility: hidden; opacity: 0; transition: opacity var(--fast) var(--ease); pointer-events: none; }
+.rail [data-name]:is(:hover, :focus-visible)::after { visibility: visible; opacity: 1; }
+.rail:has(:popover-open) [data-name]::after { display: none; }
+.account { inset: auto auto 0.75rem 4rem; width: 17rem; margin: 0; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.account small { display: block; margin: 0.15rem 0 0.9rem; color: var(--muted); font-size: 0.875rem; line-height: 1.4; }
+.on-ink .account :global(.button), .account :global(.button) { border-color: var(--line-strong) !important; background: var(--surface) !important; color: var(--ink) !important; }
+.account :global(.button):hover { background: var(--hover) !important; }
+.account :focus-visible { outline-color: var(--ink); }
+
+@media (max-width: 839px) {
+  .frame { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .rail { flex-direction: row; padding: 0.25rem 1rem; }
+  .rail nav { display: flex; gap: 0.25rem; }
+  .rail nav a, .me { width: 2.75rem; height: 2.75rem; }
+  .me { margin: 0 0 0 auto; }
+  .rail [data-name]::after { display: none; }
+  .account { inset: 3.5rem 0.75rem auto auto; }
+}
+/* On a phone an open chat has the whole screen. */
+@media (max-width: 599px) {
+  .rail[data-chat='true'] { display: none; }
+  .frame:has(> .rail[data-chat='true']) { grid-template-rows: minmax(0, 1fr); }
+}

@@ -1,0 +1,11 @@
+.bar { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.25rem 1.25rem 0; }
+.bar > button { min-height: 2.25rem; padding-inline: 0.7rem; font-size: 0.9375rem; }
+.dialog { width: min(29rem, calc(100vw - 2rem)); padding: 1.5rem; border: 0; border-radius: var(--radius-panel); color: var(--ink); box-shadow: var(--shadow); }
+.dialog[open] { animation: open var(--panel) var(--ease); }
+@keyframes open { from { opacity: 0; transform: translateY(12px); } }
+.dialog::backdrop { background: var(--scrim); }
+.dialog form { display: grid; gap: 1rem; }
+.dialog h2 { font-size: 1.375rem; }
+.about { color: var(--muted); }
+.actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.4rem; }
+@media (max-width: 599px) { .bar { padding-inline: 1rem; } .bar > button { flex: 1 1 45%; min-height: 2.75rem; } }

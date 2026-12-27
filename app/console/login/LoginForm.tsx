@@ -43,7 +43,7 @@ export function LoginForm({ target, demoAccess, hasPassword }: { target: string;
           <label className="field">Your name<input name="name" required minLength={2} maxLength={40} autoComplete="name" /></label>
           <p className={styles.hint}>Shown in the timeline when you decide something.</p>
           <label className="field">Password<input name="password" type="password" required autoComplete="current-password" /></label>
-          <button className="button" disabled={busy}>Log in</button>
+          <button className={`button ${demoAccess ? '' : 'primary'}`} disabled={busy}>Log in</button>
         </form>
       )}
       {!demoAccess && !hasPassword && <p className="notice warn">The console is not set up yet. Set CONSOLE_PASSWORD on the server.</p>}
