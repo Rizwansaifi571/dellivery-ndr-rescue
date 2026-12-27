@@ -12,7 +12,8 @@ export const isId = (id: string) => z.uuid().safeParse(id).success;
 
 export async function readJson(request: Request): Promise<unknown> {
   try {
-    return await request.json();
+    // Postgres cannot store the character 0, and nobody types it.
+    return JSON.parse(await request.text(), (_, value) => (typeof value === 'string' ? value.replaceAll('\0', '') : value));
   } catch {
     return null;
   }

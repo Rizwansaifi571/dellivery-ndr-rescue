@@ -43,9 +43,16 @@ describe('demo', () => {
 
   it('stops at the hourly limit of the whole app, also for requests at the same moment', async () => {
     ctx.config.demosPerHour = 2;
-    const answers = await Promise.all([1, 2, 3, 4].map(() => startDemo(ctx, request(WISH))));
+    const answers = await Promise.all([1, 2, 3, 4].map((visitor) => startDemo(ctx, request(WISH, { 'x-forwarded-for': `10.0.0.${visitor}` }))));
     expect(answers.map((a) => a.status).sort()).toEqual([200, 200, 429, 429]);
     expect(await allow(db, 'nothing', 0, 60)).toBe(false);
+  });
+
+  it('one visitor cannot use up the demos of everybody', async () => {
+    ctx.config.demosPerHour = 6;
+    const start = async (ip: string) => (await startDemo(ctx, request(WISH, { 'x-forwarded-for': ip }))).status;
+    expect([await start('10.0.0.1'), await start('10.0.0.1'), await start('10.0.0.1')]).toEqual([200, 200, 429]);
+    expect(await start('10.0.0.2')).toBe(200);
   });
 
   it('refuses unknown input', async () => {

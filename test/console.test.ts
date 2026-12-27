@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { globSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { type Source, receiveMessage, startConversation } from '../src/agent/service';
-import { login } from '../src/console/api';
+import { readChat } from '../src/chat-api';
+import { act as act_, details, login } from '../src/console/api';
 import { type ConsoleAction, performAction } from '../src/console/actions';
 import { type Metrics, getMetrics } from '../src/console/metrics';
 import { filterSchema, getDetails, getOverview, maskPhone } from '../src/console/queries';
@@ -224,13 +225,38 @@ describe('lists and details', () => {
     await customer(urgent.id, 'I want to talk to a person');
     await customer(calm.id, 'tomorrow evening');
     const all = await list({ awb: 'desk', source: 'simulated' });
-    const ids = all.rows.map((r) => r.id);
-    expect(ids.indexOf(urgent.id)).toBeLessThan(ids.indexOf(calm.id));
+    const awbs = all.rows.map((r) => r.awb);
+    expect(awbs).toContain(urgent.awb);
+    expect(awbs.indexOf(urgent.awb)).toBeLessThan(awbs.indexOf(calm.awb));
     expect((await list({ awb: calm.awb, needs: '1' })).rows).toEqual([]);
-    expect((await list({ awb: calm.awb, status: 'talking' })).rows).toMatchObject([{ id: calm.id, status: 'talking', source: 'simulated' }]);
+    expect((await list({ awb: calm.awb, status: 'talking' })).rows).toMatchObject([{ awb: calm.awb, status: 'talking', source: 'simulated' }]);
     expect((await list({ awb: calm.awb, language: 'ta' })).total).toBe(0);
     expect((await list({ awb: '%' })).total).toBe(0); // not a wildcard
     expect((await list({ status: 'nonsense', page: '-1' })).total).toBeGreaterThan(1);
+  });
+
+  it('never shows the conversation id, because whoever has it can write as the customer', async () => {
+    const { id, awb } = await start('test_hook');
+    const on = w.instance({ config: { ...ctx.config, console: { password: 'a long test password', demoAccess: true } } });
+    const as = (session: Session, body?: unknown) =>
+      new Request('https://app.test/', { method: body ? 'POST' : 'GET', headers: { cookie: `${COOKIE}=${createSession(on.config, session, w.clock.now)}` }, body: body ? JSON.stringify(body) : undefined });
+    const overview = await list({ awb });
+    const consoleId = overview.rows[0]!.id;
+    const shown = await (await details(on, as(DEMO), consoleId)).text();
+    expect(shown).toContain(awb);
+    expect(JSON.stringify(overview) + shown).not.toContain(id);
+    expect(await receiveMessage(ctx, consoleId, 'STOP')).toBeNull();
+    expect((await readChat(ctx, as(DEMO), consoleId)).status).toBe(404);
+    expect((await act_(on, as(DEMO, { type: 'take_over' }), consoleId)).status).toBe(403);
+    expect((await act_(on, as(ASHA, { type: 'take_over' }), consoleId)).status).toBe(200);
+  });
+
+  it('limits how often one chat is read from the TMS', async () => {
+    const { id } = await start();
+    const results = [];
+    for (let i = 0; i < 7; i++) results.push(await act(id, { type: 'refresh' }));
+    expect(results[5]).toEqual({ ok: true });
+    expect(results[6]).toMatchObject({ ok: false, error: 'too_many_refreshes' });
   });
 
   it('never shows the phone number, and says "unchanged" when nothing happened', async () => {

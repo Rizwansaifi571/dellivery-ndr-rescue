@@ -6,6 +6,7 @@ import type { AgentState } from '../agent/state';
 import type { Context } from '../context';
 import type { Queryable } from '../db/db';
 import { addEvent, saveShipment } from '../events';
+import { allow } from '../limits';
 import { errorFields } from '../logger';
 import { isOptedOut } from '../opt-outs';
 import { type DeliverySlot, checkSlot, istNow } from '../rules/dates';
@@ -47,7 +48,11 @@ export async function performAction(ctx: Context, session: Session, id: string, 
   const first = await loadConversation(ctx.db, id);
   if (!first) return null;
   if (!mayChange(session, first.source)) return refuse('demo_may_not_change');
-  if (action.type === 'refresh') return refreshFromTms(ctx, first);
+  if (action.type === 'refresh') {
+    // Each read counts towards the 30 requests a minute that everybody shares.
+    if (!(await allow(ctx.db, `refresh:${id}`, 6, 60))) return refuse('too_many_refreshes');
+    return refreshFromTms(ctx, first);
+  }
 
   const deadline = Date.now() + 20_000 + (action.type === 'decide' ? ctx.config.tms.deadlineMs : 0);
   const result = await withLease(ctx, conversationLease(id), deadline, async () => {

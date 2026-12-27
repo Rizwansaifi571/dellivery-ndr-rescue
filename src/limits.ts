@@ -1,4 +1,6 @@
+import type { Context } from './context';
 import type { Queryable } from './db/db';
+import { hashKey } from './security/crypto';
 
 /** Counts one action and returns false when `max` in this time window is reached. One statement, so it holds across instances. */
 export async function allow(db: Queryable, name: string, max: number, windowSeconds: number): Promise<boolean> {
@@ -12,5 +14,9 @@ export async function allow(db: Queryable, name: string, max: number, windowSeco
   );
   return rows.length > 0;
 }
+
+/** Tells visitors apart by network address, which is stored only as a keyed hash. Vercel sets this header itself, so it cannot be forged. */
+export const visitorOf = (ctx: Context, request: Request): string =>
+  hashKey(request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local', ctx.config.encryptionKey).slice(0, 16);
 
 export const forgetOldCounts = (db: Queryable) => db.query(`delete from action_counts where window_start < clock_timestamp() - interval '1 day'`);

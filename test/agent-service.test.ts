@@ -264,6 +264,13 @@ describe('eval hooks', () => {
   const on = () => w.instance({ config: { ...ctx.config, evalHooksEnabled: true } });
   const post = (body: unknown) => new Request('http://test/', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) });
   const startHook = (body: unknown, c = on()) => startEval(c, post(body));
+
+  it('a character that Postgres cannot store is dropped, not a crash', async () => {
+    const { conversation_id: id } = await (await startHook({ awb, tms_api_key: w.tenant.apiKey })).json();
+    const response = await messageEval(on(), post({ text: 'tomorrow\0 evening' }), id);
+    expect(response.status).toBe(200);
+    expect((await response.json()).messages[0].text).toContain('Shall I book it');
+  });
   const key = () => w.tenant.apiKey;
 
   it('plays a whole conversation in the agreed format', async () => {

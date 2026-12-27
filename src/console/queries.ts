@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Decision } from '../writeback/decision';
 import { type Conversation, SOURCES, type Source } from '../agent/service';
 import type { Context } from '../context';
+import type { Queryable } from '../db/db';
 import { addDays, availableSlots, istNow } from '../rules/dates';
 import { REASONS, STATUSES, type Status, slotText } from './labels';
 import { type Metrics, getMetrics } from './metrics';
@@ -25,6 +26,15 @@ export const filterSchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).catch(1),
 });
 export type Filters = z.infer<typeof filterSchema>;
+
+/**
+ * The console shows its own id for a chat, because the conversation id is the customer's key: whoever has it can write as the
+ * customer. The real id works here, too, for the link from a demo. Its owner may already do more than the console shows.
+ */
+export async function conversationIdOf(db: Queryable, consoleId: string): Promise<string | null> {
+  const [row] = await db.query('select id from conversations where console_id = $1 or id = $1', [consoleId]);
+  return row?.id ?? null;
+}
 
 export interface ListRow {
   id: string;
@@ -65,7 +75,7 @@ export async function getOverview(ctx: Context, filters: Filters): Promise<Overv
     ctx.db.query(
       `with found as (
          select * from (
-           select c.id, c.awb, c.language, c.outcome, c.source, c.needs_human, c.needs_human_since, c.updated_at,
+           select c.id, c.console_id, c.awb, c.language, c.outcome, c.source, c.needs_human, c.needs_human_since, c.updated_at,
                   n.brand, n.reason_code, ${STATUS_SQL} as status
            from conversations c join ndrs n on n.tenant_id = c.tenant_id and n.ndr_id = c.ndr_id
            where ($1::text is null or c.source = $1) and ($2::timestamptz is null or c.created_at >= $2)
@@ -88,7 +98,7 @@ export async function getOverview(ctx: Context, filters: Filters): Promise<Overv
   ]);
   return {
     rows: rows.map((r) => ({
-      id: r.id, awb: r.awb, brand: r.brand, reason: r.reason_code, language: r.language, status: r.status, outcome: r.outcome, source: r.source,
+      id: r.console_id, awb: r.awb, brand: r.brand, reason: r.reason_code, language: r.language, status: r.status, outcome: r.outcome, source: r.source,
       needsHuman: r.needs_human, needsHumanSince: r.needs_human_since?.toISOString() ?? null,
       lastMessage: r.sender ? { from: r.sender, text: r.body, at: r.said_at.toISOString() } : null,
     })),
@@ -155,7 +165,7 @@ export async function getDetails(ctx: Context, session: Session, id: string, kno
   ]);
   const s = chat.shipment;
   return {
-    version: chat.version, id: chat.id, awb: chat.awb, brand: chat.brand, item: chat.items[0]?.name ?? 'order', codAmount: chat.cod_amount,
+    version: chat.version, id: chat.console_id, awb: chat.awb, brand: chat.brand, item: chat.items[0]?.name ?? 'order', codAmount: chat.cod_amount,
     reason: chat.reason_code, courierRemark: chat.courier_remark, attemptedAt: chat.attempted_at.toISOString(), language: chat.language, source: chat.source,
     needsHuman: chat.needs_human, takenOver: chat.human_takeover, optedOut: chat.opted_out, closed: Boolean(chat.closed_at),
     mayChange: mayChange(session, chat.source),

@@ -133,6 +133,13 @@ it('"already received" goes to a person, and the timeline shows what the AI did 
   expect(await shipmentTimeline(db, w.tenant.id, awb, 90)).toContainEqual(expect.objectContaining({ text: 'AI helped to read an unclear message', detail: 'Read as: Already received. Gemini, ₹0.005' }));
 });
 
+it('one chat cannot use up the free quota: after 5 readings only the rules answer', async () => {
+  respond = () => gemini({ intent: 'unclear', days_from_today: null, slot: null });
+  const { answers } = await chat(...Array.from({ length: 8 }, () => UNKNOWN));
+  expect(calls).toHaveLength(5);
+  expect(answers[7]).toMatch(/person from our team|did not understand/);
+});
+
 it('a provider that is down is skipped for a minute, so the next customer does not wait', async () => {
   respond = (url) => (url.includes('googleapis') ? new Response('{}', { status: 503 }) : groq({ intent: 'unclear', days_from_today: null, slot: null }));
   await chat(UNKNOWN);

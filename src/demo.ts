@@ -9,7 +9,7 @@ import { type TimelineEntry, shipmentTimeline } from './console/timeline';
 import type { Context } from './context';
 import { isId, problem, readJson } from './http';
 import { pretendTimeIsUp } from './jobs/reminders';
-import { allow } from './limits';
+import { allow, visitorOf } from './limits';
 import { errorFields } from './logger';
 import { lookupNdr } from './ndr/import';
 import { secretMatches } from './security/crypto';
@@ -27,6 +27,8 @@ export async function startDemo(ctx: Context, request: Request): Promise<Respons
   const body = demoSchema.safeParse(await readJson(request));
   if (!body.success) return problem(400, 'reason_and_language_needed');
   if (!ctx.config.tms.apiKey) return problem(503, 'demo_not_set_up');
+  // One visitor gets a third at most, so that nobody can use up the demos of everybody else.
+  if (!(await allow(ctx.db, `demo:${visitorOf(ctx, request)}`, Math.ceil(ctx.config.demosPerHour / 3), 3600))) return problem(429, 'too_many_demos_by_you');
   if (!(await allow(ctx.db, 'demo', ctx.config.demosPerHour, 3600))) return problem(429, 'too_many_demos');
   const id = await createChat(ctx, { ...body.data, name: 'Demo Customer' }, { source: 'demo' });
   return Response.json({ conversation_id: id });

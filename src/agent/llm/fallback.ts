@@ -1,5 +1,6 @@
 import type { Context } from '../../context';
 import { addEvent } from '../../events';
+import { allow } from '../../limits';
 import { errorFields } from '../../logger';
 import { addDays } from '../../rules/dates';
 import type { Ndr } from '../../tms/types';
@@ -10,6 +11,8 @@ import type { Facts, Intent } from '../understand';
 import { has } from '../words';
 import { maskForLlm } from './mask';
 import { type LlmAnswer, activeProviders, llmAnswer } from './providers';
+
+const READS_PER_CHAT = 5; // a day
 
 /**
  * Second opinion on a message the rules did not understand. It only adds facts: decide() still makes every decision, and
@@ -25,6 +28,8 @@ export async function readWithLlm(
   // Notes for the delivery person often name a neighbour, and the rules have already read them.
   const message = maskForLlm(takeNote(input.text).rest, input.customer, input.address).slice(0, 500);
   if (!/\p{L}/u.test(message)) return null;
+  // Nobody can use up the free quota with one chat. The rules go on answering.
+  if (!(await allow(ctx.db, `llm:${input.about.conversationId}`, READS_PER_CHAT, 86_400))) return null;
   for (const provider of providers) {
     const [paused] = await ctx.db.query('select 1 from llm_pauses where provider = $1 and paused_until > $2', [provider.name, ctx.now()]);
     if (paused) continue;

@@ -2,10 +2,10 @@ import { z } from 'zod';
 import { listBrands, saveBrand, settingsSchema } from '../brands';
 import type { Context } from '../context';
 import { isId, problem, readJson, safely } from '../http';
-import { allow } from '../limits';
-import { hashKey, secretMatches } from '../security/crypto';
+import { allow, visitorOf } from '../limits';
+import { secretMatches } from '../security/crypto';
 import { actionSchema, performAction } from './actions';
-import { filterSchema, getDetails, getOverview } from './queries';
+import { conversationIdOf, filterSchema, getDetails, getOverview } from './queries';
 import { COOKIE, SESSION_SECONDS, type Session, createSession, readSession } from './session';
 
 /** The console's API. Every route except login and logout goes through withSession(). */
@@ -29,9 +29,8 @@ export function login(ctx: Context, request: Request): Promise<Response> {
       if (!ctx.config.console.demoAccess) return problem(403, 'demo_is_off');
       session = { name: 'Demo user', demo: true };
     } else {
-      // Slows down password guessing. The address is stored only as a keyed hash.
-      const visitor = hashKey(request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local', ctx.config.encryptionKey).slice(0, 16);
-      if (!(await allow(ctx.db, `login:${visitor}`, 10, 600))) return problem(429, 'too_many_tries');
+      // Slows down password guessing.
+      if (!(await allow(ctx.db, `login:${visitorOf(ctx, request)}`, 10, 600))) return problem(429, 'too_many_tries');
       if (!secretMatches(body.data.password, ctx.config.console.password)) return problem(401, 'wrong_password');
       session = { name: body.data.name, demo: false };
     }
@@ -52,7 +51,8 @@ export const overview = (ctx: Context, request: Request) =>
 
 export const details = (ctx: Context, request: Request, id: string) =>
   withSession(ctx, request, 'console details', async (session) => {
-    const found = isId(id) ? await getDetails(ctx, session, id, new URL(request.url).searchParams.get('version')) : null;
+    const chatId = isId(id) && (await conversationIdOf(ctx.db, id));
+    const found = chatId ? await getDetails(ctx, session, chatId, new URL(request.url).searchParams.get('version')) : null;
     if (!found) return problem(404, 'unknown_conversation');
     return Response.json(found === 'unchanged' ? { unchanged: true } : found);
   });
@@ -61,7 +61,8 @@ export const act = (ctx: Context, request: Request, id: string) =>
   withSession(ctx, request, 'console action', async (session) => {
     const action = actionSchema.safeParse(await readJson(request));
     if (!action.success) return problem(400, 'bad_input');
-    const result = isId(id) ? await performAction(ctx, session, id, action.data) : null;
+    const chatId = isId(id) && (await conversationIdOf(ctx.db, id));
+    const result = chatId ? await performAction(ctx, session, chatId, action.data) : null;
     if (!result) return problem(404, 'unknown_conversation');
     return result.ok ? Response.json(result) : problem(result.error === 'demo_may_not_change' ? 403 : 409, result.error, { suggestion: result.suggestion ?? null });
   });
