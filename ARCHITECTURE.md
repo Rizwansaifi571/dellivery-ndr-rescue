@@ -33,7 +33,7 @@ flowchart LR
 
 | Part | Where | Job |
 |---|---|---|
-| Pages | `app/` | Start page, `/demo`, `/chat/[id]`, `/console`. They show data and call our API, nothing else |
+| Pages | `app/` | Start page, `/how-it-works` (an illustration, it calls nothing), `/demo`, `/chat/[id]`, `/console`. They show data and call our API, nothing else. Colours and fonts are CSS variables in `app/globals.css` |
 | Routes | `app/api/` | Health, tick, webhook, eval hooks, chat, demo, console |
 | Customer chat | `src/chat-api.ts` | What a customer may see and send |
 | Demo | `src/demo.ts` | Fresh sandbox shipments for judges and for the seed script |

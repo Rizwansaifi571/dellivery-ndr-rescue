@@ -8,6 +8,7 @@ Dellivery's TMS. Runs free on Vercel Hobby and Neon Postgres.
 | Page | What it is |
 |---|---|
 | [/demo](https://dellivery-ndr-rescue-pearl.vercel.app/demo) | Try it as a customer. The chat runs beside a live view of the shipment in the TMS |
+| [/how-it-works](https://dellivery-ndr-rescue-pearl.vercel.app/how-it-works) | Click through one parcel from failed delivery to booking, also when the TMS reply gets lost. An illustration |
 | [/console](https://dellivery-ndr-rescue-pearl.vercel.app/console) | The ops console. "Enter demo" needs no password |
 | [/console/brands](https://dellivery-ndr-rescue-pearl.vercel.app/console/brands) | What the agent may do for each brand, its tone and languages. Demo visitors can look but not edit |
 | `/call/{id}` | A browser call for a customer who did not answer the reminder. Start it from a demo: "send the reminder now", then "Call the customer" |

@@ -31,6 +31,7 @@ live walkthrough of this code, so prefer simple, readable code that is easy to e
 - Anything that writes into a conversation runs under `conversationLease(id)`. What a person does goes through `src/console/actions.ts`.
 - Every console page calls `requireSession()`, and every console route `withSession()`. test/console.test.ts checks all of them.
 - `getChat()` lists what a customer may see. Never spread a database row into an answer.
+- Design: ink, one marigold accent, and green, rust and crimson for status only. Use the variables in `app/globals.css`, never a new colour in a page.
 - Effects in React need braces: in new browsers `scrollTo()` returns a promise, which crashes React as a cleanup function.
 - Set `source` for every new conversation, so that demo and simulated chats never count as real ones.
 - Brand limits are enforced in `nextQuestion()`. Eval hook chats never read brand settings (`settingsFor()`). STOP is never a setting.
