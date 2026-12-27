@@ -29,3 +29,5 @@ scripts/probe/out/
 next-env.d.ts
 *.tsbuildinfo
 .vercel/
+# written by `next dev`
+AGENTS.md

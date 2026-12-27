@@ -80,7 +80,9 @@ function add(scores: Scores, name: string, passed: boolean) {
 const show = (scores: Scores) =>
   console.table(Object.fromEntries(Object.entries(scores).map(([name, s]) => [name, { ...s, percent: ((100 * s.passed) / s.total).toFixed(1) }])));
 
-const samples: Sample[] = readFileSync('data/raw/sample_conversations.jsonl', 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+// Client data, not in the repo. Our own cases run without it.
+const needsSamples = runs('samples') || runs('faults');
+const samples: Sample[] = needsSamples ? readFileSync('data/raw/sample_conversations.jsonl', 'utf8').trim().split('\n').map((line) => JSON.parse(line)) : [];
 const samplePincodes = samples.flatMap((s) => s.gold.pincode ?? []);
 
 const all: Scores = {};
