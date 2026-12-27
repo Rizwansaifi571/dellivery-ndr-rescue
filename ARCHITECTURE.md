@@ -318,21 +318,19 @@ sequenceDiagram
 
 ## Data model
 
-From the migrations [001](src/db/migrations/001_init.sql) to [005](src/db/migrations/005_console_id.sql). It shows the columns that matter most. A dotted line means that
-the link may be empty.
+From the migrations [001](src/db/migrations/001_init.sql) to [005](src/db/migrations/005_console_id.sql). The pictures show the columns that matter most. A dotted line
+means that the link may be empty.
+
+**The heart:** one failed delivery, its chat, and what was written to the TMS.
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "18px"}}}%%
 erDiagram
   tenants ||--o{ ndrs : has
-  tenants ||--o{ shipments : has
-  tenants ||--o{ opt_outs : has
-  tenants ||--o{ tms_requests : "uses quota"
-  tenants ||--o| ndr_sweeps : "is swept"
   ndrs ||--o{ conversations : "is discussed in"
   conversations ||--o{ messages : contains
   conversations |o..o{ tms_writes : decides
   conversations |o..o{ events : logs
-  conversations |o..o{ llm_calls : asks
   tenants {
     int id PK
     text key_encrypted
@@ -380,9 +378,24 @@ erDiagram
     int tenant_id FK
     uuid conversation_id FK
     text awb
-    text source
     text type
+    jsonb detail
   }
+```
+
+`conversations`, `tms_writes` and `events` also point to `tenants`. These lines are left out to keep the picture readable.
+
+**Around it:** state per TMS key, limits, locks and settings. The last five tables stand alone.
+
+```mermaid
+%%{init: {"themeVariables": {"fontSize": "18px"}}}%%
+erDiagram
+  direction LR
+  tenants ||--o{ shipments : has
+  tenants ||--o{ opt_outs : has
+  tenants ||--o{ tms_requests : "uses quota"
+  tenants ||--o| ndr_sweeps : "is swept"
+  conversations |o..o{ llm_calls : asks
   shipments {
     int tenant_id PK, FK
     text awb PK
@@ -394,12 +407,6 @@ erDiagram
     text awb PK
     text phone_hash
   }
-  llm_calls {
-    bigint id PK
-    uuid conversation_id FK
-    text provider
-    int input_tokens
-  }
   tms_requests {
     int tenant_id FK
     timestamptz sent_at
@@ -407,6 +414,12 @@ erDiagram
   ndr_sweeps {
     int tenant_id PK, FK
     int next_page
+  }
+  llm_calls {
+    bigint id PK
+    uuid conversation_id FK
+    text provider
+    int input_tokens
   }
   brand_settings {
     text brand PK
@@ -433,8 +446,6 @@ erDiagram
     timestamptz paused_until
   }
 ```
-
-`conversations`, `tms_writes` and `events` also point to `tenants`. These lines are left out to keep the picture readable.
 
 | Table | What it is for |
 |---|---|

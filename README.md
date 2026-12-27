@@ -134,19 +134,19 @@ The desk login has a password. It is not published, and you do not need it.
 
 | | Feature | Status | See it |
 |---|---|---|---|
-| M1 | Discovery document, 2 pages | ✅ Done | [docs/discovery.md](docs/discovery.md) |
-| M2 | TMS client: retries, rate limit, pagination, no double booking | ✅ Done. Lost replies proven in tests only | [src/tms](src/tms), [src/writeback](src/writeback) |
-| M3 | Conversation agent in four languages | ✅ Done | [/demo](https://dellivery-ndr-rescue-pearl.vercel.app/demo), [src/agent](src/agent) |
-| M4 | Write-back, and a timeline per shipment | ✅ Done | [/demo](https://dellivery-ndr-rescue-pearl.vercel.app/demo), [src/writeback](src/writeback) |
-| M5 | Ops console: list, filters, chat, takeover, metrics | ✅ Done | [/console](https://dellivery-ndr-rescue-pearl.vercel.app/console), [src/console](src/console) |
-| M6 | Masked personal data, no promises, STOP | ✅ Done. Gap: a rare name in small letters may reach the AI | [mask.ts](src/agent/llm/mask.ts), [logger.ts](src/logger.ts), [opt-outs.ts](src/opt-outs.ts) |
-| G1 | Eval on 300 samples, cost per rescue | ✅ Done. The message price is assumed | [docs/eval-results.md](docs/eval-results.md) |
-| G2 | Settings per brand | ✅ Done | [/console/brands](https://dellivery-ndr-rescue-pearl.vercel.app/console/brands), [brands.ts](src/brands.ts) |
-| Bonus | Voice call | 🟡 **Partial:** a call in the browser, no phone rings | [call.ts](src/call.ts), [Call.tsx](app/_ui/Call.tsx) |
-| Bonus | Pincode serviceability check | ✅ Done | [pincode.ts](src/rules/pincode.ts) |
-| Bonus | Replies in Tamil and Hindi script | ✅ Done | [ta.ts](src/agent/templates/ta.ts), [hi.ts](src/agent/templates/hi.ts) |
-| Hook | `POST /api/eval/conversations` | ✅ Done | [route.ts](app/api/eval/conversations/route.ts), [eval-api.ts](src/eval-api.ts) |
-| Hook | `POST /api/eval/conversations/{id}/messages` | ✅ Done | [route.ts](app/api/eval/conversations/%5Bid%5D/messages/route.ts), [eval-api.ts](src/eval-api.ts) |
+| M1 | Discovery document, 2 pages | ✅&nbsp;Done | [docs/discovery.md](docs/discovery.md) |
+| M2 | TMS client: retries, rate limit, pagination, no double booking. Lost replies are proven in tests only | ✅&nbsp;Done | [src/tms](src/tms), [src/writeback](src/writeback) |
+| M3 | Conversation agent in four languages | ✅&nbsp;Done | [/demo](https://dellivery-ndr-rescue-pearl.vercel.app/demo), [src/agent](src/agent) |
+| M4 | Write-back, and a timeline per shipment | ✅&nbsp;Done | [/demo](https://dellivery-ndr-rescue-pearl.vercel.app/demo), [src/writeback](src/writeback) |
+| M5 | Ops console: list, filters, chat, takeover, metrics | ✅&nbsp;Done | [/console](https://dellivery-ndr-rescue-pearl.vercel.app/console), [src/console](src/console) |
+| M6 | Masked personal data, no promises, STOP. Known gap: a rare name in small letters may reach the AI | ✅&nbsp;Done | [mask.ts](src/agent/llm/mask.ts), [opt-outs.ts](src/opt-outs.ts) |
+| G1 | Eval on 300 samples, cost per rescue. The message price is assumed | ✅&nbsp;Done | [docs/eval-results.md](docs/eval-results.md) |
+| G2 | Settings per brand | ✅&nbsp;Done | [/console/brands](https://dellivery-ndr-rescue-pearl.vercel.app/console/brands), [brands.ts](src/brands.ts) |
+| Bonus | Voice call: **a call in the browser, no phone rings** | 🟡&nbsp;Partial | [call.ts](src/call.ts), [Call.tsx](app/_ui/Call.tsx) |
+| Bonus | Pincode serviceability check | ✅&nbsp;Done | [pincode.ts](src/rules/pincode.ts) |
+| Bonus | Replies in Tamil and Hindi script | ✅&nbsp;Done | [ta.ts](src/agent/templates/ta.ts), [hi.ts](src/agent/templates/hi.ts) |
+| Hook | `POST /api/eval/conversations` | ✅&nbsp;Done | [route.ts](app/api/eval/conversations/route.ts), [eval-api.ts](src/eval-api.ts) |
+| Hook | `POST /api/eval/conversations/{id}/messages` | ✅&nbsp;Done | [route.ts](app/api/eval/conversations/%5Bid%5D/messages/route.ts), [eval-api.ts](src/eval-api.ts) |
 
 How each one was proven on the live app: [docs/requirements.md](docs/requirements.md).
 
