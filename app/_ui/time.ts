@@ -11,3 +11,6 @@ export function duration(seconds: number): string {
   return `${(seconds / 86_400).toFixed(1).replace('.0', '')} days`;
 }
 export const since = (iso: string) => duration((Date.now() - Date.parse(iso)) / 1000);
+
+/** Short enough for a list: the time today, otherwise the day. */
+export const ago = (iso: string) => (dayName(iso) === dayName(new Date().toISOString()) ? clock(iso) : dayName(iso));

@@ -6,6 +6,7 @@ import type { ChatMessage } from '@/src/chat-api';
 import styles from './Call.module.css';
 import { Composer } from './Chat';
 import { Icon } from './Icon';
+import { langOf } from './lang';
 import { errorText, request } from './request';
 import { useListening, useSpeech } from './speech';
 import { usePolling } from './usePolling';
@@ -157,7 +158,7 @@ export function Call({ id, close }: { id: string; close?: () => void }) {
       </header>
       <div className={styles.words}>
         <div role="log" aria-live="polite">
-          {spoken.map((m) => <p key={m.id}>{m.from === 'person' && <strong>Delivery team: </strong>}{m.text}</p>)}
+          {spoken.map((m) => <p key={m.id} lang={langOf(m.text)}>{m.from === 'person' && <strong>Delivery team: </strong>}{m.text}</p>)}
         </div>
         {speech.canSpeak(text)
           ? <button type="button" className="button" onClick={() => speech.speak([text, ...keyHelp(view, true)])}><Icon name="refresh" /> Say it again</button>
@@ -174,9 +175,9 @@ export function Call({ id, close }: { id: string; close?: () => void }) {
         <ul className={styles.help}>
           {view.asksPincode ? <li><output className={styles.digits}>{digits.padEnd(6, '·')}</output>{words.pincode}</li> : (
             <>
-              {view.quickReplies.map((option, i) => <li key={option}><b>{i + 1}</b>{option}</li>)}
-              <li><b>0</b>{words.person}</li>
-              <li><b>9</b>{words.stop}</li>
+              {view.quickReplies.map((option, i) => <li key={option}><b>{i + 1}</b><span lang={langOf(option)}>{option}</span></li>)}
+              <li><b>0</b><span lang={langOf(words.person)}>{words.person}</span></li>
+              <li><b>9</b><span lang={langOf(words.stop)}>{words.stop}</span></li>
             </>
           )}
         </ul>

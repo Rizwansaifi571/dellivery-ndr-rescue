@@ -1,7 +1,8 @@
-.badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.6rem 0.15rem 0.45rem; border-radius: var(--radius-small); background: var(--bg); font-size: 0.9375rem; font-weight: 600; line-height: 1.35; white-space: nowrap; }
-.talking { background: var(--tint); }
-.with_person { background: var(--accent-soft); }
-.resolved { background: var(--ok-soft); color: var(--ok); }
-.opted_out { background: var(--ink); color: #fff; }
-.needs { background: var(--warn); color: #fff; }
-.source { padding: 0.1rem 0.55rem; border: 1px solid var(--line-strong); border-radius: var(--radius-small); font-size: 0.875rem; white-space: nowrap; }
+/* One badge for everything. Only the dot has a colour. */
+.tag { padding: 0 0.4rem; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 0.75rem; line-height: 1.125rem; white-space: nowrap; }
+.status { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8125rem; font-weight: 500; line-height: 1.25rem; white-space: nowrap; }
+.dot { flex: none; width: 8px; height: 8px; border: 2px solid var(--line-strong); border-radius: 50%; }
+.dot[data-status='needs'] { border-color: var(--warn); background: var(--warn); }
+.dot[data-status='with_person'], .dot[data-status='talking'] { border-color: var(--ink); background: var(--ink); }
+.dot[data-status='resolved'] { border-color: var(--ok-fill); background: var(--ok-fill); }
+.dot[data-status='opted_out'], .dot[data-status='closed'] { background: var(--line-strong); }

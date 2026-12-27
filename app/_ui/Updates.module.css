@@ -1,0 +1,12 @@
+.updates h2 { margin-bottom: 0.25rem; font-size: 1.0625rem; }
+.updates > ol > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; padding: 0.6rem 0; line-height: 1.35; }
+.updates > ol > li + li { border-top: 1px solid var(--line); }
+.updates > ol svg { margin-top: 0.1rem; color: var(--muted); }
+.updates > ol p { font-weight: 500; overflow-wrap: anywhere; }
+.updates > ol small { display: block; color: var(--muted); font-size: 0.875rem; font-weight: 400; }
+.updates > ol span { color: var(--muted); font-size: 0.875rem; }
+.updates details { border-top: 1px solid var(--line); }
+.updates summary { display: flex; align-items: center; gap: 0.4rem; width: fit-content; min-height: 2.75rem; font-weight: 600; list-style: none; cursor: pointer; }
+.updates summary::-webkit-details-marker { display: none; }
+.updates summary svg { transition: transform var(--fast) var(--ease); }
+.updates details[open] summary svg { transform: rotate(90deg); }

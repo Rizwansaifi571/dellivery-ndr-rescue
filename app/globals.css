@@ -1,89 +1,142 @@
 :root {
-  /* Deep ink carries the shell, marigold marks the one thing to do or look at. Green, rust and crimson are for status only. */
-  --ink: #0f1b2d;
-  --ink-raised: #1c2c44;
-  --ink-line: #38495f;
-  --on-ink: #ffffff;
-  --on-ink-muted: #b9c5d4;
-  --accent: #f7a823;
-  --accent-dark: #e2930c;
-  --accent-soft: #fff1d6;
-  --bg: #eef2f5;
+  /* Three scales of ten steps. Each step has one job, named on its line. Pages use the roles below, never a loose colour. */
+  --ink-1: #f6f8fa;   /* background */
+  --ink-2: #eef2f6;   /* hover */
+  --ink-3: #e3e9f0;   /* selected, quiet fill */
+  --ink-4: #d5dde5;   /* border */
+  --ink-5: #b9c5d4;   /* secondary text on ink */
+  --ink-6: #788697;   /* strong border: 3 to 1 on white */
+  --ink-7: #4d5b6c;   /* secondary text */
+  --ink-8: #38495f;   /* border on ink */
+  --ink-9: #1c2c44;   /* raised fill on ink */
+  --ink-10: #0f1b2d;  /* primary text, dark fill */
+
+  --amber-1: #fffaf0; /* background */
+  --amber-2: #fff4de; /* hover */
+  --amber-3: #ffebc4; /* selected */
+  --amber-4: #fbd894; /* border */
+  --amber-5: #f9c25c; /* text on ink */
+  --amber-6: #f7a823; /* fill, with ink text */
+  --amber-7: #e2930c; /* fill while hovered, strong border */
+  --amber-8: #a86a00;
+  --amber-9: #6e4500;
+  --amber-10: #3b2500;
+
+  --green-1: #f3faf6; /* background */
+  --green-2: #e8f6ee; /* hover */
+  --green-3: #dcf2e6; /* selected, quiet fill */
+  --green-4: #bfe3cf; /* border */
+  --green-5: #a5d8bf; /* text on ink */
+  --green-6: #4d9a76; /* strong border */
+  --green-7: #1f7a53; /* fill */
+  --green-8: #0f6140; /* text */
+  --green-9: #0b4a31;
+  --green-10: #07301f;
+
+  /* Roles. */
+  --bg: var(--ink-1);
   --surface: #ffffff;
-  --sunken: #f6f8fa;
-  --tint: #e3eaf1;
-  --muted: #4d5b6c;
-  --line: #d5dde5;
-  --line-strong: #788697;
-  --warn: #96380f;
-  --warn-soft: #fdeade;
-  --ok: #0f6140;
-  --ok-soft: #dcf2e6;
-  --ok-line: #a5d8bf;
-  --bad: #a5142f;
-  --bad-dark: #850d24;
+  --hover: var(--ink-2);
+  --selected: var(--ink-3);
+  --line: var(--ink-4);
+  --line-strong: var(--ink-6);
+  --muted: var(--ink-7);
+  --ink: var(--ink-10);
+  --ink-raised: var(--ink-9);
+  --ink-line: var(--ink-8);
+  --on-ink: #ffffff;
+  --on-ink-muted: var(--ink-5);
+  --accent: var(--amber-6);   /* the main action, the selected thing, progress */
+  --accent-strong: var(--amber-7);
+  --accent-soft: var(--amber-3);
+  --accent-on-ink: var(--amber-5);
+  --ok: var(--green-8);       /* confirmed */
+  --ok-fill: var(--green-7);
+  --ok-soft: var(--green-3);
+  --ok-on-ink: var(--green-5);
+  --warn: #96380f;            /* rust: needs a person, and nothing else */
+  --warn-soft: #fdf0e9;
+  --warn-line: #f0c9b5;
+  --bad: #a5142f;             /* an error, or something that cannot be undone */
+  --bad-strong: #850d24;
   --bad-soft: #fde7ea;
-  --radius: 10px;
-  --radius-small: 6px;
-  --shadow: 0 1px 2px rgb(15 27 45 / 6%), 0 12px 32px -8px rgb(15 27 45 / 18%);
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --radius: 8px;              /* controls */
+  --radius-panel: 12px;       /* panels, cards, bubbles */
+  --shadow: 0 8px 24px -6px rgb(15 27 45 / 22%); /* only for what floats above the page */
+  --scrim: rgb(15 27 45 / 55%);
+  --press: 70ms;
+  --fast: 150ms;
+  --panel: 240ms;
+  --arrive: 400ms;            /* only the booking ticket */
+  --ease: cubic-bezier(0.2, 0, 0.38, 0.9);
   --font: var(--font-latin), var(--font-devanagari), var(--font-tamil), system-ui, 'Noto Sans', 'Nirmala UI', sans-serif;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--line-strong) transparent; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.5 var(--font); accent-color: var(--ink); caret-color: var(--accent-dark); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.5 var(--font); accent-color: var(--ink); caret-color: var(--accent-strong); }
 h1, h2, h3, p, dl, dd, ul, ol { margin: 0; padding: 0; }
-h1, h2, h3 { font-weight: 650; line-height: 1.2; text-wrap: balance; }
+h1, h2, h3 { font-weight: 650; line-height: 1.25; text-wrap: balance; }
 h1 { font-stretch: 110%; letter-spacing: -0.015em; }
 ul, ol { list-style: none; }
-a { color: inherit; text-decoration-color: var(--accent-dark); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+a { color: inherit; text-decoration-color: var(--accent-strong); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 a:hover { text-decoration-color: currentColor; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
 ::selection { background: var(--accent); color: var(--ink); }
 svg { flex: none; }
 
+/* Hindi and Tamil letters are taller and need room above and below. "hi-Latn" is Hinglish in Latin letters, so it stays as it is. */
+[lang='hi'], [lang='ta'] { font-size: max(1em, 1rem); line-height: 1.7 !important; letter-spacing: 0 !important; text-transform: none !important; }
+:is(h1, h2, h3):is([lang='hi'], [lang='ta']) { line-height: 1.4 !important; }
+
 .button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.5rem; padding: 0.4rem 0.95rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.5rem; padding: 0.4rem 0.9rem;
   border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink);
   font-weight: 600; line-height: 1.25; text-decoration: none; cursor: pointer;
-  transition: background 160ms var(--ease), border-color 160ms var(--ease), transform 160ms var(--ease);
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), transform var(--press) var(--ease);
 }
-.button:hover { background: var(--tint); border-color: var(--ink); }
+.button:hover { background: var(--hover); border-color: var(--ink); }
 .button:active { transform: translateY(1px); }
 .button:focus-visible { border-radius: var(--radius); }
-.button:disabled { color: var(--muted); background: var(--sunken); border-color: var(--line); cursor: not-allowed; transform: none; }
-.primary { background: var(--accent); border-color: var(--accent-dark); }
-.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.button:disabled, .button:disabled:hover { color: var(--muted); background: var(--bg); border-color: var(--line); cursor: not-allowed; transform: none; }
+.primary { background: var(--accent); border-color: var(--accent); }
+.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
 .danger { background: var(--bad); border-color: var(--bad); color: #fff; }
-.danger:hover { background: var(--bad-dark); border-color: var(--bad-dark); }
+.danger:hover { background: var(--bad-strong); border-color: var(--bad-strong); }
+/* A button that does not ask for attention. */
+.quiet { border-color: transparent; background: transparent; }
+.quiet:hover { border-color: transparent; background: var(--hover); }
+.quiet:disabled, .quiet:disabled:hover { border-color: transparent; background: transparent; }
 .field { display: grid; gap: 0.35rem; font-weight: 600; }
 .field input, .field select, .field textarea, .control {
   width: 100%; min-height: 2.5rem; padding: 0.4rem 0.7rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); font-weight: 400;
 }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; border-radius: var(--radius); }
 ::placeholder { color: var(--muted); opacity: 1; }
-.notice { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 0.6rem; padding: 0.6rem 0.9rem; border-radius: var(--radius); background: var(--tint); }
-.notice.warn { background: var(--warn-soft); color: var(--warn); }
+.notice { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 0.6rem; padding: 0.6rem 0.9rem; border-radius: var(--radius); background: var(--selected); }
+.notice.warn { background: var(--accent-soft); }
 .notice.bad { background: var(--bad-soft); color: var(--bad); }
-.back { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 500; }
+.back { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 1.75rem; font-weight: 500; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Regions on ink. */
 .on-ink { background: var(--ink); color: var(--on-ink); }
 .on-ink :focus-visible { outline-color: var(--accent); }
-.on-ink .button:not(.primary) { background: transparent; border-color: #8fa0b5; color: #fff; }
-.on-ink .button:not(.primary):hover { background: var(--ink-raised); border-color: #fff; }
+.on-ink .button:not(.primary, .danger) { background: transparent; border-color: var(--line-strong); color: #fff; }
+.on-ink .button:not(.primary, .danger):hover { background: var(--ink-raised); border-color: #fff; }
 
 /* Shown while something loads: the same size as the content, so nothing jumps. */
-.skeleton { border-radius: var(--radius-small); background: var(--tint); animation: waiting 1.4s ease-in-out infinite alternate; }
+.skeleton { border-radius: var(--radius); background: var(--selected); animation: waiting 1.4s ease-in-out infinite alternate; }
 @keyframes waiting { from { opacity: 1; } to { opacity: 0.45; } }
 
 @media (pointer: coarse) {
   .button, .field input, .field select, .control { min-height: 2.75rem; }
+  .back { min-height: 2.75rem; }
   /* Smaller text makes iPhones zoom in on focus. */
   input, select, textarea { font-size: 1rem !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+  *:not([data-delayed]), *::before, *::after { animation-delay: 0s !important; }
 }

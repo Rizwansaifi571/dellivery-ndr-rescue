@@ -4,10 +4,13 @@ import type { ChatMessage, ChatView } from '@/src/chat-api';
 import styles from './Chat.module.css';
 import { Icon } from './Icon';
 import { Paused } from './Paused';
+import { Loading, Problem } from './States';
+import { langOf } from './lang';
 import { RequestError, errorText, request } from './request';
 import { clock, dayName } from './time';
 import { usePolling } from './usePolling';
 
+const GONE = 'This chat does not exist. Please check the link.';
 const MAX_LENGTH = 1_000;
 
 /** A message of ours that the server has not answered yet. */
@@ -40,7 +43,7 @@ export function Chat<T extends ChatView>({ id, readUrl = `/api/chat/${id}`, onDa
       onData?.(data);
       setProblem(null);
     } catch (error) {
-      setProblem(error instanceof RequestError && error.status === 404 ? 'This chat does not exist. Please check the link.' : errorText(error));
+      setProblem(error instanceof RequestError && error.status === 404 ? GONE : errorText(error));
     }
   }, 3_000);
 
@@ -67,11 +70,13 @@ export function Chat<T extends ChatView>({ id, readUrl = `/api/chat/${id}`, onDa
     end.current?.parentElement?.scrollTo({ top: end.current.offsetTop });
   }, [count, waiting]);
 
+  const retry = () => { setProblem(null); void refresh(); };
+
   if (!view) {
     return (
       <section className={styles.chat} aria-label="Chat">
-        {problem ? <p className={styles.empty} role="alert"><Icon name="alert" size={28} />{problem}</p> : (
-          <div className={styles.loading} role="status"><span className="visually-hidden">Opening the chat…</span><div className="skeleton" /><div className="skeleton" /><div className="skeleton" /></div>
+        {problem ? <Problem text={problem} retry={problem === GONE ? undefined : retry} /> : (
+          <Loading label="Opening the chat…" retry={retry} className={styles.loading}><i className="skeleton" /><i className="skeleton" /><i className="skeleton" /></Loading>
         )}
       </section>
     );
@@ -106,11 +111,11 @@ export function Chat<T extends ChatView>({ id, readUrl = `/api/chat/${id}`, onDa
       </div>
 
       {(paused || problem) && (
-        <div className={styles.state} role="status">{paused ? <Paused resume={resume} /> : <span className="notice bad">{problem}</span>}</div>
+        <div className={styles.state} role="status">{paused ? <Paused resume={resume} /> : <p className="notice bad" role="alert">{problem} <button type="button" className="button" onClick={retry}>Try again</button></p>}</div>
       )}
       {view.quickReplies.length > 0 && !waiting && (
         <div className={styles.quick} role="group" aria-label="Quick answers">
-          {view.quickReplies.map((text) => <button key={text} type="button" className="button" onClick={() => send(text)}>{text}</button>)}
+          {view.quickReplies.map((text) => <button key={text} type="button" className="button" lang={langOf(text)} onClick={() => send(text)}>{text}</button>)}
         </div>
       )}
       <Composer send={send} label="Your message" />
@@ -122,7 +127,7 @@ const Bubble = ({ from, text, note }: { from: ChatMessage['from']; text: string;
   <div className={`${styles.bubble} ${styles[from]}`}>
     {from === 'person' && <strong className={styles.who}><Icon name="person" size={14} /> Delivery team</strong>}
     <span className="visually-hidden">{from === 'you' ? 'You: ' : from === 'assistant' ? 'Assistant: ' : ''}</span>
-    <p>{text}</p>
+    <p lang={langOf(text)}>{text}</p>
     <small>{note}</small>
   </div>
 );
@@ -130,7 +135,7 @@ const Bubble = ({ from, text, note }: { from: ChatMessage['from']; text: string;
 const Failed = ({ message, retry }: { message: Outgoing; retry: (text: string, clientId: string) => void }) => (
   <p className={styles.failed} role="alert">
     <Icon name="alert" size={16} /> {message.error}
-    <button type="button" className="button" onClick={() => retry(message.text, message.clientId)}>Retry</button>
+    <button type="button" className="button" onClick={() => retry(message.text, message.clientId)}>Try again</button>
   </p>
 );
 

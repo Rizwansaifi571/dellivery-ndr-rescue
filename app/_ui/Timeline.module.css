@@ -1,13 +1,13 @@
+.list { padding-top: 0.25rem; font-size: 0.9375rem; }
 .list li:last-child .entry::before { display: none; }
-.day { margin: 0.9rem 0 0.5rem; color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
+.day { margin: 0.9rem 0 0.5rem; color: var(--muted); font-size: 0.875rem; font-weight: 500; }
 .list li:first-child .day { margin-top: 0; }
-/* The same route line as on the other pages. A filled stop is the TMS, an open one is our app. */
-.entry { position: relative; display: grid; grid-template-columns: 4.6rem 1rem minmax(0, 1fr) auto; align-items: start; gap: 0 0.75rem; padding-bottom: 0.9rem; }
-.entry::before { content: ''; position: absolute; top: 0.6rem; bottom: -0.6rem; left: calc(4.6rem + 0.75rem + 0.5rem - 1.5px); width: 3px; background: var(--line); }
-.entry time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.stop { z-index: 1; width: 1rem; height: 1rem; margin-top: 0.25rem; border: 3px solid var(--ink); border-radius: 50%; background: var(--surface); }
-.tms .stop { background: var(--accent); }
+/* A filled stop is the TMS, an open one is our app. */
+.entry { position: relative; display: grid; grid-template-columns: 3.9rem 0.625rem minmax(0, 1fr) auto; align-items: start; gap: 0 0.65rem; padding-bottom: 0.8rem; line-height: 1.4; }
+.entry::before { content: ''; position: absolute; top: 0.6rem; bottom: -0.4rem; left: calc(3.9rem + 0.65rem + 0.3125rem - 0.5px); width: 1px; background: var(--line); }
+.entry time { color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stop { z-index: 1; width: 0.625rem; height: 0.625rem; margin-top: 0.35rem; border: 2px solid var(--ink); border-radius: 50%; background: var(--surface); }
+.tms .stop { background: var(--ink); }
 .tms .text { font-weight: 600; }
-.from { padding: 0.05rem 0.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-small); font-size: 0.875rem; white-space: nowrap; }
-.tms .from { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 600; }
-.detail { color: var(--muted); font-size: 0.9375rem; font-weight: 400; overflow-wrap: anywhere; }
+.from { color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
+.detail { color: var(--muted); font-size: 0.875rem; font-weight: 400; overflow-wrap: anywhere; }

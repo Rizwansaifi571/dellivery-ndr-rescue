@@ -9,7 +9,8 @@ export class RequestError extends Error {
 export async function request<T>(url: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(url, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    // Reading takes well under a second, so an answer that is this late never comes. Writing may wait for the TMS, so it has no limit here.
+    response = await fetch(url, body === undefined ? { cache: 'no-store', signal: AbortSignal.timeout(25_000) } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   } catch {
     throw new RequestError('offline', 0);
   }
