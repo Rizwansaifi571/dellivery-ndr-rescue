@@ -2,6 +2,9 @@
 .env*
 !.env.example
 
+# private notes
+*.local.md
+
 # client data: the repo is public
 *.zip
 data/raw/

@@ -4,10 +4,10 @@
 name: tick
 
 on:
-  schedule: # UTC. In India: 08:11 to 20:56, every 15 minutes, not on the busy full hour
-    - cron: '41,56 2 * * *'
-    - cron: '11,26,41,56 3-14 * * *'
-    - cron: '11,26 15 * * *'
+  schedule: # UTC. In India: 08:11 to 20:41, every 30 minutes. More would not fit into Neon's free hours beside the Vercel crons
+    - cron: '41 2 * * *'
+    - cron: '11,41 3-14 * * *'
+    - cron: '11 15 * * *'
   workflow_dispatch: # the "Run workflow" button
 
 permissions: {}

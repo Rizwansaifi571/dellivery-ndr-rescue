@@ -21,7 +21,7 @@ In `.env` on your computer, set `DATABASE_URL` to that string (with `sslmode=ver
 npm run db:migrate
 ```
 
-It should print `applied 001_init.sql, 002_agent.sql, 003_console.sql`, or only the files that are new to that database. Run it again after every update that adds a file to `src/db/migrations/`,
+It should print `applied 001_init.sql, …, 005_console_id.sql`, or only the files that are new to that database. Run it again after every update that adds a file to `src/db/migrations/`,
 **before** deploying. Clear `DATABASE_URL` right afterwards, so that
 local work can never touch the live database.
 
@@ -55,11 +55,14 @@ Keep `APP_ENCRYPTION_KEY` for good. With a different one, stored TMS keys can no
 **Region:** `vercel.json` runs the functions in Singapore (`sin1`), next to the database. If your Neon project is elsewhere, change
 `regions` to match and redeploy.
 
-## 4. Scheduler (GitHub Actions)
+## 4. Scheduler
 
-Vercel's free plan runs a cron only once a day (already set up in `vercel.json`, between 08:00 and 09:00 IST). For the rest,
-[.github/workflows/tick.yml](../.github/workflows/tick.yml) calls the background job every 15 minutes from 08:07 to 20:52 IST. It needs two
-values in the GitHub repository:
+**Vercel crons need no setup.** Vercel's free plan starts each cron once a day, at any minute of its hour. So [vercel.json](../vercel.json) has 25 daily crons, two for each hour
+from 08:00 to 20:30 IST. Each needs its own path, because Vercel keeps only one cron per path; that is why they end in `?utc=0230` and so on.
+`npx vercel crons ls` should list all 25.
+
+**GitHub Actions is an optional second trigger.** [tick.yml](../.github/workflows/tick.yml) calls the same job twice an hour. GitHub does not promise to start
+scheduled runs, and on our first day it started none for at least 11 hours. It needs two values in the GitHub repository:
 
 ```bash
 gh variable set APP_URL --body https://YOUR-APP.vercel.app

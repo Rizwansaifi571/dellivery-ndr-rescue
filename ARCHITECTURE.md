@@ -1,6 +1,6 @@
 # Architecture
 
-**Core principle: the AI only interprets messages and words replies. Our code decides every action, date, check and TMS write.**
+**Core principle: the AI only interprets messages. Our code decides every action, date, check and TMS write.**
 
 One Next.js project on Vercel Hobby, one Postgres database on Neon, both free. All business logic is in `src/` and knows
 nothing about Next.js. The route handlers in `app/api/` only check the request and call it.
@@ -9,8 +9,8 @@ nothing about Next.js. The route handlers in `app/api/` only check the request a
 flowchart LR
   customer[Customer web chat<br/>/chat, /demo] --> api
   tests[Eval test hooks] --> api
-  sched[GitHub Actions<br/>every 15 min, 08:00-21:00 IST] -->|POST + secret| tick
-  vcron[Vercel cron<br/>once a day] -->|GET + secret| tick
+  vcron[25 daily Vercel crons<br/>about every 30 min, 08:00-20:30 IST] -->|GET + secret| tick
+  sched[GitHub Actions<br/>second trigger, may not start] -->|POST + secret| tick
   tms[(Dellivery TMS)] -->|webhook, only a hint| hook
 
   subgraph Vercel
@@ -81,6 +81,12 @@ sequenceDiagram
 `attempts` is raised **before** sending. So 0 means "certainly never sent", and anything else means "look before you send".
 That one rule makes a crash at any point recoverable, and normal use, retries and the background job share one code path.
 
+## The scheduler
+
+The free Vercel plan starts each cron once a day, at any minute of the planned hour. So `vercel.json` lists 25 daily crons, two for each hour of the
+day. Vercel keeps one cron per path, therefore each has its own `?utc=` text, which the code does not read. GitHub Actions is a second trigger only: in the first 11 hours
+it started no scheduled run at all. A tick takes one lease, so two triggers at the same moment do no harm.
+
 ## Decisions and trade-offs
 
 | Decision | Why | Cost |
@@ -133,14 +139,15 @@ flowchart LR
 **The LLM is optional.** With no key the agent works the same. It is asked only when the rules recognise nothing, never while we collect an address
 and never for a text with an address word or a long number. Names, numbers, emails and places are masked, because Google's free plan may use the text
 for training. Limit: a rare name in small letters, in a sentence with no hint that it is a name, cannot be recognised. Gemini is asked first, then Groq,
-with one try of 2.5 seconds each. A slow or broken provider is skipped for a minute; after a quota error, for as long as it asks (10 minutes if it does
+with one try of 2.5 seconds each, and at most 5 times a day for one chat, so that one visitor cannot use up the free quota. A slow or broken provider is skipped for a minute; after a quota error, for as long as it asks (10 minutes if it does
 not say). Tokens are stored in `llm_calls`, and the timeline shows what the AI read and what it cost.
 
 **Delivery notes.** "Leave it with my neighbour" or "call before coming" is saved as a short note without phone numbers, repeated in the summary, and
 sent in the TMS `note` field of a confirmed re-attempt. A note never triggers a write alone and is not part of the comparison "is it already booked?",
 so it cannot cause a second booking ([docs/tms-findings.md](docs/tms-findings.md)).
 
-**Reminders and outreach** run in the tick. One reminder after 30 minutes without an answer, then a person after 30 more. Outreach opens
+**Reminders and outreach** run in the tick. One reminder after 30 minutes without an answer, then a person after 30 more; both wait for the next tick, so
+each can come up to about an hour later. Outreach opens
 at most `OUTREACH_PER_TICK` chats per tick (2 on live), 08:00 to 21:00 IST, for our own tenant only, and stops for good after `OUTREACH_TOTAL` chats (10 on
 live). Counting and opening run under one lease, so two ticks at the same moment cannot go over the total.
 
@@ -169,7 +176,7 @@ Edited at `/console/brands`, stored in `brand_settings`. A brand without a row u
   try died half-way, the retry finishes it (`messages.handled`).
 - Quick-reply buttons come from the open question in the agent's state. A button sends normal text through the same rules. A test
   checks that the agent understands every button in all four languages.
-- At most 20 messages a minute per conversation and 1,000 characters per message.
+- At most 20 messages a minute per conversation and 1,000 characters per message. One visitor can start 10 demos an hour, everybody together 30.
 
 ## The browser call (bonus)
 
@@ -207,8 +214,14 @@ sequenceDiagram
 - **STOP always counts,** also while a person has the chat. After it, replies and decisions are refused.
 - **A person has no shortcut.** Decisions go through `performDecision()`, and the timeline shows the name.
 - **Access:** one shared password and a signed, httpOnly cookie, checked on every page and in every API route. With `DEMO_ACCESS=true` anybody can
-  look around, but can change only demo and simulated chats. Otherwise a visitor could disturb a hidden test. **A real rollout would use the
+  look around, but can change only demo and simulated chats. Otherwise a visitor could disturb a hidden test. The console
+  knows a chat only by its `console_id`: the real id would let a visitor write as that customer. **A real rollout would use the
   company login (SSO)**, with a named account and a role for each agent, and would switch demo access off.
+
+### Browser safety
+
+React prints messages, names and notes as text, never as HTML. `next.config.ts` adds security headers to every page: a content policy that loads nothing from other sites,
+no framing, no type guessing, no full address in links to other sites, and the microphone for our own pages only.
 
 ### Metrics
 
@@ -234,15 +247,16 @@ Each conversation has a source: pilot, demo, test hook or simulated. If the numb
 
 | Limit (checked 27 Dec 2026) | Our use |
 |---|---|
-| Neon: 100 CU-hours a month. Sleeps after 5 idle minutes | 53 ticks a day. Each keeps the database awake about 2 to 3.5 min plus the 5 idle ones: 6.3 to 7.5 h a day. At 0.25 CU × 30 days: **47 to 56 CU-hours** |
-| The same, worst case | Awake non-stop 08:00-21:00: 13 h × 0.25 × 30 = **97.5 CU-hours** |
-| Vercel Hobby: 360 GB-hours of memory a month | 1,590 ticks × 125 to 200 s × 2 GB = **110 to 177 GB-hours** |
+| Neon: 100 CU-hours a month, starts again on 1 January. Sleeps after 5 idle minutes | A tick took 182 s today, so the database is awake about 8 min for each. 25 Vercel ticks × 8 min × 31 days × 0.25 CU = **26 CU-hours** in January |
+| The same, if GitHub starts all its runs, too | 51 ticks a day: **53 CU-hours** |
+| Measured: first 11.5 hours, with all tests and three ticks | 0.47 CU-hours of Neon, 1.04 GB-hours and 1,965 calls at Vercel, 13 MB of data (0.5 GB is free) |
+| Vercel Hobby: 360 GB-hours of memory a month | 25 to 51 ticks × 31 days × 182 s × 2 GB = **78 to 160 GB-hours** |
 | Vercel Hobby: 300 s per function | The tick stops itself at 200 s |
-| Vercel Hobby: cron once a day | GitHub Actions does the rest, free for public repositories |
+| Vercel Hobby: 100 crons, each once a day | We use 25 |
+| GitHub Actions: free for public repositories | At most 26 short runs a day |
 
 The console and the chat ask for news every 5 and 3 seconds, but only while the tab is visible, and stop after 10 minutes without activity. An open
-console still keeps the database awake: 0.25 CU-hours for each hour of use. Four hours a day would add 30 CU-hours a month, which fits only
-beside the usual ticks, not beside the worst case. A 40-person desk needs a paid database.
+console still keeps the database awake: 0.25 CU-hours for each hour of use. Four hours a day would add 31 CU-hours a month, which still fits. A 40-person desk needs a paid database.
 
 This only holds if the Neon compute is **fixed at 0.25 CU** (it can scale up by default), so there are no background loops, no
 keep-alive pings and no constant queries. The health check must not be called by an uptime monitor.

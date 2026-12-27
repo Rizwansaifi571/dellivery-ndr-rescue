@@ -36,6 +36,8 @@ live walkthrough of this code, so prefer simple, readable code that is easy to e
 - Brand limits are enforced in `nextQuestion()`. Eval hook chats never read brand settings (`settingsFor()`). STOP is never a setting.
 - `test/ai-cases/` measures the AI. Do not tune rules on it. `npm run eval:ai` uses the free quota, so run it rarely.
 - The browser call adds only call steps (`src/call.ts`); answers go through the chat route. Keep the label that it stands in for a phone provider.
+- Vercel keeps one cron per path, so every cron in `vercel.json` has its own `?utc=`. GitHub's schedule is only a second trigger.
+- The console shows `console_id`, never the real conversation id: that id is the customer's key.
 - PGlite has one connection, so it cannot prove locking. Check concurrency changes with `TEST_DATABASE_URL` on a real Postgres with a UTF-8 database.
 
 Verified facts: [docs/tms-findings.md](docs/tms-findings.md), [docs/data-findings.md](docs/data-findings.md),

@@ -13,13 +13,15 @@ Dellivery's TMS. Runs free on Vercel Hobby and Neon Postgres.
 | `/call/{id}` | A browser call for a customer who did not answer the reminder. Start it from a demo: "send the reminder now", then "Call the customer" |
 
 ![Demo: the customer's chat beside the shipment in the TMS](docs/images/demo.png)
+![Browser call: it stands in for a phone provider](docs/images/call.png)
 ![Ops console: conversations that need a person come first](docs/images/console.png)
-![One conversation: a person has taken over and booked a slot](docs/images/conversation.png)
+![Brand settings: what the agent may do for each brand](docs/images/brands.png)
 
 All data is sandbox data. **No real customer is contacted:** messages appear only in our own web chat, and the call is a browser page that stands in for a
 phone provider. No SMS, WhatsApp message or phone call leaves the app. By itself the live app opens at most 10 chats in total, then it stops.
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): how it works and why
+- [docs/requirements.md](docs/requirements.md): each requirement, where its code is, and how it was proven on the live app
 - [docs/messages.md](docs/messages.md): every message the agent can send, in four languages
 - [docs/eval-results.md](docs/eval-results.md): how well it understands customers
 - [docs/deploy.md](docs/deploy.md): how it is deployed, and the measured response times
