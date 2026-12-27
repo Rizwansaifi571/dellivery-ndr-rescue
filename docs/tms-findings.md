@@ -3,11 +3,12 @@
 **The TMS does not protect us from double bookings. Our client has to.** Tested with 360 real requests on the live sandbox.
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 30, "padding": 9}}}%%
 flowchart TB
-  k{Same booking,<br/>sent twice}:::gold
-  k -->|same key,<br/>same content| a([One booking]):::good
-  k -->|two keys,<br/>or no key| b([Double booking]):::warn
-  k -->|same key,<br/>new content| c([Old answer comes back,<br/>new wish is lost]):::warn
+  k{Same<br/>booking,<br/>sent twice}:::gold
+  k -->|same key,<br/>same content| a([One<br/>booking]):::good
+  k -->|two keys,<br/>or no key| b([Double<br/>booking]):::warn
+  k -->|same key,<br/>new content| c([New wish<br/>is lost]):::warn
   a --> r[So: one new key per decision,<br/>saved before sending,<br/>reused only for retries]:::ink
   b --> r
   c --> r

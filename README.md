@@ -4,31 +4,32 @@
 
 <a href="https://dellivery-ndr-rescue-pearl.vercel.app/demo.mp4"><img src="docs/images/preview.gif" width="100%" alt="Preview of the demo video: a customer changes the slot in Hinglish, the agent asks again, and the TMS shows one booking. Opens the full video"></a>
 
-<a href="https://dellivery-ndr-rescue-pearl.vercel.app/demo.mp4"><img src="docs/images/btn-video.svg" alt="Watch the video"></a>
-<a href="https://dellivery-ndr-rescue-pearl.vercel.app/demo"><img src="docs/images/btn-demo.svg" alt="Try the live demo"></a>
-<a href="https://dellivery-ndr-rescue-pearl.vercel.app/console"><img src="docs/images/btn-console.svg" alt="Open the ops console"></a>
-<a href="https://dellivery-ndr-rescue-pearl.vercel.app/how-it-works"><img src="docs/images/btn-how.svg" alt="See how it works"></a>
+<a href="https://dellivery-ndr-rescue-pearl.vercel.app/demo.mp4"><img src="docs/images/btn-video.svg" height="44" alt="Watch the video"></a>
+<a href="https://dellivery-ndr-rescue-pearl.vercel.app/demo"><img src="docs/images/btn-demo.svg" height="44" alt="Try the live demo"></a>
+<a href="https://dellivery-ndr-rescue-pearl.vercel.app/console"><img src="docs/images/btn-console.svg" height="44" alt="Open the ops console"></a>
+<a href="https://dellivery-ndr-rescue-pearl.vercel.app/how-it-works"><img src="docs/images/btn-how.svg" height="44" alt="See how it works"></a>
 
 The console needs no password: choose "Enter demo". All data is sandbox data, and no real customer is contacted.
 
+<p>
 <img src="docs/images/tile-languages.svg" width="265" alt="Four languages: English, Hinglish, Hindi, Tamil">
 <img src="docs/images/tile-yes.svg" width="265" alt="A clear yes first: nothing is booked without it">
 <img src="docs/images/tile-once.svg" width="265" alt="Booked once, even if the TMS reply gets lost. Proven in tests">
 <img src="docs/images/tile-rules.svg" width="265" alt="Rules decide. AI only reads unclear messages">
 <img src="docs/images/tile-person.svg" width="265" alt="People can step in: one click, and the agent goes silent">
 <img src="docs/images/tile-stop.svg" width="265" alt="STOP is final: no more messages for that delivery">
+</p>
 
 ## How it works
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 30, "padding": 9}}}%%
 flowchart TB
   F([Delivery fails]):::warn --> M[Agent writes first,<br/>in the customer's language]:::ink
-  M --> C{Customer<br/>answers}:::gold
-  C -->|new slot, address,<br/>prepaid, return| S[Agent repeats it<br/>and asks for a yes]:::ink
-  C -->|no reply| R[One reminder,<br/>then a person]:::soft
-  C -->|unclear twice,<br/>or abuse| P[A person<br/>takes over]:::soft
+  M --> C{Customer<br/>answers?}:::gold
+  C -->|yes| S[Agent repeats the plan<br/>and asks for a yes.<br/>New wish: it asks again]:::ink
+  C -->|no reply,<br/>or unclear| P[Reminds or asks<br/>again, then calls<br/>a person]:::soft
   C -->|STOP| X[Opted out<br/>at once]:::warn
-  S -->|changed mind| S
   S -->|clear yes| W[Write to the TMS<br/>once, then check]:::ink
   W --> K([Customer hears<br/>confirmed]):::good
   classDef ink fill:#0f1b2d,stroke:#788697,color:#ffffff
@@ -52,7 +53,7 @@ You need Node 22 or newer. No Postgres and no AI key are needed.
 
 ```bash
 npm install
-cp .env.example .env          # then fill in APP_ENCRYPTION_KEY, CRON_SECRET, TMS_WEBHOOK_SECRET and CONSOLE_PASSWORD
+cp .env.example .env          # then fill in the four secrets, see the comments in the file
 node scripts/probe/00-key.mjs # creates a TMS sandbox key and adds it to .env
 npm run db:migrate
 npm run dev                   # http://localhost:3000

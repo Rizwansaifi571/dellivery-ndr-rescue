@@ -128,12 +128,10 @@ The hard messages below were measured before this change.
 ## No double booking
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 30, "padding": 9}}}%%
 flowchart TB
-  w([75 chats<br/>with a write]):::gold --> a[TMS answer<br/>gets lost]:::ink
-  w --> b[Answer lost and<br/>key forgotten]:::ink
-  w --> c[Error 500 before<br/>or after the write]:::ink
-  w --> d[Error 500, then<br/>a lost answer]:::ink
-  a & b & c & d --> ok([Each write is in the<br/>TMS exactly once]):::good
+  w([75 chats with a write]):::gold --> a[TMS answer gets lost<br/>Answer lost and key forgotten<br/>Error 500 before or after the write<br/>Error 500, then a lost answer]:::ink
+  a --> ok([Each write is in the<br/>TMS exactly once]):::good
   classDef ink fill:#0f1b2d,stroke:#788697,color:#ffffff
   classDef gold fill:#f7a823,stroke:#b8740a,color:#0f1b2d
   classDef good fill:#0f6140,stroke:#4cc38a,color:#ffffff

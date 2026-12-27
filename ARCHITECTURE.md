@@ -15,19 +15,16 @@
 Everything ends in one place: only the write-back service may change a shipment.
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 30, "padding": 9}}}%%
 flowchart TB
-  customer([Customer chat<br/>and test hooks]):::gold --> agent[Conversation agent<br/>rules first]:::ink
-  desk([Person at the<br/>ops console]):::gold --> wb
   cron([25 daily<br/>Vercel crons]):::soft --> tick[Background job]:::ink
-  agent -. only if unsure .-> llm[Gemini or Groq<br/>optional]:::soft
+  customer([Customer chat<br/>and test hooks]):::gold --> agent
+  tick -->|reminders,<br/>first messages| agent[Agent: rules first,<br/>AI only if unsure]:::ink
   agent --> wb[Write-back<br/>exactly once]:::good
-  tick -->|reminders,<br/>first messages| agent
-  tick -->|unfinished<br/>writes| wb
-  tick --> imp[Import of<br/>failed deliveries]:::ink
-  wb --> client[TMS client<br/>retries, rate limit]:::ink
-  imp --> client
-  client <--> tms[(Dellivery<br/>TMS)]:::warn
-  tms -->|webhook,<br/>only a hint| imp
+  desk([Person at the<br/>ops console]):::gold --> wb
+  tick -->|unfinished writes| wb
+  wb --> client[TMS client:<br/>retries, rate limit]:::ink
+  client <--> tms[(Dellivery TMS)]:::warn
   classDef ink fill:#0f1b2d,stroke:#788697,color:#ffffff
   classDef gold fill:#f7a823,stroke:#b8740a,color:#0f1b2d
   classDef good fill:#0f6140,stroke:#4cc38a,color:#ffffff
@@ -64,12 +61,15 @@ nothing about Next.js. The route handlers in `app/api/` only check the request a
 <details>
 <summary><b>The full system diagram, with routes and triggers</b></summary>
 
+On a phone, use the ↔ button to enlarge it.
+
 ```mermaid
-flowchart LR
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 30, "padding": 9}}}%%
+flowchart TB
   customer[Customer web chat<br/>/chat, /demo] --> api
   tests[Eval test hooks] --> api
-  vcron[25 daily Vercel crons<br/>about every 30 min, 08:00-20:30 IST] -->|GET + secret| tick
-  sched[GitHub Actions<br/>second trigger, may not start] -->|POST + secret| tick
+  vcron[25 daily Vercel crons<br/>about every 30 min,<br/>08:00-20:30 IST] -->|GET + secret| tick
+  sched[GitHub Actions<br/>second trigger,<br/>may not start] -->|POST + secret| tick
   tms[(Dellivery TMS)] -->|webhook, only a hint| hook
 
   subgraph Vercel
@@ -84,7 +84,7 @@ flowchart LR
   end
 
   client <--> tms
-  wb & imp & client & api <--> pg[(Neon Postgres<br/>data, leases, rate-limit counts)]
+  wb & imp & client & api <--> pg[(Neon Postgres<br/>data, leases,<br/>rate-limit counts)]
   console[Ops console<br/>/console] --> desk[Desk actions] --> wb
 ```
 
@@ -104,16 +104,16 @@ it started no scheduled run at all. A tick takes one lease, so two triggers at t
 A booking needs a clear yes to the last summary. If the answer changes anything, the agent asks again.
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 30, "padding": 9}}}%%
 flowchart TB
   msg([Customer message]):::gold --> stop{STOP?}:::ink
-  stop -->|yes| out[Opt out at once]:::warn
+  stop -->|yes| out[Opt out<br/>at once]:::warn
   stop -->|no| rules[Rules read day, slot,<br/>address, intent]:::ink
   rules -->|nothing found| ai[AI reads the<br/>masked text]:::soft
   ai --> decide
-  rules -->|found| decide{Clear yes to our<br/>last summary?}:::ink
-  decide -->|yes| write[Write to the TMS]:::good
-  decide -->|new wish:<br/>haan but shaam ko| sum[Check it, send a<br/>new summary]:::ink
-  decide -->|still unclear| ask[Ask again. After<br/>two misses: a person]:::soft
+  rules -->|found| decide{Clear yes<br/>to our last<br/>summary?}:::ink
+  decide -->|yes| write[Write to<br/>the TMS]:::good
+  decide -->|no| ask[New wish: new summary.<br/>Unclear: ask again, and<br/>after two misses a person]:::soft
   write --> done([Confirmed, or saved<br/>and still checking]):::good
   classDef ink fill:#0f1b2d,stroke:#788697,color:#ffffff
   classDef gold fill:#f7a823,stroke:#b8740a,color:#0f1b2d
@@ -138,7 +138,8 @@ flowchart TB
 <summary><b>How one message runs through the code</b></summary>
 
 ```mermaid
-flowchart LR
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 30, "padding": 9}}}%%
+flowchart TB
   text[Customer message] --> lease[Lease: one message<br/>at a time] --> settle[Finish old<br/>unfinished writes]
   settle --> understand["understand()<br/>word lists, dates, address"]
   understand --> decide["decide()<br/>rules, next question"]
@@ -197,17 +198,18 @@ Scores: [docs/eval-results.md](docs/eval-results.md).
 If the TMS reply gets lost, we read the shipment first, and send again only if the booking is not there.
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 30, "padding": 9}}}%%
 flowchart TB
   yes([Clear yes]):::gold --> save[Save the decision<br/>with its own key]:::ink
-  save --> send[Count the attempt,<br/>then send]:::ink
-  send --> ok{Did the right<br/>answer arrive?}:::gold
+  save --> send[Send it]:::ink
+  send --> ok{Right<br/>answer?}:::gold
   ok -->|yes| conf([Confirmed]):::good
-  ok -->|refused, 4xx| rej([Rejected: customer<br/>chooses again]):::warn
-  ok -->|lost, timeout<br/>or 5xx| read[Read the<br/>shipment]:::ink
-  read -->|booking is there| conf
-  read -->|not there| again[Send again,<br/>SAME key]:::ink
+  ok -->|refused| rej([Customer<br/>chooses again]):::warn
+  ok -->|lost, or 5xx| read[Read the<br/>shipment]:::ink
+  read -->|booked| conf
+  read -->|not booked| again[Send again,<br/>SAME key]:::ink
   again --> ok
-  read -->|cannot read, or<br/>out of time| wait([Saved as unknown.<br/>The next job continues]):::soft
+  read -->|no answer| wait([Next job<br/>continues]):::soft
   classDef ink fill:#0f1b2d,stroke:#788697,color:#ffffff
   classDef gold fill:#f7a823,stroke:#b8740a,color:#0f1b2d
   classDef good fill:#0f6140,stroke:#4cc38a,color:#ffffff
@@ -217,6 +219,8 @@ flowchart TB
 
 <details>
 <summary><b>The same as a sequence, step by step in the code</b></summary>
+
+On a phone, use the ↔ button to enlarge it.
 
 ```mermaid
 sequenceDiagram
@@ -257,6 +261,29 @@ That one rule makes a crash at any point recoverable, and normal use, retries an
 One lock per chat: a person's action waits until the agent has finished, and then the agent is silent.
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 30, "padding": 9}}}%%
+flowchart TB
+  need([Chat needs a person]):::gold --> take[Person clicks Take over]:::ink
+  take --> lease[Wait until the agent<br/>has finished its answer]:::ink
+  lease --> quiet[Agent stays silent and<br/>only stores messages]:::soft
+  quiet --> reply[Person<br/>replies]:::ink
+  quiet --> book[Person<br/>books a slot]:::ink
+  book --> same[Same checks, same<br/>exactly-once write]:::good
+  reply --> back([Hand back<br/>to the agent]):::gold
+  same --> back
+  classDef ink fill:#0f1b2d,stroke:#788697,color:#ffffff
+  classDef gold fill:#f7a823,stroke:#b8740a,color:#0f1b2d
+  classDef good fill:#0f6140,stroke:#4cc38a,color:#ffffff
+  classDef warn fill:#96380f,stroke:#ff9b70,color:#ffffff
+  classDef soft fill:#e3eaf1,stroke:#788697,color:#0f1b2d
+```
+
+<details>
+<summary><b>The same, step by step</b></summary>
+
+On a phone, use the ↔ button to enlarge it.
+
+```mermaid
 sequenceDiagram
   participant P as Person at the desk
   participant L as Conversation lease
@@ -271,6 +298,8 @@ sequenceDiagram
   W-->>P: confirmed. The customer is told in their language
   P->>L: "Hand back to the agent"
 ```
+
+</details>
 
 <details>
 <summary><b>Details: lock, STOP, access and login</b></summary>

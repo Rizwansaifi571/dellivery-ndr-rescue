@@ -5,11 +5,12 @@
 You need three free accounts: GitHub, [Neon](https://neon.com) and [Vercel](https://vercel.com). No card.
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 30, "padding": 9}}}%%
 flowchart TB
-  n[1. Neon<br/>create the database]:::ink --> m[2. Your computer<br/>npm run db:migrate]:::ink
-  m --> v[3. Vercel<br/>import the repo, add settings]:::ink
+  n[1. Neon:<br/>create the database]:::ink --> m[2. Your computer:<br/>npm run db:migrate]:::ink
+  m --> v[3. Vercel: import the<br/>repo, add settings]:::ink
   v --> c([4. Crons run<br/>by themselves]):::good
-  v --> h([5. Webhook, 6. examples<br/>optional]):::soft
+  v --> h([5. Webhook, 6. examples:<br/>optional]):::soft
   c --> t([Check: smoke:agent<br/>must say 10/10]):::gold
   classDef ink fill:#0f1b2d,stroke:#788697,color:#ffffff
   classDef gold fill:#f7a823,stroke:#b8740a,color:#0f1b2d
